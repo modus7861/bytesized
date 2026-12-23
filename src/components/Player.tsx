@@ -4,12 +4,16 @@ import { newProgress, returnsIn, review, updateMisconception, type Progress } fr
 import type { AttemptEvent, ScenarioRow } from "../../shared/types";
 import { KIND, tagLabel } from "../data/tracks";
 import { clearCheckpoint, getCheckpoint, getMisc, getProgressFor, saveCheckpoint, saveEvent, saveMisc, saveProgress } from "../lib/bytesizedDb";
+import Character, { HOSTS } from "./Character";
 import Drill from "./Drills";
 import Icon from "./Icon";
 import { SampleBadge, Sources } from "./Status";
 
 export type Result = { s: ScenarioRow; ok: boolean; progress: Progress | null };
-const SURE = [["Guessing", 1], ["Fairly sure", 3], ["Certain", 5]] as const;
+const SURE = [["Guessing", 1, "g"], ["Fairly sure", 3, "f"], ["Certain", 5, "c"]] as const;
+
+/** Single-key shortcuts can clash with speech control, so they can be switched off. */
+const shortcutsOn = () => { try { return localStorage.getItem("bs:keys") !== "off"; } catch { return true; } };
 
 function Scale({ label, low, high, value, onPick }: { label: string; low: string; high: string; value?: number | null; onPick: (n: number) => void }) {
   return <div role="group" aria-label={label}><p className="font-bold">{label}</p>
@@ -18,12 +22,26 @@ function Scale({ label, low, high, value, onPick }: { label: string; low: string
 }
 
 /** One incident: answer, lock in by saying how sure you are, then see the answer marked in place with the reasoning. */
-export default function Player({ s, mode, why, last, onNext }: { s: ScenarioRow; mode: string; why?: string; last: boolean; onNext: (r: Result) => void }) {
+export default function Player({ s, mode, why, last, onNext, onClose }: { s: ScenarioRow; mode: string; why?: string; last: boolean; onNext: (r: Result) => void; onClose: () => void }) {
   const [answer, setAnswer] = useState<Answer | null>(null); const [ok, setOk] = useState<boolean | null>(null);
   const [event, setEvent] = useState<AttemptEvent | null>(null); const [progress, setProgress] = useState<Progress | null>(null); const [saveErr, setSaveErr] = useState("");
   const started = useRef(Date.now()); const taps = useRef(0); const next = useRef<HTMLButtonElement>(null); const tag = s.payload.misconception_tag;
   useEffect(() => { let on = true; getCheckpoint(s.id).then(c => c?.state, () => []).then(v => { if (on) { started.current = Date.now(); setAnswer(cleanAnswer(s, v)); } }); return () => { on = false; }; }, [s]);
-  useEffect(() => { if (ok !== null) { window.scrollTo({ top: 0 }); next.current?.focus({ preventScroll: true }); } }, [ok]);
+  useEffect(() => { if (ok === null) return; const desk = matchMedia("(min-width: 768px)").matches; if (!desk) window.scrollTo({ top: 0 }); next.current?.focus({ preventScroll: !desk }); }, [ok]);
+
+  const host = HOSTS[s.cert_code].look; const [settled, setSettled] = useState(false); const box = useRef<HTMLElement>(null); const [keys, storeKeys] = useState(shortcutsOn); const close = useRef(onClose); close.current = onClose;
+  const setKeys = (v: boolean) => { storeKeys(v); try { localStorage.setItem("bs:keys", v ? "on" : "off"); } catch { /* storage blocked */ } };
+  useEffect(() => { const t = setTimeout(() => setSettled(true), 900); return () => clearTimeout(t); }, []); // the host greets you, then gets to work
+  useEffect(() => {
+    if (!keys) return;
+    const press = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || (e.target as HTMLElement).closest?.("input, textarea, select")) return;
+      const root = box.current?.parentElement; if (e.key === "Escape") return close.current();
+      if (e.key === "Backspace") return [...root?.querySelectorAll<HTMLElement>("[data-remove]") ?? []].pop()?.click();
+      if (/^[1-9a-z]$/i.test(e.key)) root?.querySelector<HTMLElement>(`[data-k="${e.key.toLowerCase()}"]`)?.click();
+    };
+    window.addEventListener("keydown", press); return () => window.removeEventListener("keydown", press);
+  }, [keys]);
 
   const change = (a: Answer) => { taps.current++; setAnswer(a); saveCheckpoint(s.id, a).catch(() => {}); };
   const lock = async (confidence: number) => {
@@ -44,25 +62,27 @@ export default function Player({ s, mode, why, last, onNext }: { s: ScenarioRow;
   if (!answer) return null;
   const locked = ok !== null;
 
-  return <>
-    <section className="motion-step mx-auto w-full max-w-2xl flex-1 space-y-5 px-4 py-6">
-      <div className="space-y-3"><p className="flex flex-wrap items-center gap-2 text-sm text-muted">{KIND[s.kind].label}{!s.reviewed_by && <SampleBadge />}</p>
-        <h1 className="title">{s.title}</h1>{why && !locked && <p className="text-sm text-muted">Back because of: {why}</p>}<p className="text-lg">{s.payload.prompt}</p></div>
-      <Drill s={s} value={answer} locked={locked} onChange={change} />
-      {locked && <div className="motion-reveal space-y-5">
-        <section className="space-y-2" aria-labelledby="why"><h2 id="why" className="heading">Why</h2><p>{s.payload.explanation}</p><Sources refs={s.payload.refs} /></section>
-        {saveErr && <p role="alert" className="text-miss">{saveErr}</p>}
-        <details className="card p-4"><summary className="min-h-11 cursor-pointer content-center font-bold">Rate this incident (optional)</summary><div className="mt-3 space-y-4">
-          <Scale label="How hard was it?" low="Easy" high="Hard" value={event?.perceived_difficulty} onPick={n => rate({ perceived_difficulty: n })} />
-          <Scale label="How clear was it?" low="Confusing" high="Clear" value={event?.perceived_clarity} onPick={n => rate({ perceived_clarity: n })} />
-          <label className="block font-bold">Anything wrong or confusing?<textarea maxLength={1000} className="field mt-1 min-h-20 font-normal" onBlur={e => { const c = e.target.value.trim(); if (c !== (event?.comment ?? "")) rate({ comment: c || null }); }} /></label></div></details></div>}
-    </section>
-    <footer aria-live="polite" className={`sticky bottom-0 z-10 border-t border-line pb-[env(safe-area-inset-bottom)] ${!locked ? "bg-surface" : ok ? "s-ok" : "s-miss"}`}><div className="mx-auto max-w-2xl space-y-3 p-4">
-      {locked ? <div className="motion-reveal space-y-3"><div className="flex items-start gap-3"><Icon name={ok ? "mastered" : "missed"} className="size-7" />
-          <div><p className="font-display text-xl font-bold leading-tight">{ok ? "Correct" : "Not quite"}</p>
+  return <div className="keys flex-1 pb-52 md:mx-auto md:w-full md:max-w-3xl md:px-10 md:pb-16">
+    <section ref={box} className="motion-step space-y-5 px-4 py-6 md:px-0 md:pt-10">
+      <div className="space-y-3"><div className="flex items-start gap-4"><div className="min-w-0 flex-1 space-y-3"><p className="flex flex-wrap items-center gap-2 text-sm text-muted">{KIND[s.kind].label}{!s.reviewed_by && <SampleBadge />}</p>
+          <h1 className="title">{s.title}</h1></div><Character look={host} mood={settled ? "focused" : "idle"} size={72} /></div>
+        {why && !locked && <p className="badge s-due">Back because of: {why}</p>}<p className="text-lg">{s.payload.prompt}</p></div>
+      <div className={ok === false ? "shake" : ""}><Drill s={s} value={answer} locked={locked} onChange={change} /></div></section>
+    <div aria-live="polite" className={`dock ${!locked ? "bg-surface" : ok ? "s-ok" : "s-miss"}`}><div className="mx-auto max-w-2xl p-4 md:max-w-none md:p-5">
+      {locked ? <div className="motion-reveal flex flex-col gap-3 md:flex-row md:items-center md:justify-between"><div className="flex items-center gap-3"><div className={ok ? "pulse size-16" : "size-16"}><Character look={host} mood={ok ? "celebrating" : "encouraging"} size={64} /></div>
+          <div className="min-w-0"><p className="flex items-center gap-1.5 font-display text-xl font-bold leading-tight"><Icon name={ok ? "mastered" : "missed"} className="size-5" />{ok ? "Correct" : "Not quite"}</p>
             <p>{ok ? (progress ? `You'll see this again ${returnsIn(progress)}.` : "") : `Added to your refresher: ${tagLabel(tag)}.`}</p></div></div>
-          <button ref={next} className="btn btn-primary w-full" onClick={() => onNext({ s, ok: !!ok, progress })}>{last ? "Finish" : "Continue"}</button></div>
-        : <><p className="text-center">{answer.length ? <><b>How sure are you?</b> This locks in your answer.</> : KIND[s.kind].hint}</p>
-          <div className="grid grid-cols-3 gap-2">{SURE.map(([label, n]) => <button key={n} disabled={!answer.length} className="btn px-1" onClick={() => void lock(n)}>{label}</button>)}</div></>}
-    </div></footer></>;
+          <button ref={next} className="btn btn-primary action" onClick={() => onNext({ s, ok: !!ok, progress })}>{last ? "Finish" : "Continue"}</button></div>
+        : <div className="space-y-3 md:flex md:flex-wrap md:items-center md:justify-between md:gap-4 md:space-y-0"><p className="text-center md:text-left">{answer.length ? <><b>How sure are you?</b> This locks in your answer.</> : KIND[s.kind].hint}</p>
+          <div className="grid grid-cols-3 gap-2">{SURE.map(([label, n, k]) => <button key={n} data-k={k} disabled={!answer.length} className="btn px-1 md:px-4" onClick={() => void lock(n)}>{keys && <span aria-hidden className="key uppercase">{k}</span>}{label}</button>)}</div></div>}
+    </div></div>
+    {!locked && <p className="hidden items-center gap-3 pt-3 text-sm text-muted md:flex">{keys ? "Keyboard: number keys choose, G, F or C locks in, Esc closes." : "Keyboard shortcuts are off."}<button className="link text-sm" onClick={() => setKeys(!keys)}>{keys ? "Turn off" : "Turn on"}</button></p>}
+    {locked && <div className="motion-reveal space-y-5 px-4 pt-6 md:px-0">
+      <section className="space-y-2" aria-labelledby="why"><h2 id="why" className="heading">Why</h2><p className="max-w-prose">{s.payload.explanation}</p><Sources refs={s.payload.refs} /></section>
+      {saveErr && <p role="alert" className="text-miss">{saveErr}</p>}
+      <details className="card p-4"><summary className="min-h-11 cursor-pointer content-center font-bold">Rate this incident (optional)</summary><div className="mt-3 space-y-4">
+        <Scale label="How hard was it?" low="Easy" high="Hard" value={event?.perceived_difficulty} onPick={n => rate({ perceived_difficulty: n })} />
+        <Scale label="How clear was it?" low="Confusing" high="Clear" value={event?.perceived_clarity} onPick={n => rate({ perceived_clarity: n })} />
+        <label className="block font-bold">Anything wrong or confusing?<textarea maxLength={1000} className="field mt-1 min-h-20 font-normal" onBlur={e => { const c = e.target.value.trim(); if (c !== (event?.comment ?? "")) rate({ comment: c || null }); }} /></label></div></details></div>}
+  </div>;
 }

@@ -13,7 +13,7 @@ Vite, React, TypeScript and Tailwind on the web. Supabase for accounts and sync.
 | `content/seed-scenarios.json` | The bundled scenario pack, and the source of the SQL seed |
 | `config/public.json` | The public Supabase URL and publishable key |
 | `supabase/` | Migrations, `all-in-one.sql`, `verify.sql` and database tests |
-| `docs/design-system.md` | Colors, type, motion and wording rules for the interface |
+| `docs/design-system.md` | Colors, characters, type, motion and layout rules for the interface |
 | `docs/mobile-app.md` | How a mobile client uses the same backend |
 
 ## Run it

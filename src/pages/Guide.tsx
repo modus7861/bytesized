@@ -1,5 +1,6 @@
 import { Link, useSearchParams } from "react-router-dom";
 import CertTabs from "../components/CertTabs";
+import Character, { HOSTS } from "../components/Character";
 import { ListSkeleton } from "../components/Skeleton";
 import { SampleBadge, Sources, StageBadge } from "../components/Status";
 import { tagLabel } from "../data/tracks";
@@ -11,7 +12,7 @@ import { stageOf } from "../../shared/srs";
 export default function Guide() {
   const [params, setParams] = useSearchParams(); const cat = useCatalog(); const [cert, pick] = useCert(params.get("cert"));
   const all = cat.track(cert); const seen = all.filter(s => cat.progressOf(s.id)); const left = all.length - seen.length;
-  return <main className="page"><div className="space-y-2"><Link className="link" to={`/menu?cert=${encodeURIComponent(cert)}`}>Back to {cert}</Link><h1 className="title">Field guide</h1><p>The reasoning behind every incident you have tried, for a quick read before an exam.</p></div>
+  return <main className="page"><div className="space-y-2"><Link className="link" to={`/menu?cert=${encodeURIComponent(cert)}`}>Back to {cert}</Link><div className="flex items-center gap-4"><Character look={HOSTS[cert].look} mood="focused" size={96} /><h1 className="title">Field guide</h1></div><p>The reasoning behind every incident you have tried, for a quick read before an exam.</p></div>
     <CertTabs value={cert} onPick={c => { pick(c); setParams({ cert: c }, { replace: true }); }} />
     {!cat.ready ? <ListSkeleton rows={3} label="Loading your field guide" /> : <>
       {seen.map(s => { const label = tagLabel(s.payload.misconception_tag); return <article key={s.id} className="space-y-2 border-t border-line pt-5">

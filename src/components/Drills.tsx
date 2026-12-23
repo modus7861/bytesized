@@ -20,7 +20,7 @@ function LogDrill({ p, value, locked, onChange }: Props<LogP>) {
     const on = value.includes(i); const key = p.answers.includes(i); const mark: MarkKind | null = !locked ? null : on && key ? "hit" : key ? "gap" : on ? "wrong" : null;
     const text = <><span aria-hidden className="w-5 shrink-0 text-right text-muted">{i + 1}</span><span className="min-w-0 flex-1 break-words">{l}</span></>;
     return <li key={i}>{locked ? <div className={`flex min-h-12 flex-wrap items-center gap-3 px-3 py-2.5 ${mark ? "" : "text-muted"}`}>{text}{mark && <Mark k={mark} />}</div>
-      : <button aria-pressed={on} onClick={() => onChange?.(on ? value.filter(x => x !== i) : [...value, i])} className={`flex min-h-12 w-full items-start gap-3 px-3 py-3 text-left ${on ? "on" : ""}`}>{text}</button>}</li>; })}</ol>;
+      : <button aria-pressed={on} onClick={() => onChange?.(on ? value.filter(x => x !== i) : [...value, i])} data-k={i < 9 ? i + 1 : undefined} className="sweep flex min-h-12 w-full items-start gap-3 px-3 py-3 text-left">{text}</button>}</li>; })}</ol>;
 }
 
 type Drag = { token: number; x: number; y: number };
@@ -28,7 +28,7 @@ type Drag = { token: number; x: number; y: number };
 function CommandDrill({ p, value, locked, onChange }: Props<CommandP>) {
   const [drag, setDrag] = useState<Drag | null>(null); const order = useShuffled(p.tokens.length);
   const zone = useRef<HTMLDivElement>(null); const start = useRef<Drag | null>(null); const dragged = useRef(false);
-  const set = (a: Answer) => onChange?.(a);
+  const set = (a: Answer) => onChange?.(a); const keyOf = (i: number) => { const n = order.indexOf(i) + 1; return n < 10 ? n : undefined; }; // a part keeps its number while others move
   if (locked) {
     const words = value.map(i => p.tokens[i]).join(" "); const ok = [p.answer, ...(p.alternatives ?? [])].some(a => a.join(" ") === words);
     const line = (text: string, k: MarkKind) => <div className="card flex flex-wrap items-center gap-3 p-3 font-mono"><code className="min-w-0 flex-1 break-words">{text}</code><Mark k={k} /></div>;
@@ -52,22 +52,22 @@ function CommandDrill({ p, value, locked, onChange }: Props<CommandP>) {
     if (at < 0) at = rest.length;
     set([...rest.slice(0, at), s.token, ...rest.slice(at)]);
   };
-  const chip = (i: number, verb: string, tap: () => void) => <button key={i} data-token={i} aria-label={`${verb} ${p.tokens[i]}`} onPointerDown={down(i)} onPointerMove={move} onPointerUp={up} onPointerCancel={cancel}
-    onClick={() => { if (!dragged.current) tap(); }} className={`token touch-none select-none motion-settle ${verb === "Remove" ? "on" : ""} ${drag?.token === i ? "opacity-40" : ""}`}>{p.tokens[i]}</button>;
+  const chip = (i: number, verb: "Add" | "Remove", tap: () => void, k?: number) => <button key={i} data-token={i} data-k={k} data-remove={verb === "Remove" || undefined} aria-label={`${verb} ${p.tokens[i]}`} onPointerDown={down(i)} onPointerMove={move} onPointerUp={up} onPointerCancel={cancel}
+    onClick={() => { if (!dragged.current) tap(); }} className={`token touch-none select-none motion-settle ${verb === "Remove" ? "on" : ""} ${drag?.token === i ? "opacity-40" : ""}`}>{k && <span aria-hidden className="key mr-2">{k}</span>}{p.tokens[i]}</button>;
   return <div className="space-y-4 font-mono">
     <div ref={zone} role="group" aria-label="Command line" className={`card flex min-h-[4.5rem] flex-wrap items-center gap-2 p-3 ${drag ? "on" : ""}`}>
       <span aria-hidden className="text-muted">$</span>{value.map(i => chip(i, "Remove", () => set(value.filter(x => x !== i))))}
       {!value.length && <span className="font-sans text-muted">Your command goes here</span>}</div>
-    <div role="group" aria-label="Available parts" className="flex flex-wrap gap-2">{order.filter(i => !value.includes(i)).map(i => chip(i, "Add", () => set([...value, i])))}</div>
+    <div role="group" aria-label="Available parts" className="flex flex-wrap gap-2">{order.filter(i => !value.includes(i)).map(i => chip(i, "Add", () => set([...value, i]), keyOf(i)))}</div>
     {drag && <span aria-hidden className="token on pointer-events-none fixed z-30" style={{ left: drag.x, top: drag.y, transform: "translate(-50%,-120%)" }}>{p.tokens[drag.token]}</span>}</div>;
 }
 
 function PolicyDrill({ p, value, locked, onChange }: Props<PolicyP>) {
   const order = useShuffled(p.options.length);
-  return <div role="group" aria-label="Options" className="space-y-2">{order.map(i => {
+  return <div role="group" aria-label="Options" className="space-y-2">{order.map((i, n) => {
     const on = value[0] === i; const mark: MarkKind | null = !locked ? null : i === p.answer ? "hit" : on ? "wrong" : null;
     return locked ? <div key={i} className={`card flex min-h-14 flex-wrap items-center gap-3 px-4 py-3 ${mark ? "" : "text-muted"}`}><span className="min-w-0 flex-1">{p.options[i]}</span>{mark && <Mark k={mark} />}</div>
-      : <button key={i} aria-pressed={on} onClick={() => onChange?.([i])} className={`token min-h-14 w-full rounded-xl px-4 py-3 ${on ? "on" : ""}`}>{p.options[i]}</button>; })}</div>;
+      : <button key={i} aria-pressed={on} onClick={() => onChange?.([i])} data-k={n + 1} className={`token min-h-14 w-full gap-3 rounded-2xl px-4 py-3 ${on ? "on" : ""}`}><span aria-hidden className="key">{n + 1}</span>{p.options[i]}</button>; })}</div>;
 }
 
 export default function Drill({ s, ...rest }: { s: ScenarioRow } & Omit<Props<never>, "p">) {

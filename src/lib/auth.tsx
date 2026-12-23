@@ -2,6 +2,7 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useM
 import { Navigate, useLocation } from "react-router-dom";
 import type { Session, User } from "@supabase/supabase-js";
 import { syncAll } from "./bytesizedDb";
+import { syncAvatar } from "./avatar";
 import { sb } from "./supabase";
 import { envOk } from "./env";
 import { ListSkeleton } from "../components/Skeleton";
@@ -11,6 +12,12 @@ type Ctx = { ready: boolean; session: Session | null; user: User | null; profile
 const AuthCtx = createContext<Ctx>({ ready: false, session: null, user: null, profile: null, refreshProfile: async () => {} });
 export const useAuth = () => useContext(AuthCtx);
 
+/** The stored session can be older than a change made on another device, so ask the server when there is one to ask. */
+async function refreshAvatar(stored: User) {
+  let user = stored; if (navigator.onLine) try { const { data } = await sb.auth.getUser(); if (data.user?.id === stored.id) user = data.user; } catch { /* use the stored copy */ }
+  syncAvatar(user);
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null); const [profile, setProfile] = useState<Profile | null>(null); const [ready, setReady] = useState(!envOk);
   useEffect(() => {
@@ -19,9 +26,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     sb.auth.getSession().then(({ data }) => { if (on) setSession(data.session); }).catch(() => {}).finally(() => { if (on) setReady(true); });
     const { data } = sb.auth.onAuthStateChange((event, s) => {
       setSession(s);
-      if ((event === "SIGNED_IN" || event === "INITIAL_SESSION") && s) setTimeout(() => { void syncAll(event === "SIGNED_IN"); }, 0); // never await Supabase calls inside this callback
+      if ((event === "SIGNED_IN" || event === "INITIAL_SESSION") && s) setTimeout(() => { void syncAll(event === "SIGNED_IN"); void refreshAvatar(s.user); }, 0); // never await Supabase calls inside this callback
     });
-    return () => { on = false; data.subscription.unsubscribe(); };
+    const back = () => { void sb.auth.getSession().then(({ data }) => { if (data.session) return refreshAvatar(data.session.user); }).catch(() => {}); };
+    window.addEventListener("online", back);
+    return () => { on = false; data.subscription.unsubscribe(); window.removeEventListener("online", back); };
   }, []);
   const uid = session?.user.id;
   const refreshProfile = useCallback(async () => {

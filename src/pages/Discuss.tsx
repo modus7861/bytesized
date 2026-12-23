@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { sb } from "../lib/supabase";
 import { useCert } from "../lib/useCert";
 import { useAuth } from "../lib/auth";
+import Character, { HOSTS } from "../components/Character";
 import CertTabs from "../components/CertTabs";
 import { ListSkeleton } from "../components/Skeleton";
 import { Notice } from "../components/Status";
@@ -47,10 +48,10 @@ export default function Discuss() {
     {signedIn ? <div className="space-y-3 card p-4">
       <label className="block text-sm font-bold">Topic<select className="field mt-1 block font-normal" value={postDomain} onChange={e => setPostDomain(e.target.value)}>{DOMAINS.map(d => <option key={d}>{d}</option>)}</select></label>
       <label className="block text-sm font-bold">Your post<textarea className="field mt-1 min-h-24 font-normal" maxLength={1000} value={body} onChange={e => setBody(e.target.value)} /></label>
-      <div className="flex items-center gap-3"><button disabled={busy || body.trim().length < 3} className="btn btn-primary" onClick={post}>{busy ? "Posting" : "Post"}</button><span className="text-sm">{body.length}/1000</span></div></div>
+      <div className="flex items-center gap-3"><button disabled={busy || body.trim().length < 3} className="btn btn-primary action" onClick={post}>{busy ? "Posting" : "Post"}</button><span className="text-sm">{body.length}/1000</span></div></div>
       : <p className="card p-4">{signedIn === null ? "Checking sign-in." : <><Link className="font-bold text-primary underline underline-offset-4" to="/auth" state={{ from: { pathname: "/discuss" } }}>Sign in</Link> to read and post. Discussions need an account so posts can be moderated.</>}</p>}
     {err && <Notice tone="miss" alert>{err} <button className="link" onClick={load}>Try again</button></Notice>}
-    {loading ? <ListSkeleton rows={2} label="Loading posts" /> : signedIn && !err && !posts.length ? <p>No posts in {cert} yet. Start the first thread.</p> : null}
+    {loading ? <ListSkeleton rows={2} label="Loading posts" /> : signedIn && !err && !posts.length ? <div className="flex items-center gap-4"><Character look={HOSTS[cert].look} size={72} /><p>No posts in {cert} yet. Start the first thread.</p></div> : null}
     <ul className="space-y-3">{posts.map(p => <li key={p.id} className="card p-4">
       <p className="text-sm font-bold">{p.domain ?? "General"} <span className="font-normal">{ago(p.created_at)}</span></p><p className="mt-1 whitespace-pre-wrap break-words">{p.body}</p>
       {(staff || p.user_id === user?.id) && <button className="link text-sm" onClick={() => remove(p.id)}>Delete</button>}</li>)}</ul>

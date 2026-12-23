@@ -1,6 +1,8 @@
 import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { sb } from "../lib/supabase";
+import Character from "../components/Character";
+import { useAvatar } from "../lib/avatar";
 import { useAuth } from "../lib/auth";
 import { envOk, envProblem } from "../lib/env";
 import { Notice } from "../components/Status";
@@ -11,7 +13,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const friendly = (m: string) => /invalid login/i.test(m) ? "Email or password is incorrect." : /not confirmed/i.test(m) ? "Confirm your email first. Check your inbox for the link." : /rate limit|too many/i.test(m) ? "Too many attempts. Wait a minute and try again." : /fetch|network/i.test(m) ? "Could not reach the server. Check your connection." : m;
 
 export default function Auth() {
-  const { user, ready } = useAuth(); const loc = useLocation(); const nav = useNavigate();
+  const { user, ready } = useAuth(); const look = useAvatar(); const loc = useLocation(); const nav = useNavigate();
   const from = (loc.state as any)?.from?.pathname ?? "/";
   const [mode, setMode] = useState<Mode>(loc.pathname === "/signup" ? "signup" : "signin");
   const [email, setEmail] = useState(""); const [pw, setPw] = useState(""); const [pw2, setPw2] = useState(""); const [name, setName] = useState(""); const [show, setShow] = useState(false);
@@ -49,7 +51,7 @@ export default function Auth() {
   const inp = "field";
   const tab = (m: Mode, l: string) => <button role="tab" type="button" aria-selected={mode === m || (m === "signin" && mode === "link")} onClick={() => switchMode(m)} className={`btn flex-1 px-1 ${mode === m || (m === "signin" && mode === "link") ? "on" : ""}`}>{l}</button>;
   return <main className="page">
-    <section><h1 className="title">Keep your progress</h1>
+    <section><div className="flex items-center gap-4"><Character look={look} size={96} /><h1 className="title">Keep your progress</h1></div>
       <p className="mt-3 max-w-prose">An account carries your reviews, weak spots and notes to every device. It is free, and practice works without one.</p></section>
     <section className="card p-5 space-y-5">
       <div role="tablist" aria-label="Account" className="flex gap-1">{tab("signin", "Sign in")}{tab("signup", "Create account")}</div>
@@ -59,7 +61,7 @@ export default function Auth() {
         {mode !== "link" && field("pw", "Password", <div className="flex gap-1"><input id="pw" type={show ? "text" : "password"} className={inp} value={pw} autoComplete={mode === "signup" ? "new-password" : "current-password"} aria-invalid={!!errs.pw} aria-describedby={errs.pw ? "pw-e" : undefined} onChange={e => setPw(e.target.value)} />
           <button type="button" className={"btn btn-small min-h-12"} aria-pressed={show} onClick={() => setShow(!show)}>{show ? "Hide" : "Show"}</button></div>)}
         {mode === "signup" && field("pw2", "Confirm password", <input id="pw2" type={show ? "text" : "password"} className={inp} value={pw2} autoComplete="new-password" aria-invalid={!!errs.pw2} aria-describedby={errs.pw2 ? "pw2-e" : undefined} onChange={e => setPw2(e.target.value)} />)}
-        <button disabled={busy} className={"btn btn-primary w-full"}>{busy ? "Working" : mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : "Email me a link"}</button>
+        <button disabled={busy} className="btn btn-primary w-full">{busy ? "Working" : mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : "Email me a link"}</button>
       </form>
       {mode === "signin" && <div className="flex flex-wrap gap-x-6">
         <button type="button" disabled={busy} className="link" onClick={forgot}>Forgot password?</button>

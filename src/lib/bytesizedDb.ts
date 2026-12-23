@@ -5,7 +5,7 @@ import type { Miscon, Progress } from "../../shared/srs";
 import { sb } from "./supabase";
 import type { AttemptEvent, Note, ScenarioRow } from "../../shared/types";
 
-export type SyncState = { status: "idle" | "syncing" | "offline" | "error"; error?: string; pending: number; failed: number; lastSync?: string; signedOut?: boolean };
+export type SyncState = { status: "idle" | "syncing" | "offline" | "error"; error?: string; pending: number; failed: number; lastSync?: string; signedOut?: boolean; stage?: "content" | "upload" | "download" };
 type Checkpoint = { scenario_id: string; state: unknown; updated_at: string };
 interface DB extends DBSchema {
   scenarios: { key: string; value: ScenarioRow };
@@ -203,7 +203,7 @@ export function syncAll(force = false): Promise<void> {
   if (syncing) return syncing;
   if (!force && Date.now() - last < 60_000) return Promise.resolve();
   last = Date.now();
-  syncing = (async () => { await syncContent(force); await flush(force); await pullUserData(); })().finally(() => { syncing = null; });
+  syncing = (async () => { set({ stage: "content" }); await syncContent(force); set({ stage: "upload" }); await flush(force); set({ stage: "download" }); await pullUserData(); })().finally(() => { syncing = null; set({ stage: undefined }); });
   return syncing;
 }
 if (typeof window !== "undefined") {

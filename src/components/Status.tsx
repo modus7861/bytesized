@@ -3,7 +3,7 @@ import type { Stage } from "../../shared/srs";
 import Icon, { type IconName } from "./Icon";
 
 export const STAGE: Record<Stage, { label: string; tone: string }> = {
-  new: { label: "New", tone: "text-muted" }, missed: { label: "Coming back", tone: "s-miss" }, learning: { label: "Learning", tone: "s-info" },
+  new: { label: "New", tone: "text-muted" }, missed: { label: "Coming back", tone: "s-miss" }, learning: { label: "Learning", tone: "s-learn" },
   due: { label: "Due", tone: "s-due" }, mastered: { label: "Mastered", tone: "s-ok" },
 };
 /** State is always an icon and a word, never color alone. */
