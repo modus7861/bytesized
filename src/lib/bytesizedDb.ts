@@ -32,13 +32,15 @@ const db: Promise<IDBPDatabase<DB>> = openDB<DB>("bytesized", 2, {
 db.catch(() => {}); // storage can be blocked in private mode; callers handle their own rejections
 export const closeDb = async () => (await db).close();
 
-let state: SyncState = { status: "idle", pending: 0, failed: 0 };
+const online = () => navigator.onLine !== false;
+/** The status with nothing in progress. Opening the app offline must say so straight away, not after the first failed sync. */
+const resting = () => (online() ? "idle" : "offline");
+let state: SyncState = { status: resting(), pending: 0, failed: 0 };
 const subs = new Set<(s: SyncState) => void>();
 const set = (p: Partial<SyncState>) => { state = { ...state, ...p }; subs.forEach(f => f(state)); };
 export const onSync = (f: (s: SyncState) => void) => { subs.add(f); f(state); return () => { subs.delete(f); }; };
 /** Runs f after every sync that finished, so an open page can show what just arrived. */
 export const onSynced = (f: () => void) => { let seen = state.lastSync; return onSync(s => { if (s.lastSync !== seen) { seen = s.lastSync; f(); } }); };
-const online = () => navigator.onLine !== false;
 const message = (e: unknown) => (e as { message?: string })?.message ?? String(e);
 const fail = (e: unknown) => set({ status: online() ? "error" : "offline", error: message(e) });
 const now = () => new Date().toISOString();
@@ -51,7 +53,7 @@ const USER_STORES = ["progress", "misc", "checkpoints", "outbox", "events", "not
 export async function clearUserData() {
   const d = await db; const tx = d.transaction(USER_STORES, "readwrite");
   await Promise.all([...USER_STORES.map(s => tx.objectStore(s).clear()), tx.done]);
-  set({ pending: 0, failed: 0, signedOut: false, error: undefined, status: "idle" });
+  set({ pending: 0, failed: 0, signedOut: false, error: undefined, status: resting() });
 }
 let owning: Promise<unknown> = Promise.resolve();
 /** Runs before any upload or download, so one learner's data can never be sent under another account. */
@@ -97,11 +99,11 @@ async function send(it: OutboxItem): Promise<{ code?: string; status?: number; m
 
 async function drain(force: boolean) {
   const d = await db; let c = await counts();
-  if (!c.pending) return set({ ...c, status: "idle", signedOut: false, error: undefined });
+  if (!c.pending) return set({ ...c, status: resting(), signedOut: false, error: undefined });
   if (!envOk) return set(c);
   if (!online()) return set({ ...c, status: "offline" });
   const uid = await sessionUid();
-  if (!uid) return set({ ...c, status: "idle", signedOut: true });
+  if (!uid) return set({ ...c, status: resting(), signedOut: true });
   await ensureOwner(uid);
   set({ status: "syncing", signedOut: false, error: undefined });
   let problem: string | undefined;
@@ -117,7 +119,7 @@ async function drain(force: boolean) {
   c = await counts();
   const waiting = (await d.getAll("outbox")).filter(i => !i.dead);
   if (waiting.length) schedule(Math.max(800, Math.min(...waiting.map(i => i.next ?? 0)) - Date.now()));
-  set({ ...c, status: problem ? (online() ? "error" : "offline") : "idle", error: problem, ...(problem ? {} : { lastSync: now() }) });
+  set({ ...c, status: problem ? (online() ? "error" : "offline") : resting(), error: problem, ...(problem ? {} : { lastSync: now() }) });
 }
 
 let running: Promise<void> | null = null;
@@ -133,7 +135,7 @@ export function flush(force = false): Promise<void> {
 export async function discardFailed() {
   const tx = (await db).transaction("outbox", "readwrite");
   for (let c = await tx.store.openCursor(); c; c = await c.continue()) if (c.value.dead) await c.delete();
-  await tx.done; set({ ...(await counts()), error: undefined, status: "idle" });
+  await tx.done; set({ ...(await counts()), error: undefined, status: resting() });
 }
 
 // ---------- download ----------

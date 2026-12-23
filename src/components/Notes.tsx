@@ -11,8 +11,8 @@ export default function Notes({ cert }: { cert: string }) {
     void load(); const off = onSynced(load); // never replaces text that is still being typed
     return () => { on = false; off(); save(); };
    }, [cert]);
-  return <section className="card p-4">
-    <label htmlFor="note" className="heading">My {cert} notes</label><p className="text-sm">Private to you. Works offline.</p>
+  return <section className="card p-5">
+    <label htmlFor="note" className="heading">My {cert} notes</label><p className="text-sm text-muted">Private to you. Works offline.</p>
     <textarea id="note" disabled={body === null} maxLength={10000} className="field mt-2 min-h-32" value={body ?? ""} onBlur={save}
       onChange={e => { setBody(e.target.value); setSaved(""); pending.current = e.target.value; clearTimeout(timer.current); timer.current = setTimeout(save, 800); }} />
     <p className="text-sm min-h-5" aria-live="polite">{saved}</p></section>;

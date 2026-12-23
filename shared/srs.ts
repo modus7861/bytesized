@@ -23,6 +23,21 @@ export function review(p: Progress, correct: boolean, confidence = 3, now = Date
 }
 export const isDue = (p: Progress, now = Date.now()) => new Date(p.due_at).getTime() <= now;
 
+export type Stage = "new" | "missed" | "learning" | "due" | "mastered";
+/** Where an incident sits in the spacing cycle. Mastered means it was recalled across a gap of a week or more. */
+export function stageOf(p: Progress | undefined, now = Date.now()): Stage {
+  if (!p) return "new";
+  if (isDue(p, now)) return "due";
+  return p.interval_days < 1 ? "missed" : p.interval_days < 7 ? "learning" : "mastered";
+}
+/** "in 6 hours", "tomorrow", "in 3 days". */
+export function returnsIn(p: Progress, now = Date.now()): string {
+  const h = (new Date(p.due_at).getTime() - now) / 36e5;
+  if (h <= 0) return "now";
+  if (h < 20) return Math.ceil(h) === 1 ? "in 1 hour" : `in ${Math.ceil(h)} hours`;
+  const d = Math.round(h / 24); return d <= 1 ? "tomorrow" : `in ${d} days`;
+}
+
 /** Strength decays with a 14-day half-life, so old mistakes fade unless repeated. */
 export const weight = (m: Miscon, now = Date.now()) => m.strength * Math.pow(0.5, Math.max(0, now - new Date(m.last_miss).getTime()) / (14 * DAY));
 

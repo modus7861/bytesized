@@ -1,9 +1,13 @@
-// Colors are CSS variables set in src/index.css, so light and dark share every class name.
-const v = n => `rgb(var(--${n}) / <alpha-value>)`;
+// Every color is a semantic token defined in src/index.css, so light and dark share all class names. See docs/design-system.md.
+const names = ["canvas", "surface", "ink", "muted", "line", "edge", "primary", "on-primary", "tint", "ok", "ok-bg", "due", "due-bg", "miss", "miss-bg", "info", "info-bg"];
 export default {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: { extend: {
-    colors: { ink: v("ink"), paper: v("paper"), surface: v("surface"), line: v("line"), muted: v("muted"), mark: v("mark"), "mark-ink": v("mark-ink") },
-    fontFamily: { display: ['"Bricolage Grotesque"', "system-ui", "sans-serif"], sans: ['"Atkinson Hyperlegible"', "system-ui", "sans-serif"] },
+    colors: Object.fromEntries(names.map(n => [n, `rgb(var(--${n}) / <alpha-value>)`])),
+    fontFamily: {
+      display: ['"Barlow Semi Condensed"', "system-ui", "sans-serif"],
+      sans: ['"Atkinson Hyperlegible"', "system-ui", "sans-serif"],
+      mono: ['"Atkinson Hyperlegible Mono"', "ui-monospace", "monospace"],
+    },
   } },
 };

@@ -13,6 +13,7 @@ Vite, React, TypeScript and Tailwind on the web. Supabase for accounts and sync.
 | `content/seed-scenarios.json` | The bundled scenario pack, and the source of the SQL seed |
 | `config/public.json` | The public Supabase URL and publishable key |
 | `supabase/` | Migrations, `all-in-one.sql`, `verify.sql` and database tests |
+| `docs/design-system.md` | Colors, type, motion and wording rules for the interface |
 | `docs/mobile-app.md` | How a mobile client uses the same backend |
 
 ## Run it
@@ -37,6 +38,10 @@ supabase/tests/run.sh   # schema and access tests on a local Postgres
 ## Scenarios
 
 Reviewers use the Content Studio at `/admin`: paste JSON, save as draft, read it, publish. The database records who published and when. The bundled pack has not been through that review, so the app labels each one as a sample until a reviewer signs it off. Archiving or unpublishing a scenario also hides its bundled copy.
+
+## Field guide
+
+`/guide` collects the explanations from every incident a learner has tried, by certification, for a quick read before an exam.
 
 ## Offline and sync
 

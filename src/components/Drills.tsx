@@ -1,35 +1,39 @@
 import { useMemo, useRef, useState, type PointerEvent } from "react";
-import type { CommandP, LogP, PolicyP } from "../../shared/types";
+import type { Answer } from "../../shared/grade";
+import type { CommandP, LogP, PolicyP, ScenarioRow } from "../../shared/types";
+import Icon, { type IconName } from "./Icon";
 
-type Done = (ok: boolean) => void;
-type Props<P> = { p: P; onDone: Done; initial?: unknown; onChange?: (s: number[]) => void };
+/** `locked` shows the answer marked in place, after lock-in or in a reviewer's preview. */
+type Props<P> = { p: P; value: Answer; locked: boolean; onChange?: (a: Answer) => void };
 
-const ints = (v: unknown, max: number) => Array.isArray(v) && v.every(x => Number.isInteger(x) && x >= 0 && x < max) ? (v as number[]) : [];
-const sameSet = (a: number[], b: number[]) => a.length === b.length && a.every(x => b.includes(x));
-/** Random order, fixed for as long as the drill is open. Stops learners from picking the answer by its position. */
+const MARKS = { hit: ["Correct", "mastered", "s-ok"], gap: ["Missed", "missed", "s-due"], wrong: ["Not this", "close", "s-miss"] } as const satisfies Record<string, readonly [string, IconName, string]>;
+type MarkKind = keyof typeof MARKS;
+const Mark = ({ k }: { k: MarkKind }) => { const [label, icon, tone] = MARKS[k]; return <span className={`badge ${tone} font-sans motion-settle`}><Icon name={icon} className="size-4" />{label}</span>; };
+
+/** Random order, fixed while the drill is open, so the answer cannot be guessed from its position. */
 function useShuffled(n: number) {
   return useMemo(() => { const a = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }, [n]);
 }
 
-export function LogDrill({ p, onDone, initial, onChange }: Props<LogP>) {
-  const [sel, setSel] = useState<number[]>(() => ints(initial, p.lines.length));
-  const toggle = (i: number) => { const n = sel.includes(i) ? sel.filter(x => x !== i) : [...sel, i]; setSel(n); onChange?.(n); };
-  return <div><p className="mb-3">{p.prompt}</p>
-    <div className="overflow-x-auto" role="group" aria-label="Log lines"><ul className="font-mono text-sm space-y-1 min-w-full w-max">{p.lines.map((l, i) =>
-      <li key={i}><button aria-pressed={sel.includes(i)} onClick={() => toggle(i)} className={`token w-full whitespace-nowrap ${sel.includes(i) ? "on" : ""}`}>{l}</button></li>)}</ul></div>
-    <button disabled={!sel.length} className={"btn btn-primary mt-4 w-full sm:w-auto"} onClick={() => onDone(sameSet(sel, p.answers))}>Check highlights</button></div>;
+function LogDrill({ p, value, locked, onChange }: Props<LogP>) {
+  return <ol aria-label="Log lines" className="card overflow-hidden divide-y divide-line font-mono text-sm">{p.lines.map((l, i) => {
+    const on = value.includes(i); const key = p.answers.includes(i); const mark: MarkKind | null = !locked ? null : on && key ? "hit" : key ? "gap" : on ? "wrong" : null;
+    const text = <><span aria-hidden className="w-5 shrink-0 text-right text-muted">{i + 1}</span><span className="min-w-0 flex-1 break-words">{l}</span></>;
+    return <li key={i}>{locked ? <div className={`flex min-h-12 flex-wrap items-center gap-3 px-3 py-2.5 ${mark ? "" : "text-muted"}`}>{text}{mark && <Mark k={mark} />}</div>
+      : <button aria-pressed={on} onClick={() => onChange?.(on ? value.filter(x => x !== i) : [...value, i])} className={`flex min-h-12 w-full items-start gap-3 px-3 py-3 text-left ${on ? "on" : ""}`}>{text}</button>}</li>; })}</ol>;
 }
 
 type Drag = { token: number; x: number; y: number };
-/** Tokens can be tapped, used from the keyboard, or dragged with a finger or mouse. State holds token positions, so repeated tokens work. */
-export function CommandDrill({ p, onDone, initial, onChange }: Props<CommandP>) {
-  const [built, setBuilt] = useState<number[]>(() => ints(initial, p.tokens.length));
-  const [drag, setDrag] = useState<Drag | null>(null);
-  const order = useShuffled(p.tokens.length);
+/** Tokens can be tapped, used from the keyboard, or dragged. The answer holds token positions, so repeated tokens work. */
+function CommandDrill({ p, value, locked, onChange }: Props<CommandP>) {
+  const [drag, setDrag] = useState<Drag | null>(null); const order = useShuffled(p.tokens.length);
   const zone = useRef<HTMLDivElement>(null); const start = useRef<Drag | null>(null); const dragged = useRef(false);
-  const upd = (n: number[]) => { setBuilt(n); onChange?.(n); };
-  const free = order.filter(i => !built.includes(i));
-
+  const set = (a: Answer) => onChange?.(a);
+  if (locked) {
+    const words = value.map(i => p.tokens[i]).join(" "); const ok = [p.answer, ...(p.alternatives ?? [])].some(a => a.join(" ") === words);
+    const line = (text: string, k: MarkKind) => <div className="card flex flex-wrap items-center gap-3 p-3 font-mono"><code className="min-w-0 flex-1 break-words">{text}</code><Mark k={k} /></div>;
+    return <div className="space-y-2">{line(words, ok ? "hit" : "wrong")}{!ok && line(p.answer.join(" "), "hit")}</div>;
+  }
   const down = (token: number) => (e: PointerEvent<HTMLButtonElement>) => { if (e.button !== 0) return; start.current = { token, x: e.clientX, y: e.clientY }; dragged.current = false; e.currentTarget.setPointerCapture(e.pointerId); };
   const move = (e: PointerEvent) => {
     const s = start.current; if (!s) return;
@@ -41,31 +45,33 @@ export function CommandDrill({ p, onDone, initial, onChange }: Props<CommandP>) 
     const s = start.current; cancel(); if (!s || !dragged.current) return;
     setTimeout(() => { dragged.current = false; }, 0); // the click that follows a drag is ignored
     const r = zone.current!.getBoundingClientRect(); const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
-    const rest = built.filter(i => i !== s.token);
-    if (!inside) { if (rest.length !== built.length) upd(rest); return; }
+    const rest = value.filter(i => i !== s.token);
+    if (!inside) { if (rest.length !== value.length) set(rest); return; }
     const chips = [...zone.current!.querySelectorAll<HTMLElement>("[data-token]")].filter(c => Number(c.dataset.token) !== s.token);
     let at = chips.findIndex(c => { const b = c.getBoundingClientRect(); return e.clientY < b.top || (e.clientY <= b.bottom && e.clientX < b.left + b.width / 2); });
     if (at < 0) at = rest.length;
-    upd([...rest.slice(0, at), s.token, ...rest.slice(at)]);
+    set([...rest.slice(0, at), s.token, ...rest.slice(at)]);
   };
-  const chip = (i: number, label: string, tap: () => void) => <button key={i} data-token={i} aria-label={label} onPointerDown={down(i)} onPointerMove={move} onPointerUp={up} onPointerCancel={cancel}
-    onClick={() => { if (!dragged.current) tap(); }} className={`token touch-none select-none ${drag?.token === i ? "opacity-40" : ""}`}>{p.tokens[i]}</button>;
-
-  const words = built.map(i => p.tokens[i]).join(" ");
-  return <div><p className="mb-3">{p.prompt}</p>
-    <div ref={zone} role="group" aria-label="Command line" className="min-h-16 p-2 rounded-lg border-2 border-dashed border-muted font-mono flex flex-wrap gap-2 items-start">
-      {built.map(i => chip(i, `Remove ${p.tokens[i]}`, () => upd(built.filter(x => x !== i))))}
-      {!built.length && <span className="opacity-70">Drag or tap tokens</span>}</div>
-    <div role="group" aria-label="Available tokens" className="flex flex-wrap gap-2 mt-3 font-mono">{free.map(i => chip(i, `Add ${p.tokens[i]}`, () => upd([...built, i])))}</div>
-    {drag && <span aria-hidden className={"token on fixed z-10 pointer-events-none font-mono"} style={{ left: drag.x, top: drag.y, transform: "translate(-50%,-120%)" }}>{p.tokens[drag.token]}</span>}
-    <button disabled={!built.length} className={"btn btn-primary mt-4 w-full sm:w-auto"} onClick={() => onDone([p.answer, ...(p.alternatives ?? [])].some(a => a.join(" ") === words))}>Run command</button></div>;
+  const chip = (i: number, verb: string, tap: () => void) => <button key={i} data-token={i} aria-label={`${verb} ${p.tokens[i]}`} onPointerDown={down(i)} onPointerMove={move} onPointerUp={up} onPointerCancel={cancel}
+    onClick={() => { if (!dragged.current) tap(); }} className={`token touch-none select-none motion-settle ${verb === "Remove" ? "on" : ""} ${drag?.token === i ? "opacity-40" : ""}`}>{p.tokens[i]}</button>;
+  return <div className="space-y-4 font-mono">
+    <div ref={zone} role="group" aria-label="Command line" className={`card flex min-h-[4.5rem] flex-wrap items-center gap-2 p-3 ${drag ? "on" : ""}`}>
+      <span aria-hidden className="text-muted">$</span>{value.map(i => chip(i, "Remove", () => set(value.filter(x => x !== i))))}
+      {!value.length && <span className="font-sans text-muted">Your command goes here</span>}</div>
+    <div role="group" aria-label="Available parts" className="flex flex-wrap gap-2">{order.filter(i => !value.includes(i)).map(i => chip(i, "Add", () => set([...value, i])))}</div>
+    {drag && <span aria-hidden className="token on pointer-events-none fixed z-30" style={{ left: drag.x, top: drag.y, transform: "translate(-50%,-120%)" }}>{p.tokens[drag.token]}</span>}</div>;
 }
 
-export function PolicyDrill({ p, onDone, initial, onChange }: Props<PolicyP>) {
-  const [c, setC] = useState<number | null>(() => ints(initial, p.options.length)[0] ?? null);
+function PolicyDrill({ p, value, locked, onChange }: Props<PolicyP>) {
   const order = useShuffled(p.options.length);
-  return <div><p className="mb-3">{p.prompt}</p>
-    <div role="group" aria-label="Policy options" className="space-y-2">{order.map(i =>
-      <button key={i} aria-pressed={c === i} onClick={() => { setC(i); onChange?.([i]); }} className={`token py-2 w-full ${c === i ? "on" : ""}`}>{p.options[i]}</button>)}</div>
-    <button disabled={c === null} className={"btn btn-primary mt-4 w-full sm:w-auto"} onClick={() => onDone(c === p.answer)}>Apply policy</button></div>;
+  return <div role="group" aria-label="Options" className="space-y-2">{order.map(i => {
+    const on = value[0] === i; const mark: MarkKind | null = !locked ? null : i === p.answer ? "hit" : on ? "wrong" : null;
+    return locked ? <div key={i} className={`card flex min-h-14 flex-wrap items-center gap-3 px-4 py-3 ${mark ? "" : "text-muted"}`}><span className="min-w-0 flex-1">{p.options[i]}</span>{mark && <Mark k={mark} />}</div>
+      : <button key={i} aria-pressed={on} onClick={() => onChange?.([i])} className={`token min-h-14 w-full rounded-xl px-4 py-3 ${on ? "on" : ""}`}>{p.options[i]}</button>; })}</div>;
+}
+
+export default function Drill({ s, ...rest }: { s: ScenarioRow } & Omit<Props<never>, "p">) {
+  if (s.kind === "log") return <LogDrill p={s.payload} {...rest} />;
+  if (s.kind === "command") return <CommandDrill p={s.payload} {...rest} />;
+  return <PolicyDrill p={s.payload} {...rest} />;
 }

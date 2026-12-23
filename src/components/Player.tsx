@@ -1,66 +1,68 @@
 import { useEffect, useRef, useState } from "react";
-import { CommandDrill, LogDrill, PolicyDrill } from "./Drills";
-import { newProgress, review, updateMisconception } from "../../shared/srs";
+import { cleanAnswer, isCorrect, type Answer } from "../../shared/grade";
+import { newProgress, returnsIn, review, updateMisconception, type Progress } from "../../shared/srs";
 import type { AttemptEvent, ScenarioRow } from "../../shared/types";
+import { KIND, tagLabel } from "../data/tracks";
 import { clearCheckpoint, getCheckpoint, getMisc, getProgressFor, saveCheckpoint, saveEvent, saveMisc, saveProgress } from "../lib/bytesizedDb";
+import Drill from "./Drills";
+import Icon from "./Icon";
+import { SampleBadge, Sources } from "./Status";
 
-const SURE = ["Guessing", "Unsure", "Fairly sure", "Sure", "Certain"];
-function Answer({ s }: { s: ScenarioRow }) {
-  const mono = "font-mono text-sm card p-2 overflow-x-auto whitespace-pre";
-  if (s.kind === "log") return <pre className={mono}>{s.payload.answers.map(i => s.payload.lines[i]).join("\n")}</pre>;
-  if (s.kind === "command") return <pre className={mono}>{s.payload.answer.join(" ")}</pre>;
-  return <p className="card p-2">{s.payload.options[s.payload.answer]}</p>;
-}
+export type Result = { s: ScenarioRow; ok: boolean; progress: Progress | null };
+const SURE = [["Guessing", 1], ["Fairly sure", 3], ["Certain", 5]] as const;
+
 function Scale({ label, low, high, value, onPick }: { label: string; low: string; high: string; value?: number | null; onPick: (n: number) => void }) {
-  return <div role="group" aria-label={label}><p className="font-bold text-sm">{label}</p>
-    <div className="flex gap-1 mt-1">{[1, 2, 3, 4, 5].map(n => <button key={n} aria-pressed={value === n} aria-label={`${n} of 5`} onClick={() => onPick(n)} className={`btn size-11 px-0 ${value === n ? "on" : ""}`}>{n}</button>)}</div>
-    <p className="text-xs flex justify-between max-w-[15rem]"><span>{low}</span><span>{high}</span></p></div>;
+  return <div role="group" aria-label={label}><p className="font-bold">{label}</p>
+    <div className="mt-2 flex gap-2">{[1, 2, 3, 4, 5].map(n => <button key={n} aria-pressed={value === n} aria-label={`${n} of 5`} onClick={() => onPick(n)} className={`btn size-12 px-0 ${value === n ? "on" : ""}`}>{n}</button>)}</div>
+    <p className="mt-1 flex max-w-[17rem] justify-between text-sm text-muted"><span>{low}</span><span>{high}</span></p></div>;
 }
 
-/** Plays one scenario: resumes from its checkpoint, then records the review schedule, misconception and attempt. */
-export default function Player({ s, mode, onNext }: { s: ScenarioRow; mode: string; onNext: () => void }) {
-  const [res, setRes] = useState<boolean | null>(null); const [conf, setConf] = useState(3); const [init, setInit] = useState<{ state: unknown } | null>(null);
-  const [event, setEvent] = useState<AttemptEvent | null>(null); const [saveErr, setSaveErr] = useState("");
-  const started = useRef(Date.now()); const taps = useRef(0);
-  useEffect(() => { let on = true; getCheckpoint(s.id).then(c => c?.state, () => []).then(state => { if (on) { started.current = Date.now(); setInit({ state }); } }); return () => { on = false; }; }, [s.id]);
+/** One incident: answer, lock in by saying how sure you are, then see the answer marked in place with the reasoning. */
+export default function Player({ s, mode, why, last, onNext }: { s: ScenarioRow; mode: string; why?: string; last: boolean; onNext: (r: Result) => void }) {
+  const [answer, setAnswer] = useState<Answer | null>(null); const [ok, setOk] = useState<boolean | null>(null);
+  const [event, setEvent] = useState<AttemptEvent | null>(null); const [progress, setProgress] = useState<Progress | null>(null); const [saveErr, setSaveErr] = useState("");
+  const started = useRef(Date.now()); const taps = useRef(0); const next = useRef<HTMLButtonElement>(null); const tag = s.payload.misconception_tag;
+  useEffect(() => { let on = true; getCheckpoint(s.id).then(c => c?.state, () => []).then(v => { if (on) { started.current = Date.now(); setAnswer(cleanAnswer(s, v)); } }); return () => { on = false; }; }, [s]);
+  useEffect(() => { if (ok !== null) { window.scrollTo({ top: 0 }); next.current?.focus({ preventScroll: true }); } }, [ok]);
 
-  const done = async (ok: boolean) => {
-    if (res !== null) return;
-    setRes(ok); const end = Date.now(); const tag = s.payload.misconception_tag;
-    const e: AttemptEvent = { id: crypto.randomUUID(), cert_code: s.cert_code, slug: s.slug, kind: s.kind, misconception_tag: tag, mode, correct: ok, confidence: conf,
+  const change = (a: Answer) => { taps.current++; setAnswer(a); saveCheckpoint(s.id, a).catch(() => {}); };
+  const lock = async (confidence: number) => {
+    if (ok !== null || !answer?.length) return;
+    const good = isCorrect(s, answer); const end = Date.now(); setOk(good); navigator.vibrate?.(12);
+    const e: AttemptEvent = { id: crypto.randomUUID(), cert_code: s.cert_code, slug: s.slug, kind: s.kind, misconception_tag: tag, mode, correct: good, confidence,
       duration_ms: end - started.current, interactions: taps.current, was_offline: !navigator.onLine, started_at: new Date(started.current).toISOString(), finished_at: new Date(end).toISOString(), app_version: __APP_VERSION__ };
     setEvent(e);
     try {
       await clearCheckpoint(s.id);
-      await saveProgress(review((await getProgressFor(s.id)) ?? newProgress(s.id), ok, conf));
-      const m = updateMisconception((await getMisc()).find(x => x.cert_code === s.cert_code && x.misconception_tag === tag), s.cert_code, tag, ok, conf);
+      const p = review((await getProgressFor(s.id)) ?? newProgress(s.id), good, confidence); await saveProgress(p); setProgress(p);
+      const m = updateMisconception((await getMisc()).find(x => x.cert_code === s.cert_code && x.misconception_tag === tag), s.cert_code, tag, good, confidence);
       if (m) await saveMisc(m);
       await saveEvent(e);
     } catch { setSaveErr("This device is blocking storage, so this result was not saved."); }
   };
   const rate = (p: Partial<AttemptEvent>) => { if (!event) return; const e = { ...event, ...p }; setEvent(e); saveEvent(e).catch(() => {}); };
-  const change = (state: number[]) => { taps.current++; saveCheckpoint(s.id, state).catch(() => {}); };
-  if (!init) return null;
-  const common = { onDone: done, initial: init.state, onChange: change };
-  return <section className="max-w-xl mx-auto p-4"><h1 className="title mb-2">{s.title}</h1>
-    {!s.reviewed_by && <p className="text-sm text-muted mb-3">Sample, not yet reviewed by an expert</p>}
-    {res === null ? <>
-      <div className="mb-4"><label htmlFor="sure" className="font-bold text-sm">How sure are you? <span className="font-normal">{SURE[conf - 1]}</span></label>
-        <input id="sure" type="range" min={1} max={5} value={conf} aria-valuetext={SURE[conf - 1]} onChange={e => setConf(+e.target.value)} className="block w-full min-h-11 accent-ink" /></div>
-      {s.kind === "log" && <LogDrill p={s.payload} {...common} />}
-      {s.kind === "command" && <CommandDrill p={s.payload} {...common} />}
-      {s.kind === "policy" && <PolicyDrill p={s.payload} {...common} />}</>
-    : <div className="space-y-4">
-        <div role="status" className="space-y-2"><p className={`font-bold notice p-3 ${res ? "notice-ok" : "notice-bad"}`}>{res ? "Correct." : "Not quite. This one comes back in your refresher."}</p>
-          {!res && <><p className="font-bold text-sm">Answer</p><Answer s={s} /></>}
-          <p>{s.payload.explanation}</p>
-          {!!s.payload.refs?.length && <p className="text-sm">Sources: {s.payload.refs.join(", ")}</p>}
-          {saveErr && <p className="text-[rgb(var(--bad))]">{saveErr}</p>}</div>
-        <button autoFocus className={"btn btn-primary w-full sm:w-auto"} onClick={onNext}>Next</button>
-        <details className="card p-3"><summary className="font-bold py-2 cursor-pointer">Rate this incident (optional)</summary><div className="space-y-3 mt-2">
+  if (!answer) return null;
+  const locked = ok !== null;
+
+  return <>
+    <section className="motion-step mx-auto w-full max-w-2xl flex-1 space-y-5 px-4 py-6">
+      <div className="space-y-3"><p className="flex flex-wrap items-center gap-2 text-sm text-muted">{KIND[s.kind].label}{!s.reviewed_by && <SampleBadge />}</p>
+        <h1 className="title">{s.title}</h1>{why && !locked && <p className="text-sm text-muted">Back because of: {why}</p>}<p className="text-lg">{s.payload.prompt}</p></div>
+      <Drill s={s} value={answer} locked={locked} onChange={change} />
+      {locked && <div className="motion-reveal space-y-5">
+        <section className="space-y-2" aria-labelledby="why"><h2 id="why" className="heading">Why</h2><p>{s.payload.explanation}</p><Sources refs={s.payload.refs} /></section>
+        {saveErr && <p role="alert" className="text-miss">{saveErr}</p>}
+        <details className="card p-4"><summary className="min-h-11 cursor-pointer content-center font-bold">Rate this incident (optional)</summary><div className="mt-3 space-y-4">
           <Scale label="How hard was it?" low="Easy" high="Hard" value={event?.perceived_difficulty} onPick={n => rate({ perceived_difficulty: n })} />
           <Scale label="How clear was it?" low="Confusing" high="Clear" value={event?.perceived_clarity} onPick={n => rate({ perceived_clarity: n })} />
-          <label className="block font-bold text-sm">Anything wrong or confusing?<textarea maxLength={1000} className="field mt-1 font-normal" onBlur={e => { const c = e.target.value.trim(); if (c !== (event?.comment ?? "")) rate({ comment: c || null }); }} /></label>
-        </div></details></div>}
-  </section>;
+          <label className="block font-bold">Anything wrong or confusing?<textarea maxLength={1000} className="field mt-1 min-h-20 font-normal" onBlur={e => { const c = e.target.value.trim(); if (c !== (event?.comment ?? "")) rate({ comment: c || null }); }} /></label></div></details></div>}
+    </section>
+    <footer aria-live="polite" className={`sticky bottom-0 z-10 border-t border-line pb-[env(safe-area-inset-bottom)] ${!locked ? "bg-surface" : ok ? "s-ok" : "s-miss"}`}><div className="mx-auto max-w-2xl space-y-3 p-4">
+      {locked ? <div className="motion-reveal space-y-3"><div className="flex items-start gap-3"><Icon name={ok ? "mastered" : "missed"} className="size-7" />
+          <div><p className="font-display text-xl font-bold leading-tight">{ok ? "Correct" : "Not quite"}</p>
+            <p>{ok ? (progress ? `You'll see this again ${returnsIn(progress)}.` : "") : `Added to your refresher: ${tagLabel(tag)}.`}</p></div></div>
+          <button ref={next} className="btn btn-primary w-full" onClick={() => onNext({ s, ok: !!ok, progress })}>{last ? "Finish" : "Continue"}</button></div>
+        : <><p className="text-center">{answer.length ? <><b>How sure are you?</b> This locks in your answer.</> : KIND[s.kind].hint}</p>
+          <div className="grid grid-cols-3 gap-2">{SURE.map(([label, n]) => <button key={n} disabled={!answer.length} className="btn px-1" onClick={() => void lock(n)}>{label}</button>)}</div></>}
+    </div></footer></>;
 }

@@ -3,21 +3,34 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<meta name="theme-color" content="#0f1b2d" />
+<meta name="theme-color" content="#f2f4f1" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#141c20" media="(prefers-color-scheme: dark)" />
+<meta name="color-scheme" content="light dark" />
 <meta name="description" content="Three-minute cybersecurity incidents for ISC2 CC, Security+, CySA+ and PenTest+ prep. Works offline." />
 <title>ByteSized</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<style>
+/* Launch screen. Same canvas as the app, so a cold start never flashes. Colors repeat the canvas and primary tokens. */
+html { background: #f2f4f1; color: #17252a; }
+#boot { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 20px; font: 16px system-ui, sans-serif; }
+#boot i { display: block; width: 72px; height: 10px; border-radius: 5px; background: #0b5f5c; opacity: .3; animation: scan 1.5s ease-in-out infinite; }
+#boot i:nth-child(1) { width: 44px; } #boot i:nth-child(2) { animation-delay: .2s; } #boot i:nth-child(3) { width: 32px; animation-delay: .4s; }
+#boot div { display: grid; gap: 8px; width: 72px; }
+@keyframes scan { 40% { opacity: 1; } }
+@media (prefers-color-scheme: dark) { html { background: #141c20; color: #e6ecea; } #boot i { background: #74cdc1; } }
+@media (prefers-reduced-motion: reduce) { #boot i { animation: none; opacity: 1; } }
+</style>
 </head>
 <body>
-<div id="root"><p style="font:16px system-ui;padding:24px">Loading ByteSized…</p></div>
+<div id="root"><div id="boot" role="status"><div aria-hidden="true"><i></i><i></i><i></i></div>Opening ByteSized</div></div>
 <script>
 // Startup guard. Runs before the bundle, so a broken deploy or a stale service worker never leaves a blank page.
 (function () {
   var sw = navigator.serviceWorker, had = !!(sw && sw.controller), reloaded = false;
   // A new version took over. Reload once, but never in the middle of an incident.
   if (sw) sw.addEventListener("controllerchange", function () { if (had && !reloaded && location.pathname !== "/drill") { reloaded = true; location.reload(); } });
-  function booting() { var r = document.getElementById("root"); return r && r.children.length === 1 && r.firstElementChild.tagName === "P"; }
+  function booting() { return !!document.getElementById("boot"); } // React replaces it on first render
   // Clears app files only. Saved progress lives in IndexedDB and is not touched.
   async function repair() {
     try { for (const g of await sw.getRegistrations()) await g.unregister(); for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}

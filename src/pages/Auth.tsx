@@ -3,7 +3,7 @@ import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { sb } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
 import { envOk, envProblem } from "../lib/env";
-import { btn } from "../data/tracks";
+import { Notice } from "../components/Status";
 
 type Mode = "signin" | "signup" | "link";
 type Note = { kind: "ok" | "err"; text: string } | null;
@@ -45,24 +45,27 @@ export default function Auth() {
     const { error } = await sb.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${location.origin}/account` }); setBusy(false);
     setNote(error ? { kind: "err", text: friendly(error.message) } : { kind: "ok", text: "Password reset link sent. It opens your account page where you can set a new password." }); };
 
-  const field = (id: string, label: string, el: ReactNode) => <div><label htmlFor={id} className="block font-bold text-sm mb-1">{label}</label>{el}{errs[id] && <p id={`${id}-e`} className="text-sm text-[rgb(var(--bad))] mt-1">{errs[id]}</p>}</div>;
+  const field = (id: string, label: string, el: ReactNode) => <div><label htmlFor={id} className="block font-bold text-sm mb-1">{label}</label>{el}{errs[id] && <p id={`${id}-e`} className="text-sm text-miss mt-1">{errs[id]}</p>}</div>;
   const inp = "field";
-  const tab = (m: Mode, l: string) => <button role="tab" type="button" aria-selected={mode === m} onClick={() => switchMode(m)} className={`btn flex-1 px-1 text-sm ${mode === m ? "on" : ""}`}>{l}</button>;
+  const tab = (m: Mode, l: string) => <button role="tab" type="button" aria-selected={mode === m || (m === "signin" && mode === "link")} onClick={() => switchMode(m)} className={`btn flex-1 px-1 ${mode === m || (m === "signin" && mode === "link") ? "on" : ""}`}>{l}</button>;
   return <main className="page">
-    <section className="rise"><h1 className="title">Keep your progress with you.</h1>
-      <p className="mt-3 max-w-prose">An account syncs your review schedule and weak spots across devices. Practice works without one, and anything you do offline syncs when you sign in.</p></section>
-    <section className="card p-4 space-y-4">
-      <div role="tablist" aria-label="Account" className="flex gap-1">{tab("signin", "Sign in")}{tab("signup", "Create account")}{tab("link", "Email link")}</div>
+    <section><h1 className="title">Keep your progress</h1>
+      <p className="mt-3 max-w-prose">An account carries your reviews, weak spots and notes to every device. It is free, and practice works without one.</p></section>
+    <section className="card p-5 space-y-5">
+      <div role="tablist" aria-label="Account" className="flex gap-1">{tab("signin", "Sign in")}{tab("signup", "Create account")}</div>
       <form onSubmit={submit} noValidate className="space-y-3">
         {mode === "signup" && field("name", "Display name (optional)", <input id="name" className={inp} value={name} maxLength={60} autoComplete="nickname" onChange={e => setName(e.target.value)} />)}
         {field("email", "Email", <input id="email" type="email" className={inp} value={email} autoComplete="email" aria-invalid={!!errs.email} aria-describedby={errs.email ? "email-e" : undefined} onChange={e => setEmail(e.target.value)} />)}
         {mode !== "link" && field("pw", "Password", <div className="flex gap-1"><input id="pw" type={show ? "text" : "password"} className={inp} value={pw} autoComplete={mode === "signup" ? "new-password" : "current-password"} aria-invalid={!!errs.pw} aria-describedby={errs.pw ? "pw-e" : undefined} onChange={e => setPw(e.target.value)} />
-          <button type="button" className={`${btn} text-sm`} aria-pressed={show} onClick={() => setShow(!show)}>{show ? "Hide" : "Show"}</button></div>)}
+          <button type="button" className={"btn btn-small min-h-12"} aria-pressed={show} onClick={() => setShow(!show)}>{show ? "Hide" : "Show"}</button></div>)}
         {mode === "signup" && field("pw2", "Confirm password", <input id="pw2" type={show ? "text" : "password"} className={inp} value={pw2} autoComplete="new-password" aria-invalid={!!errs.pw2} aria-describedby={errs.pw2 ? "pw2-e" : undefined} onChange={e => setPw2(e.target.value)} />)}
-        <button disabled={busy} className={`${btn} w-full btn-primary disabled:opacity-60`}>{busy ? "Working" : mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : "Email me a link"}</button>
+        <button disabled={busy} className={"btn btn-primary w-full"}>{busy ? "Working" : mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : "Email me a link"}</button>
       </form>
-      {mode === "signin" && <button type="button" disabled={busy} className="underline min-h-11" onClick={forgot}>Forgot password?</button>}
-      {note && <p role={note.kind === "err" ? "alert" : "status"} className={`notice p-3 ${note.kind === "err" ? "notice-bad" : "notice-ok"}`}>{note.text}</p>}
-      {sentTo && <button type="button" disabled={cool > 0 || busy} className={`${btn} disabled:opacity-60`} onClick={resend}>{cool > 0 ? `Resend in ${cool}s` : "Resend email"}</button>}
+      {mode === "signin" && <div className="flex flex-wrap gap-x-6">
+        <button type="button" disabled={busy} className="link" onClick={forgot}>Forgot password?</button>
+        <button type="button" className="link" onClick={() => switchMode("link")}>Email me a link instead</button></div>}
+      {mode === "link" && <button type="button" className="link" onClick={() => switchMode("signin")}>Use a password instead</button>}
+      {note && <Notice tone={note.kind === "err" ? "miss" : "ok"} alert={note.kind === "err"}>{note.text}</Notice>}
+      {sentTo && <button type="button" disabled={cool > 0 || busy} className={"btn"} onClick={resend}>{cool > 0 ? `Resend in ${cool}s` : "Resend email"}</button>}
     </section></main>;
 }

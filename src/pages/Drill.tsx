@@ -1,33 +1,46 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import Player from "../components/Player";
-import { useCatalog } from "../lib/useCatalog";
-import { TRACKS, btn } from "../data/tracks";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { returnsIn } from "../../shared/srs";
 import type { ScenarioRow } from "../../shared/types";
+import Icon from "../components/Icon";
+import Player, { type Result } from "../components/Player";
+import { DrillSkeleton } from "../components/Skeleton";
+import { tagLabel } from "../data/tracks";
+import { useCatalog } from "../lib/useCatalog";
 
-export default function Drill() {
-  const nav = useNavigate(); const [params] = useSearchParams(); const cat = useCatalog();
-  const [q, setQ] = useState<ScenarioRow[] | null>(null); const [i, setI] = useState(0);
-  const back = (() => { const b = params.get("back") ?? "/"; return b.startsWith("/") && !b.startsWith("//") ? b : "/"; })();
+/** A new link means a new session, even when the route stays the same. */
+export default function Drill() { const { key } = useLocation(); return <Session key={key} />; }
+
+function Session() {
+  const nav = useNavigate(); const [params] = useSearchParams(); const cat = useCatalog(); const refresher = params.get("mode") === "refresher";
+  const [q, setQ] = useState<ScenarioRow[] | null>(null); const [i, setI] = useState(0); const [results, setResults] = useState<Result[]>([]);
+  const back = (() => { const b = params.get("back") ?? "/"; return /^\/(?![/\\])/.test(b) ? b : "/"; })();
   useEffect(() => {
     if (!cat.ready || q) return;
-    const id = params.get("id"), cert = params.get("cert"), mode = params.get("mode");
-    let list: ScenarioRow[] = [];
-    if (id) { const one = cat.scenarios.find(s => String(s.id) === id); if (one) list = [one]; }
-    else if (mode === "refresher") list = cat.refresher;
-    else if (cert) list = cat.queueFor(cert);
-    setQ(list);
-  }, [cat.ready, cat.scenarios, cat.refresher, cat.queueFor, params, q]);
-  if (!q) return <p role="status" className="p-6">Loading incidents.</p>;
-  if (!q.length) return <main className="max-w-xl mx-auto p-6 space-y-3"><h1 className="heading">Nothing to practice here yet.</h1>
-    <p>Try another track, or finish a few incidents so the refresher has weak spots to work with.</p><Link className={"btn"} to={back}>Back</Link></main>;
-  const cur = q[i]; const color = TRACKS.find(t => t.code === cur.cert_code)?.color ?? "#0f1b2d";
-  const next = () => (i + 1 < q.length ? setI(i + 1) : nav(back));
-  return <main className="min-h-screen">
-    <header className="flex items-center gap-3 p-3 border-b border-line bg-surface">
-      <button className={`${btn}`} onClick={() => nav(back)} aria-label="Close session">Close</button>
-      <div className="flex-1 flex gap-1" role="progressbar" aria-valuemin={1} aria-valuemax={q.length} aria-valuenow={i + 1} aria-label="Session progress">
-        {q.map((_, k) => <span key={k} className="h-2 flex-1 rounded-full bg-paper" style={{ background: k <= i ? color : undefined, transition: "background-color .3s" }} />)}</div>
-      <span className="text-sm font-bold">{i + 1}/{q.length}</span></header>
-    <div key={cur.id} className="rise"><Player key={cur.id} s={cur} mode={params.get("id") ? "single" : params.get("mode") === "refresher" ? "refresher" : "track"} onNext={next} /></div></main>;
+    const id = params.get("id"), cert = params.get("cert");
+    setQ(id ? cat.scenarios.filter(s => s.id === id || `seed-${s.slug}` === id) : refresher ? cat.refresher : cert ? cat.queueFor(cert) : []);
+  }, [cat.ready, cat.scenarios, cat.refresher, cat.queueFor, params, q, refresher]);
+
+  if (!q) return <DrillSkeleton />;
+  if (!q.length) return <main className="page"><h1 className="title">Nothing to practice here</h1><p>The refresher fills up when an incident trips you up or comes due for review.</p><Link className="btn btn-primary" to={back}>Go back</Link></main>;
+  if (i >= q.length) return <Summary results={results} deck={cat.refresher.length} back={back} />;
+  const s = q[i];
+  const next = (r: Result) => { setResults([...results, r]); setI(i + 1); window.scrollTo(0, 0); if (i + 1 === q.length) void cat.reload(); };
+  return <main className="flex min-h-dvh flex-col">
+    <header className="sticky top-0 z-10 border-b border-line bg-surface"><div className="mx-auto flex max-w-2xl items-center gap-3 px-2 py-1.5">
+      <button className="grid size-12 place-items-center rounded-xl" onClick={() => nav(back)} aria-label="Close and save for later"><Icon name="close" /></button>
+      <div role="progressbar" aria-label={refresher ? "Refresher progress" : "Progress"} aria-valuemin={0} aria-valuemax={q.length} aria-valuenow={i} aria-valuetext={`Incident ${i + 1} of ${q.length}`} className="meter h-2 flex-1 overflow-hidden rounded-full bg-line"><span className="block h-full rounded-full bg-primary" style={{ width: `${(100 * (i + 0.5)) / q.length}%` }} /></div>
+      <span aria-hidden className="px-2 text-sm font-bold">{i + 1} of {q.length}</span></div></header>
+    <Player key={s.id} s={s} mode={params.get("id") ? "single" : refresher ? "refresher" : "track"} why={refresher && cat.weakTags.includes(s.payload.misconception_tag) ? tagLabel(s.payload.misconception_tag) : undefined} last={i + 1 === q.length} onNext={next} /></main>;
+}
+
+/** Closes the loop: what happened, and when each incident returns. No score chasing. */
+function Summary({ results, deck, back }: { results: Result[]; deck: number; back: string }) {
+  const good = results.filter(r => r.ok).length; const missed = results.length - good;
+  return <main className="page"><h1 className="title">{!missed ? "All clear" : good ? "Good work. Here is what to revisit" : "Here is what to revisit"}</h1>
+    <p className="text-lg">{good} of {results.length} correct.{missed ? ` ${good ? "The rest" : "Missed incidents"} come back sooner, while they are still fresh.` : " The gaps between reviews get longer from here."}</p>
+    <ul className="card divide-y divide-line">{results.map(r => <li key={r.s.id} className="flex items-center gap-3 p-4"><span className={r.ok ? "text-ok" : "text-miss"}><Icon name={r.ok ? "mastered" : "missed"} /></span>
+      <span><b className="block">{r.s.title}</b><span className="text-sm text-muted">{r.ok ? "Correct" : "Missed"}{r.progress ? `, back ${returnsIn(r.progress)}` : ""}</span></span></li>)}</ul>
+    <Link className="btn btn-primary w-full" to={back} replace>Done</Link>
+    {missed > 0 && deck > 0 && <div className="text-center"><Link className="link" to={`/drill?mode=refresher&back=${encodeURIComponent(back)}`} replace>Or start your 2-minute refresher now</Link></div>}</main>;
 }

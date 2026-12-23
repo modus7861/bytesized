@@ -2,43 +2,86 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Tokens. tests/contrast.test.ts checks every pair used for text against WCAG AA. */
 :root {
   color-scheme: light;
-  --ink: 15 27 45; --paper: 238 241 245; --surface: 255 255 255; --line: 190 199 211; --muted: 76 90 110;
-  --mark: 255 217 74; --mark-ink: 15 27 45; /* highlighter: anything the learner has selected */
-  --ok: 17 94 60; --ok-bg: 220 243 230; --bad: 150 27 30; --bad-bg: 252 228 226; --warn: 122 72 0; --warn-bg: 253 238 205;
+  --canvas: 242 244 241;
+  --surface: 252 253 251;
+  --ink: 23 37 42;
+  --muted: 76 91 92;
+  --line: 211 218 213;
+  --edge: 118 133 138;
+  --primary: 11 95 92;
+  --on-primary: 255 255 255;
+  --tint: 220 237 234;
+  --ok: 23 100 63;
+  --ok-bg: 223 240 229;
+  --due: 119 71 0;
+  --due-bg: 251 235 200;
+  --miss: 151 48 63;
+  --miss-bg: 249 228 227;
+  --info: 67 84 106;
+  --info-bg: 229 234 240;
+  --quick: 150ms; --base: 220ms; --slow: 280ms; --ease: cubic-bezier(.2, .7, .3, 1);
 }
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --ink: 232 237 244; --paper: 13 20 32; --surface: 24 34 51; --line: 62 77 100; --muted: 166 179 198;
-    --ok: 157 228 187; --ok-bg: 16 54 38; --bad: 255 180 174; --bad-bg: 76 24 26; --warn: 255 214 138; --warn-bg: 69 46 8;
+    --canvas: 20 28 32;
+    --surface: 29 40 45;
+    --ink: 230 236 234;
+    --muted: 167 181 181;
+    --line: 53 68 74;
+    --edge: 124 141 146;
+    --primary: 116 205 193;
+    --on-primary: 8 48 45;
+    --tint: 31 69 67;
+    --ok: 143 214 174;
+    --ok-bg: 23 57 42;
+    --due: 240 194 116;
+    --due-bg: 64 48 15;
+    --miss: 244 171 176;
+    --miss-bg: 69 36 42;
+    --info: 179 194 212;
+    --info-bg: 38 52 66;
   }
 }
 
 @layer base {
-  body { @apply bg-paper text-ink font-sans; }
-  h1, h2 { text-wrap: balance; }
-  :focus-visible { outline: 3px solid rgb(var(--ink)); outline-offset: 2px; }
+  body { @apply bg-canvas text-ink font-sans; -webkit-tap-highlight-color: transparent; }
+  h1, h2, h3 { text-wrap: balance; }
+  :focus-visible { outline: 3px solid rgb(var(--primary)); outline-offset: 2px; }
 }
 @layer components {
-  .page { @apply mx-auto w-full max-w-3xl px-4 pt-5 pb-28 space-y-5 sm:pb-12; }
-  .title { @apply font-display font-extrabold text-3xl leading-tight; }
-  .heading { @apply font-display font-extrabold text-xl; }
-  .card { @apply bg-surface border border-line rounded-lg; }
-  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-ink bg-surface px-4 font-bold text-ink disabled:opacity-50; }
-  .btn-primary { @apply bg-ink text-paper; }
-  .btn-danger { background: rgb(var(--bad)); border-color: rgb(var(--bad)); color: rgb(var(--bad-bg)); }
-  .on { @apply bg-mark text-mark-ink border-mark-ink; }
-  .field { @apply min-h-11 w-full rounded-lg border border-muted bg-surface px-3 py-2 text-ink; }
-  .token { @apply inline-flex min-h-11 items-center rounded-lg border border-ink bg-surface px-3 text-left; }
-  .notice { @apply rounded-lg border p-3; }
-  .notice-ok { color: rgb(var(--ok)); background: rgb(var(--ok-bg)); border-color: rgb(var(--ok)); }
-  .notice-bad { color: rgb(var(--bad)); background: rgb(var(--bad-bg)); border-color: rgb(var(--bad)); }
-  .notice-warn { color: rgb(var(--warn)); background: rgb(var(--warn-bg)); border-color: rgb(var(--warn)); }
-  .on.token, .on.btn { @apply bg-mark text-mark-ink; }
+  .page { @apply mx-auto w-full max-w-2xl px-4 pt-6 pb-28 space-y-6 sm:pb-16; animation: page-in var(--base) var(--ease) both; }
+  .title { @apply font-display font-bold text-4xl leading-none; }
+  .heading { @apply font-display font-semibold text-2xl leading-tight; }
+  .card { @apply bg-surface border border-line rounded-xl; }
+  .btn { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-edge bg-surface px-5 font-bold text-ink; }
+  .btn-primary { @apply border-primary bg-primary text-on-primary; }
+  .btn-danger { @apply border-miss text-miss; }
+  .btn-small { @apply min-h-11 px-3 text-sm; }
+  .btn:disabled { @apply border-line bg-canvas text-muted; }
+  .btn:not(:disabled):active { transform: translateY(1px); }
+  .link { @apply inline-flex min-h-11 items-center gap-1 font-bold text-primary underline underline-offset-4; }
+  .field { @apply min-h-12 w-full rounded-xl border border-edge bg-surface px-3 py-2 text-ink; }
+  .on, .btn.on { @apply border-primary bg-tint text-ink; box-shadow: inset 0 0 0 1px rgb(var(--primary)); }
+  .token { @apply inline-flex min-h-12 items-center rounded-lg border border-edge bg-surface px-3 text-left; }
+  .badge { @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-sm font-bold leading-none; }
+  .tag { @apply inline-block rounded border border-line bg-canvas px-1.5 py-0.5 font-mono text-xs; }
+  .s-ok { @apply bg-ok-bg text-ok; } .s-due { @apply bg-due-bg text-due; } .s-miss { @apply bg-miss-bg text-miss; } .s-info { @apply bg-info-bg text-info; }
+  .notice { @apply flex items-start gap-2 rounded-xl p-3; }
+  .skeleton { @apply rounded-lg bg-line; animation: wait 1.6s ease-in-out infinite; }
 }
-@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
-.rise { animation: rise .25s ease-out both; }
-button { transition: background-color .15s; }
+.motion-step { animation: step-in var(--base) var(--ease) both; }
+.motion-reveal { animation: reveal var(--slow) var(--ease) both; }
+.motion-settle { animation: settle var(--base) var(--ease) both; }
+.motion-late { animation: page-in var(--quick) linear 120ms both; } /* skeletons stay hidden when data arrives at once */
+.meter > span { transition: width var(--slow) var(--ease); }
+button, .btn, .token { transition: background-color var(--quick), border-color var(--quick), color var(--quick), box-shadow var(--quick), transform var(--quick); }
+@keyframes page-in { from { opacity: 0; } }
+@keyframes step-in { from { opacity: 0; transform: translateX(16px); } }
+@keyframes reveal { from { opacity: 0; transform: translateY(8px); } }
+@keyframes settle { from { transform: scale(.97); } }
+@keyframes wait { 50% { opacity: .5; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

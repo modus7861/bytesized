@@ -4,6 +4,7 @@ import type { Session, User } from "@supabase/supabase-js";
 import { syncAll } from "./bytesizedDb";
 import { sb } from "./supabase";
 import { envOk } from "./env";
+import { ListSkeleton } from "../components/Skeleton";
 
 export type Profile = { id: string; display_name: string | null; role: "learner" | "reviewer" | "admin"; created_at?: string };
 type Ctx = { ready: boolean; session: Session | null; user: User | null; profile: Profile | null; refreshProfile: () => Promise<void> };
@@ -34,7 +35,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { ready, user } = useAuth(); const loc = useLocation();
-  if (!ready) return <p role="status" className="p-6">Checking your session.</p>;
+  if (!ready) return <main className="page"><ListSkeleton rows={3} label="Checking your session" /></main>;
   if (!user) return <Navigate to="/auth" state={{ from: loc }} replace />;
   return <>{children}</>;
 }

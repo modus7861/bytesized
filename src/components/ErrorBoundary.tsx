@@ -6,12 +6,9 @@ export default class ErrorBoundary extends Component<{ children: ReactNode }, { 
   componentDidCatch(err: Error) { console.error("ByteSized crashed:", err); }
   render() {
     if (!this.state.err) return this.props.children;
-    return <main className="min-h-screen bg-paper text-ink p-6 flex items-center"><div className="max-w-lg card p-5">
-      <h1 className="title">Something broke on this screen.</h1>
-      <p className="mt-2">Your saved progress stays on this device. Reload, or clear the cached app files if the problem repeats.</p>
-      <pre className="mt-3 text-sm bg-paper p-2 overflow-x-auto">{this.state.err.message}</pre>
-      <div className="mt-4 flex gap-2 flex-wrap">
-        <button className="btn btn-primary" onClick={() => location.reload()}>Reload</button>
-        <button className="btn" onClick={repairApp}>Clear cached app and reload</button></div></div></main>;
+    return <main className="page"><h1 className="title">This screen stopped working</h1>
+      <p>Your saved progress is still on this device. Reload first. If it happens again, repair the app files.</p>
+      <pre className="card overflow-x-auto p-3 font-mono text-sm">{this.state.err.message}</pre>
+      <div className="flex flex-wrap gap-2"><button className="btn btn-primary" onClick={() => location.reload()}>Reload</button><button className="btn" onClick={repairApp}>Repair app</button></div></main>;
   }
 }
