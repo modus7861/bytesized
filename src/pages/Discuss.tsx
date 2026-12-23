@@ -49,7 +49,7 @@ export default function Discuss() {
       <label className="block text-sm font-bold">Topic<select className="field mt-1 block font-normal" value={postDomain} onChange={e => setPostDomain(e.target.value)}>{DOMAINS.map(d => <option key={d}>{d}</option>)}</select></label>
       <label className="block text-sm font-bold">Your post<textarea className="field mt-1 min-h-24 font-normal" maxLength={1000} value={body} onChange={e => setBody(e.target.value)} /></label>
       <div className="flex items-center gap-3"><button disabled={busy || body.trim().length < 3} className="btn btn-primary action" onClick={post}>{busy ? "Posting" : "Post"}</button><span className="text-sm">{body.length}/1000</span></div></div>
-      : <p className="card p-4">{signedIn === null ? "Checking sign-in." : <><Link className="font-bold text-primary underline underline-offset-4" to="/auth" state={{ from: { pathname: "/discuss" } }}>Sign in</Link> to read and post. Discussions need an account so posts can be moderated.</>}</p>}
+      : <p className="card p-4">{signedIn === null ? "Checking sign-in." : <><Link className="font-bold text-primary underline underline-offset-4" to="/login" state={{ from: { pathname: "/discuss" } }}>Log in</Link> to read and post. Discussions need an account so posts can be moderated.</>}</p>}
     {err && <Notice tone="miss" alert>{err} <button className="link" onClick={load}>Try again</button></Notice>}
     {loading ? <ListSkeleton rows={2} label="Loading posts" /> : signedIn && !err && !posts.length ? <div className="flex items-center gap-4"><Character look={HOSTS[cert].look} size={72} /><p>No posts in {cert} yet. Start the first thread.</p></div> : null}
     <ul className="space-y-3">{posts.map(p => <li key={p.id} className="card p-4">

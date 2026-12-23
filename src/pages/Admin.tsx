@@ -9,7 +9,7 @@ import Character from "../components/Character";
 import Icon from "../components/Icon";
 import { KIND } from "../data/tracks";
 import { useAuth } from "../lib/auth";
-import { useAvatar } from "../lib/avatar";
+import { useAvatar } from "../lib/prefs";
 import { sb } from "../lib/supabase";
 
 const CHECKS = ["The answer is right, and every other choice is wrong", "The sources support the explanation", "It is original, not copied from a real exam"];

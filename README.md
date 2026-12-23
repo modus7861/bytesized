@@ -11,9 +11,10 @@ Vite, React, TypeScript and Tailwind on the web. Supabase for accounts and sync.
 | `src/` | The web app: pages, components, IndexedDB storage and the sync queue |
 | `shared/` | Platform-neutral logic: scheduler, misconceptions, scenario schema, sync rules. No browser APIs, so a mobile app can import it |
 | `content/seed-scenarios.json` | The bundled scenario pack, and the source of the SQL seed |
+| `content/official-pointers/` | Exam outlines for the four paths, in our own words. Its README explains the format |
 | `config/public.json` | The public Supabase URL and publishable key |
 | `supabase/` | Migrations, `all-in-one.sql`, `verify.sql` and database tests |
-| `docs/design-system.md` | Colors, characters, type, motion and layout rules for the interface |
+| `docs/design-system.md` | Every color token with its contrast, characters, sound, type, motion and layout |
 | `docs/mobile-app.md` | How a mobile client uses the same backend |
 
 ## Run it
@@ -38,6 +39,14 @@ supabase/tests/run.sh   # schema and access tests on a local Postgres
 ## Scenarios
 
 Reviewers use the Content Studio at `/admin`: paste JSON, save as draft, read it, publish. The database records who published and when. The bundled pack has not been through that review, so the app labels each one as a sample until a reviewer signs it off. Archiving or unpublishing a scenario also hides its bundled copy.
+
+## Pages
+
+`/` is the public intro. `/signup` and `/login` lead to `/paths` for someone new, or `/home` for someone with an active path. `/auth` and `/onboarding/paths` are aliases. Study happens in `/home`, `/menu`, `/drill`, `/guide` and `/discuss`.
+
+## Exam pointers
+
+To update an exam outline, edit its file in `content/official-pointers/`, or build one at `/paths/import`, which checks and previews it and downloads the file to commit. `OFFICIAL_POINTERS` in `src/data/officialPointers.ts` reads those files, and the interface follows. Do not commit the publishers' own PDFs.
 
 ## Field guide
 

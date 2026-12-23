@@ -1,6 +1,6 @@
 import type { Stage } from "../../shared/srs";
 
-const PARTS: [Stage, string, string][] = [["mastered", "mastered", "bg-jungle"], ["learning", "learning", "bg-cta"], ["due", "due", "bg-pollen"], ["missed", "coming back", "bg-scarlet"]];
+const PARTS: [Stage, string, string][] = [["mastered", "mastered", "bg-kalamansi"], ["learning", "learning", "bg-primary"], ["due", "due", "bg-mangga"], ["missed", "coming back", "bg-gumamela"]];
 /** Readiness for a track. The sentence carries the meaning; the bar only illustrates it. */
 export default function Readiness({ n }: { n: Record<Stage | "total", number> }) {
   const words = PARTS.filter(([k]) => n[k]).map(([k, label]) => `${n[k]} ${label}`);

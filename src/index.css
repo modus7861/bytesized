@@ -2,59 +2,58 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Tokens. tests/contrast.test.ts checks every pair used for text against WCAG AA, and that the five brand colors stay exact. */
+/* Tokens. tests/contrast.test.ts checks every pair used for text against WCAG AA. docs/design-system.md lists the role and contrast of each. */
 :root {
   color-scheme: light;
-  /* The brand palette. The same in both modes. */
-  --cta: 82 183 136; /* #52B788 */
-  --on-cta: 31 35 55; /* #1F2337 */
-  --rail: 58 64 90; /* #3A405A */
-  --on-rail: 246 245 240; /* #F6F5F0 */
-  --rail-on: 82 183 136; /* #52B788 */
-  --jungle: 73 132 103; /* #498467 */
-  --scarlet: 219 58 52; /* #DB3A34 */
-  --pollen: 255 200 87; /* #FFC857 */
-  --on-pollen: 58 64 90; /* #3A405A */
+  /* Fills for meters, markers and characters. The same in both modes. */
+  --rail: 60 32 96; /* #3C2060 */
+  --on-rail: 255 255 255; /* #FFFFFF */
+  --kalamansi: 143 203 58; /* #8FCB3A */
+  --mangga: 255 182 46; /* #FFB62E */
+  --gumamela: 211 38 92; /* #D3265C */
+  --on-fill: 43 26 64; /* #2B1A40 */
 
-  --canvas: 246 245 240; /* #F6F5F0 */
-  --surface: 255 254 251; /* #FFFEFB */
-  --ink: 58 64 90; /* #3A405A */
-  --muted: 91 96 121; /* #5B6079 */
-  --line: 220 220 214; /* #DCDCD6 */
-  --edge: 125 130 153; /* #7D8299 */
-  --primary: 44 102 77; /* #2C664D */
-  --tint: 221 241 231; /* #DDF1E7 */
-  --ok: 44 102 77; /* #2C664D */
-  --ok-bg: 225 238 231; /* #E1EEE7 */
-  --due: 58 64 90; /* #3A405A */
-  --due-bg: 255 200 87; /* #FFC857 */
-  --miss: 169 38 32; /* #A92620 */
-  --miss-bg: 251 228 226; /* #FBE4E2 */
-  --info: 58 64 90; /* #3A405A */
-  --info-bg: 230 232 240; /* #E6E8F0 */
-  --stage: 205 233 219; /* #CDE9DB */
+  --canvas: 247 244 251; /* #F7F4FB */
+  --surface: 255 255 255; /* #FFFFFF */
+  --ink: 43 26 64; /* #2B1A40 */
+  --muted: 95 82 114; /* #5F5272 */
+  --line: 226 218 236; /* #E2DAEC */
+  --edge: 133 119 154; /* #85779A */
+  --primary: 106 50 168; /* #6A32A8 */
+  --on-primary: 255 255 255; /* #FFFFFF */
+  --tint: 235 224 248; /* #EBE0F8 */
+  --ok: 60 100 16; /* #3C6410 */
+  --ok-bg: 230 243 208; /* #E6F3D0 */
+  --due: 116 70 0; /* #744600 */
+  --due-bg: 255 235 194; /* #FFEBC2 */
+  --miss: 165 20 63; /* #A5143F */
+  --miss-bg: 251 225 233; /* #FBE1E9 */
+  --info: 63 75 107; /* #3F4B6B */
+  --info-bg: 227 232 243; /* #E3E8F3 */
+  --stage: 226 211 245; /* #E2D3F5 */
   --quick: 160ms; --base: 220ms; --slow: 260ms; --ease: cubic-bezier(.2, .7, .3, 1);
 }
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --canvas: 34 38 58; /* #22263A */
-    --surface: 46 51 74; /* #2E334A */
-    --ink: 243 241 234; /* #F3F1EA */
-    --muted: 191 195 212; /* #BFC3D4 */
-    --line: 69 75 102; /* #454B66 */
-    --edge: 143 149 174; /* #8F95AE */
-    --primary: 127 208 169; /* #7FD0A9 */
-    --tint: 43 74 74; /* #2B4A4A */
-    --ok: 127 208 169; /* #7FD0A9 */
-    --ok-bg: 42 70 67; /* #2A4643 */
-    --due: 58 64 90; /* #3A405A */
-    --due-bg: 255 200 87; /* #FFC857 */
-    --miss: 255 176 170; /* #FFB0AA */
-    --miss-bg: 79 45 60; /* #4F2D3C */
-    --info: 243 241 234; /* #F3F1EA */
-    --info-bg: 58 64 90; /* #3A405A */
-    --stage: 85 121 122; /* #55797A */
+    --canvas: 29 21 41; /* #1D1529 */
+    --surface: 42 31 58; /* #2A1F3A */
+    --ink: 246 241 251; /* #F6F1FB */
+    --muted: 198 186 214; /* #C6BAD6 */
+    --line: 69 53 88; /* #453558 */
+    --edge: 154 139 176; /* #9A8BB0 */
+    --primary: 205 173 247; /* #CDADF7 */
+    --on-primary: 37 18 63; /* #25123F */
+    --tint: 67 48 95; /* #43305F */
+    --ok: 185 224 112; /* #B9E070 */
+    --ok-bg: 47 63 31; /* #2F3F1F */
+    --due: 255 207 112; /* #FFCF70 */
+    --due-bg: 73 53 15; /* #49350F */
+    --miss: 255 166 190; /* #FFA6BE */
+    --miss-bg: 85 33 58; /* #55213A */
+    --info: 201 209 234; /* #C9D1EA */
+    --info-bg: 52 56 79; /* #34384F */
+    --stage: 107 84 144; /* #6B5490 */
   }
 }
 
@@ -64,18 +63,19 @@
   body { @apply bg-canvas text-ink font-sans; -webkit-tap-highlight-color: transparent; }
   h1, h2, h3 { text-wrap: balance; }
   :focus-visible { outline: 3px solid rgb(var(--primary)); outline-offset: 2px; }
-  .rail :focus-visible { outline-color: rgb(var(--pollen)); }
+  .rail :focus-visible { outline-color: rgb(var(--mangga)); }
 }
 @layer components {
+  .frame { @apply mx-auto w-full max-w-5xl px-4 md:px-10; }
+  .display { @apply font-display font-bold text-5xl leading-[.95] md:text-7xl; }
   .page { @apply mx-auto w-full max-w-2xl px-4 pt-6 pb-28 space-y-6 md:max-w-3xl md:px-10 md:pt-10 md:pb-16; animation: page-in var(--base) var(--ease) both; }
   .title { @apply font-display font-bold text-4xl leading-none md:text-5xl; }
   .heading { @apply font-display font-semibold text-2xl leading-tight; }
   .card { @apply bg-surface border border-line rounded-2xl; }
   /* One button scale. Phones get full-width actions through .action, desktops get buttons sized to their label. */
   .btn { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-edge bg-surface px-5 font-bold text-ink; }
-  .btn-primary { @apply border-cta bg-cta text-on-cta; }
-  .btn-pollen { @apply border-pollen bg-pollen text-on-pollen; }
-  .btn-danger { @apply border-scarlet text-miss; }
+  .btn-primary { @apply border-primary bg-primary text-on-primary; }
+  .btn-danger { @apply border-gumamela text-miss; }
   .btn-small { @apply min-h-11 px-3 text-sm; }
   .action { @apply w-full md:w-auto md:min-w-48; }
   .btn:disabled { @apply border-line bg-canvas text-muted; }
@@ -93,9 +93,11 @@
   /* Phones: pinned within thumb reach. Desktops: part of the page, right under the answer. */
   .dock { @apply fixed inset-x-0 bottom-0 z-20 border-t border-line pb-[env(safe-area-inset-bottom)] md:static md:rounded-2xl md:border md:pb-0; }
 }
+@media (max-width: 767px) { body:has(.dock) footer { padding-bottom: 7rem; } }
 @media (hover: hover) and (pointer: fine) and (min-width: 768px) { .keys .key { display: grid; } }
 
 /* Motion. Only transform and opacity move, so nothing here causes layout or repaint of the page around it. */
+.motion-page { animation: fade var(--base) linear both; } /* no transform, which would unpin a dock inside it */
 .motion-step { animation: step-in var(--base) var(--ease) both; }
 .motion-reveal { animation: reveal var(--slow) var(--ease) both; }
 .motion-settle { animation: settle var(--base) var(--ease) both; }
@@ -103,12 +105,34 @@
 .motion-caption { animation: fade var(--quick) linear 700ms both; }
 .shake { animation: shake 260ms ease-in-out both; }
 .pulse { position: relative; }
-.pulse::before { content: ""; position: absolute; inset: 8%; border-radius: 9999px; background: rgb(var(--cta)); opacity: 0; animation: pulse 900ms var(--ease) 120ms 2; }
+.pulse::before { content: ""; position: absolute; inset: 8%; border-radius: 9999px; background: rgb(var(--kalamansi)); opacity: 0; animation: pulse 900ms var(--ease) 120ms 2; }
 .pulse > * { position: relative; }
 .mood-in { animation: settle var(--base) var(--ease) both; }
-.breathe { transform-origin: 50% 100%; animation: breathe 4s ease-in-out infinite; }
-.blink { transform-box: fill-box; transform-origin: center; animation: blink 5s linear infinite; }
-.sparks { transform-box: fill-box; transform-origin: center; animation: settle var(--slow) var(--ease) 80ms both; }
+
+/* Characters. Each part has its own rhythm, so the cast never moves in lockstep. */
+.rig .who, .rig .head, .rig .ear, .rig .tail, .rig .arm, .rig .blink, .rig .pupil, .rig .strings, .rig .swing, .rig .lens, .rig .confetti, .rig .shadow-spot { transform-box: fill-box; }
+.rig .who { transform-origin: 50% 100%; animation: breathe 3.6s ease-in-out infinite; }
+.rig .head { transform-origin: 50% 90%; animation: tilt 7s ease-in-out infinite; }
+.rig .ear-l { transform-origin: 80% 90%; animation: twitch 5.3s ease-in-out infinite; }
+.rig .ear-r { transform-origin: 20% 90%; animation: twitch 6.7s ease-in-out -2s infinite reverse; }
+.rig .tail { transform-origin: 0 90%; animation: wag 2.8s ease-in-out infinite; }
+.rig .strings, .rig .swing { transform-origin: 50% 0; animation: swing 3.6s ease-in-out infinite; }
+.rig .blink { transform-origin: center; animation: blink 4.7s linear infinite; }
+.rig.mood-idle .arm-r { transform-origin: 0 100%; animation: wave 4.4s ease-in-out 2; }
+.rig.mood-focused .pupil { transform-origin: center; animation: scan 2.8s ease-in-out infinite; }
+.rig.mood-focused .lens { animation: lens 2.8s ease-in-out infinite; }
+.rig.mood-celebrating .who { animation: hop 560ms var(--ease) 3; }
+.rig.mood-celebrating .shadow-spot { transform-origin: center; animation: spot 560ms var(--ease) 3; }
+.rig.mood-celebrating .tail, .rig.mood-proud .tail { animation-duration: .7s; }
+.rig .confetti { transform-origin: 50% 60%; animation: burst 700ms var(--ease) both; }
+.rig.mood-encouraging .head { animation: nod 1.8s ease-in-out 2; }
+.rig.mood-offline .who { animation-duration: 5.4s; }
+.rig.mood-offline .tail, .rig.mood-offline .ear { animation: none; }
+.rig.mood-surprised .who { animation: startle 420ms var(--ease) both; }
+.feat-hop { animation: hop 520ms var(--ease) 2; }
+.feat-spin { animation: spin 620ms var(--ease); }
+.feat-wiggle { transform-origin: 50% 100%; animation: wiggle 180ms ease-in-out 4; }
+.feat-peek { animation: peek 700ms var(--ease); }
 .sweep { position: relative; isolation: isolate; }
 .sweep::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgb(var(--tint)); box-shadow: inset 5px 0 0 rgb(var(--primary)); transform: scaleX(0); transform-origin: left; transition: transform var(--base) var(--ease); }
 .sweep[aria-pressed="true"]::before { transform: none; }
@@ -122,7 +146,22 @@
 @keyframes settle { from { opacity: 0; transform: scale(.92); } }
 @keyframes shake { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
 @keyframes pulse { from { opacity: .35; transform: scale(1); } to { opacity: 0; transform: scale(1.3); } }
-@keyframes breathe { 50% { transform: scaleY(1.02); } }
+@keyframes breathe { 50% { transform: scale(1.012, 1.022); } }
+@keyframes tilt { 0%, 38%, 100% { transform: none; } 48%, 62% { transform: rotate(5deg); } 74%, 88% { transform: rotate(-3deg); } }
+@keyframes twitch { 0%, 84%, 100% { transform: none; } 88%, 95% { transform: rotate(-9deg); } 91% { transform: rotate(5deg); } }
+@keyframes wag { 50% { transform: rotate(9deg); } }
+@keyframes swing { 25% { transform: rotate(3deg); } 75% { transform: rotate(-3deg); } }
+@keyframes wave { 0%, 60%, 100% { transform: none; } 10%, 30%, 50% { transform: rotate(-14deg); } 20%, 40% { transform: rotate(10deg); } }
+@keyframes scan { 0%, 100% { transform: translateX(-3px); } 45%, 55% { transform: translateX(3px); } }
+@keyframes lens { 0%, 100% { transform: translateX(-7px); } 45%, 55% { transform: translateX(4px); } }
+@keyframes hop { 0%, 100% { transform: scaleY(.95); } 45% { transform: translateY(-12px) scaleY(1.03); } }
+@keyframes spot { 45% { transform: scale(.65); } }
+@keyframes burst { from { opacity: 0; transform: scale(.3); } }
+@keyframes nod { 30%, 70% { transform: rotate(6deg) translateY(1px); } 50% { transform: rotate(4deg) translateY(3px); } }
+@keyframes startle { 40% { transform: translateY(-7px) scaleY(1.06); } }
+@keyframes spin { to { transform: rotate(1turn); } }
+@keyframes wiggle { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+@keyframes peek { 35%, 55% { transform: translateY(38%) scaleY(.9); } }
 @keyframes blink { 0%, 95%, 100% { transform: none; } 97.500% { transform: scaleY(.1); } }
 @keyframes wait { 50% { opacity: .5; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

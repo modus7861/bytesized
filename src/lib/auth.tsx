@@ -2,7 +2,7 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useM
 import { Navigate, useLocation } from "react-router-dom";
 import type { Session, User } from "@supabase/supabase-js";
 import { syncAll } from "./bytesizedDb";
-import { syncAvatar } from "./avatar";
+import { endPrefsSession, syncPrefs } from "./prefs";
 import { sb } from "./supabase";
 import { envOk } from "./env";
 import { ListSkeleton } from "../components/Skeleton";
@@ -13,9 +13,9 @@ const AuthCtx = createContext<Ctx>({ ready: false, session: null, user: null, pr
 export const useAuth = () => useContext(AuthCtx);
 
 /** The stored session can be older than a change made on another device, so ask the server when there is one to ask. */
-async function refreshAvatar(stored: User) {
+async function refreshPrefs(stored: User) {
   let user = stored; if (navigator.onLine) try { const { data } = await sb.auth.getUser(); if (data.user?.id === stored.id) user = data.user; } catch { /* use the stored copy */ }
-  syncAvatar(user);
+  syncPrefs(user);
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -25,10 +25,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let on = true;
     sb.auth.getSession().then(({ data }) => { if (on) setSession(data.session); }).catch(() => {}).finally(() => { if (on) setReady(true); });
     const { data } = sb.auth.onAuthStateChange((event, s) => {
-      setSession(s);
-      if ((event === "SIGNED_IN" || event === "INITIAL_SESSION") && s) setTimeout(() => { void syncAll(event === "SIGNED_IN"); void refreshAvatar(s.user); }, 0); // never await Supabase calls inside this callback
+      setSession(s); if (!s) endPrefsSession();
+      if ((event === "SIGNED_IN" || event === "INITIAL_SESSION") && s) setTimeout(() => { void syncAll(event === "SIGNED_IN"); void refreshPrefs(s.user); }, 0); // never await Supabase calls inside this callback
     });
-    const back = () => { void sb.auth.getSession().then(({ data }) => { if (data.session) return refreshAvatar(data.session.user); }).catch(() => {}); };
+    const back = () => { void sb.auth.getSession().then(({ data }) => { if (data.session) return refreshPrefs(data.session.user); }).catch(() => {}); };
     window.addEventListener("online", back);
     return () => { on = false; data.subscription.unsubscribe(); window.removeEventListener("online", back); };
   }, []);
@@ -45,6 +45,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { ready, user } = useAuth(); const loc = useLocation();
   if (!ready) return <main className="page"><ListSkeleton rows={3} label="Checking your session" /></main>;
-  if (!user) return <Navigate to="/auth" state={{ from: loc }} replace />;
+  if (!user) return <Navigate to="/login" state={{ from: loc }} replace />;
   return <>{children}</>;
 }

@@ -13,7 +13,8 @@ import Character from "../components/Character";
 import Icon, { type IconName } from "../components/Icon";
 import { StatsSkeleton } from "../components/Skeleton";
 import { TRACKS } from "../data/tracks";
-import { forgetAvatar, useAvatar } from "../lib/avatar";
+import { forgetPrefs, useAvatar } from "../lib/prefs";
+import SoundToggle from "../components/SoundToggle";
 import { useCatalog } from "../lib/useCatalog";
 
 const fmt = (ms?: number | string | null) => { if (!ms) return "Unknown"; const d = new Date(typeof ms === "number" ? ms : ms); return isNaN(+d) ? "Unknown" : d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }); };
@@ -32,9 +33,9 @@ export default function Account() {
   const syncNow = async () => { setBusy("sync"); await syncAll(true); setBusy(""); };
   const changePw = async (e: FormEvent) => { e.preventDefault(); if (pw.length < 8) return say("err", "Use at least 8 characters."); if (pw !== pw2) return say("err", "Passwords do not match.");
     setBusy("pw"); const { error } = await sb.auth.updateUser({ password: pw }); setBusy(""); if (error) return say("err", error.message); setPw(""); setPw2(""); say("ok", "Password updated."); };
-  const signOut = async (wipe: boolean) => { setBusy("out"); await flush(true); if (wipe) { await clearUserData().catch(() => {}); forgetAvatar(); } await sb.auth.signOut({ scope: "local" }); nav("/", { replace: true }); };
+  const signOut = async (wipe: boolean) => { setBusy("out"); await flush(true); if (wipe) { await clearUserData().catch(() => {}); forgetPrefs(); } await sb.auth.signOut({ scope: "local" }); nav("/", { replace: true }); };
   const deleteAccount = async () => { setBusy("del"); const { error } = await sb.rpc("delete_my_account"); setBusy(""); if (error) return say("err", error.message);
-    await clearUserData().catch(() => {}); forgetAvatar(); await sb.auth.signOut({ scope: "local" }); nav("/", { replace: true }); };
+    await clearUserData().catch(() => {}); forgetPrefs(); await sb.auth.signOut({ scope: "local" }); nav("/", { replace: true }); };
   const row = (k: string, v: string) => <div className="flex justify-between gap-4 py-2 border-b border-line last:border-0"><dt className="font-bold">{k}</dt><dd className="text-right [overflow-wrap:anywhere]">{v}</dd></div>;
   const card = "card p-5 space-y-4";
   const sum = (k: Stage) => TRACKS.reduce((n, t) => n + cat.stats[t.code][k], 0); const soon = sum("due") + sum("missed");
@@ -44,7 +45,7 @@ export default function Account() {
     <div className="flex items-center gap-4"><Character look={look} size={96} /><div className="min-w-0"><h1 className="title">Account</h1><Link className="link" to="/character">Edit your character</Link></div></div>
     {role !== "learner" && <Link className="btn action" to="/admin">Open the Content Studio</Link>}
     {msg && <Notice tone={msg.k === "err" ? "miss" : "ok"} alert={msg.k === "err"}>{msg.t}</Notice>}
-    <section aria-label="Your progress">{!cat.ready ? <StatsSkeleton /> : <ul className="grid grid-cols-3 gap-3">{stat(sum("learning"), "Learning", "learning", "bg-cta text-on-cta")}{stat(sum("mastered"), "Mastered", "mastered", "bg-jungle text-white")}{stat(soon, "To revisit", "due", "bg-pollen text-on-pollen")}</ul>}</section>
+    <section aria-label="Your progress">{!cat.ready ? <StatsSkeleton /> : <ul className="grid grid-cols-3 gap-3">{stat(sum("learning"), "Learning", "learning", "bg-primary text-on-primary")}{stat(sum("mastered"), "Mastered", "mastered", "bg-kalamansi text-on-fill")}{stat(soon, "To revisit", "due", "bg-mangga text-on-fill")}</ul>}</section>
     <div className="space-y-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
     <section className={card}><div className="flex items-center gap-3 flex-wrap"><h2 className="heading flex-1">Profile</h2><span className="text-sm font-bold text-muted">{role}</span></div>
       <dl>{row("Email", user.email ?? "Unknown")}{row("Email confirmed", user.email_confirmed_at ? fmt(user.email_confirmed_at) : "Not yet")}{row("Sign-in method", String(user.app_metadata?.provider ?? "email"))}{row("Session expires", fmt(session?.expires_at ? session.expires_at * 1000 : null))}{row("Member since", fmt(profile?.created_at ?? user.created_at))}</dl>
@@ -59,7 +60,8 @@ export default function Account() {
       <form onSubmit={changePw} className="space-y-3"><div><label htmlFor="p1" className="mb-1 block text-sm font-bold">New password</label><input id="p1" type="password" autoComplete="new-password" className="field" value={pw} onChange={e => setPw(e.target.value)} /></div>
         <div><label htmlFor="p2" className="mb-1 block text-sm font-bold">Confirm new password</label><input id="p2" type="password" autoComplete="new-password" className="field" value={pw2} onChange={e => setPw2(e.target.value)} /></div>
         <button disabled={busy === "pw"} className="btn action">{busy === "pw" ? "Updating" : "Update password"}</button></form></section>
-    <div className="space-y-6"><TelemetryChoice />
+    <div className="space-y-6"><section className={card}><h2 className="heading">Sound</h2><p className="text-sm">Short cues for answers, reviews and sync. Off by default if your device asks for less motion.</p><SoundToggle words className="border border-edge px-4 font-bold" /></section>
+      <TelemetryChoice />
       <section className={card}><h2 className="heading">App trouble?</h2><p className="text-sm">Repair reloads fresh app files and keeps your progress.</p><button className="btn action" onClick={repairApp}>Repair app</button></section>
       <section className={card}><h2 className="heading">Sign out</h2><p className="text-sm">Unsynced changes are uploaded first when you are online.</p>
         <button disabled={busy === "out"} className="btn action" onClick={() => signOut(false)}>Sign out</button></section></div></div>
