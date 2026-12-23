@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { buildCampaign, dueIds, fallback, finishLevel, finishRetention, health, isOpen, mergeTracks, newTrack, pause, readTrack, recallAfter, resume, type Track } from "../shared/campaign";
+import { buildCampaign, dueIds, dueKeys, termStrength, fallback, finishLevel, finishRetention, health, isOpen, mergeTracks, newTrack, pause, readTrack, recallAfter, resume, type Track } from "../shared/campaign";
 import { CERTS, outline } from "./lib";
 const T = Date.UTC(2026, 0, 1); const DAY = 864e5; const at = (cleared: number, extra: Partial<Track> = {}): Track => ({ ...newTrack(T), cleared, ...extra });
 
@@ -35,4 +35,8 @@ test("damaged copies are repaired and recall spaces out", () => {
   expect(readTrack({ cleared: "x", recall: { a: 1, b: [1, 2, 3] }, last: "?" }, T)).toMatchObject({ cleared: 0, recall: { b: [1, 2, 3] }, last: new Date(T).toISOString() }); expect(readTrack(null, T).cleared).toBe(0);
   let r = recallAfter(undefined, true, T); expect(r[1] - r[2]).toBe(1440); r = recallAfter(r, true, T); expect(r[1] - r[2]).toBe(3 * 1440); r = recallAfter(r, false, T); expect(r[0]).toBe(0);
   expect(dueIds(at(1, { recall: { a: r } }), T + DAY)).toEqual(["a"]);
+});
+test("a term is strong only when its definition and its situation both are", () => {
+  const t = at(1, { recall: { a: [4, 0, 0], "s:a": [0, 0, 0], b: [4, 0, 0], c: [3, 9e9, 0], "s:c": [5, 9e9, 0] } }); expect(["a", "b", "c", "d"].map(x => termStrength(t, x))).toEqual(["shaky", "learning", "strong", "new"]);
+  expect(dueKeys(t, T)).toEqual(["s:a", "a", "b"]); expect(dueIds(t, T)).toEqual(["a", "b"]);
 });

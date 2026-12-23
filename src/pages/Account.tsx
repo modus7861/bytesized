@@ -1,3 +1,4 @@
+import { termsMet, termStrength } from "../../shared/campaign";
 import { type FormEvent, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { clearUserData, discardFailed, flush, syncAll } from "../lib/bytesizedDb";
@@ -22,7 +23,7 @@ export default function Account() {
   const [name, setName] = useState(profile?.display_name ?? ""); const [msg, setMsg] = useState<{ k: "ok" | "err"; t: string } | null>(null);
   const [pw, setPw] = useState(""); const [pw2, setPw2] = useState(""); const [busy, setBusy] = useState(""); const [confirm, setConfirm] = useState("");
   useEffect(() => { if (profile) setName(profile.display_name ?? ""); }, [profile]); // the profile can arrive after this page opens
-  const levels = Object.values(st.tracks).reduce((n, t) => n + t.cleared, 0); const strong = Object.values(st.tracks).reduce((n, t) => n + Object.values(t.recall).filter(r => r[0] >= 3).length, 0);
+  const levels = Object.values(st.tracks).reduce((n, t) => n + t.cleared, 0); const strong = Object.values(st.tracks).reduce((n, t) => n + termsMet(t).filter(id => termStrength(t, id) === "strong").length, 0);
   const stat = (n: number, label: string, icon: IconName, tone: string) => <li className="card p-4"><span className="flex items-center gap-2 font-display text-3xl font-bold"><span className={`grid size-8 shrink-0 place-items-center rounded-lg ${tone}`}><Icon name={icon} className="size-5" /></span>{n}</span><span className="text-sm text-muted">{label}</span></li>;
   const head = <><div className="flex items-center gap-4"><Character look={look} size={96} /><div className="min-w-0"><h1 className="title">Account</h1><Link className="link" to="/character">Edit your character</Link></div></div>
     <section aria-label="Your progress">{!st.ready ? <StatsSkeleton /> : <ul className="stagger grid grid-cols-3 gap-3">{stat(levels, "Levels cleared", "gate", "bg-signal text-on-fill")}{stat(strong, "Strong terms", "mastered", "bg-phosphor text-on-fill")}{stat(st.days, "Days practiced", "bolt", "bg-amber text-on-fill")}</ul>}</section></>;

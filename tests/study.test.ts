@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { buildCampaign } from "../shared/campaign";
-import { checkpointQuestions, entriesAt, entryResults, lessonAt, levelEntries, levelQuestions, recallQuestions, retentionQuestions } from "../shared/compose";
+import { activityProblems, backed, checkpointLevels, checkpointQuestions, effortOf, entriesAt, entryResults, lessonAt, levelEntries, levelQuestions, recallQuestions, retentionQuestions } from "../shared/compose";
+import { topicOf, whyOthers } from "../shared/feedback";
 import { isCorrect, isReady, modelAnswer } from "../shared/grade";
 import { buildStudy } from "../shared/library";
 import { problems } from "../shared/schema";
@@ -23,17 +24,17 @@ test("material survives a trip through the reviewer's text format", () => {
   const term = new Map(lib.entries.map(e => [e.id, e.term]));
   expect(parseAlmanac(lib.entries.map(e => entryText(e, i => term.get(i)!)).join("\n\n"))).toEqual({ items: lib.entries, errors: [] });
   expect(parseLessons(lib.lessons.map(lessonText).join("\n\n"))).toEqual({ items: lib.lessons, errors: [] });
-  for (const q of lib.questions) { const back = parseQuestions(questionText(q)); expect(back.errors, q.slug).toEqual([]); expect(isCorrect(back.items[0], modelAnswer(back.items[0]))).toBe(true); expect(back.items[0].payload.prompt).toBe(q.payload.prompt); expect(back.items[0].kind).toBe(q.kind); }
+  for (const q of lib.questions) { const back = parseQuestions(questionText(q)); expect(back.errors, q.slug).toEqual([]); expect(isCorrect(back.items[0], modelAnswer(back.items[0]))).toBe(true); expect(back.items[0].payload.prompt).toBe(q.payload.prompt); expect(back.items[0].kind).toBe(q.kind); expect({ ...back.items[0].payload, at: 0 }, q.slug).toEqual({ ...q.payload, at: 0 }); }
 });
 const sound = (q: ScenarioRow) => { expect(problems(q), q.slug).toEqual([]); const a = modelAnswer(q); expect(isReady(q, a), q.slug).toBe(true); expect(isCorrect(q, a), q.slug).toBe(true); expect(isCorrect(q, []), q.slug).toBe(false); if (q.kind === "map" || q.kind === "policy") expect(new Set(q.payload.options).size, q.slug).toBe(q.payload.options.length); };
 test.each(CERTS)("%s: every level can be played, with varied and valid questions", c => {
   const k = buildCampaign(outline(c)); const kinds = new Set<string>();
   for (const l of k.levels) {
     if (!l.checkpoint) { expect(lessonAt(lib, l.ref), l.ref).toBeDefined(); expect(levelEntries(lib, l).length).toBeGreaterThanOrEqual(4); }
-    for (const seed of ["a", "b"]) { const qs = l.checkpoint ? checkpointQuestions(lib, k, l.n, seed + l.n) : levelQuestions(lib, l, seed + l.n); expect(qs.length, `${c} ${l.n}`).toBe(l.checkpoint ? 10 : 6); expect(new Set(qs.map(q => q.id)).size).toBe(qs.length);
-      expect(new Set(qs.map(q => q.kind)).size, `${c} ${l.n}`).toBeGreaterThanOrEqual(l.checkpoint ? 4 : 3); for (const q of qs) { sound(q); kinds.add(q.kind); expect(q.reviewed_by, q.slug).toBeNull(); } }
+    for (const seed of ["a", "b", "c"]) { const qs = l.checkpoint ? checkpointQuestions(lib, k, l.n, seed + l.n) : levelQuestions(lib, l, seed + l.n); expect(qs.length, `${c} ${l.n}`).toBe(l.checkpoint ? 10 : 8); expect(activityProblems(qs), `${c} ${l.n}`).toEqual([]);
+      for (const q of qs) { sound(q); kinds.add(q.kind); expect(q.reviewed_by, q.slug).toBeNull(); } }
   }
-  expect([...kinds].sort()).toEqual([...KINDS].sort()); expect(retentionQuestions(lib, k, 12, "x")).toHaveLength(10);
+  expect([...kinds].sort()).toEqual([...KINDS].sort()); 
   const refresh = recallQuestions(lib, c, lib.entries.slice(0, 9).map(e => e.id), "x"); expect(refresh).toHaveLength(5); refresh.forEach(sound);
 });
 test("typed answers forgive case, spaces and hyphens, but not in operators", () => {
@@ -50,4 +51,25 @@ test("published material replaces drafts without a code change", () => {
 });
 test("a half-right match sends back only what was mixed up", () => {
   const q = { kind: "match", payload: { pairs: [["a", "A"], ["b", "B"], ["c", "C"]], entries: ["x", "y", "z"] } } as unknown as ScenarioRow; expect(entryResults(q, [0, 2, 1])).toEqual([["x", true], ["y", false], ["z", false]]);
+  const s = { ...q, payload: { ...q.payload, scene: true } } as ScenarioRow; expect(entryResults(s, [0, 2, 1]).map(([k]) => k)).toEqual(["s:x", "s:y", "s:z"]);
+});
+test.each(CERTS)("%s: checkpoints draw evenly from the levels before them", c => {
+  const k = buildCampaign(outline(c)); for (const l of k.levels.filter(l => l.checkpoint)) { const { near, older } = checkpointLevels(k, l.n); expect(near).toHaveLength(4); expect(older).toHaveLength(l.n > 5 ? 4 : 0);
+    const refs = new Set([...near, ...older].map(x => x.ref)); const qs = checkpointQuestions(lib, k, l.n, "even"); const on = (q: ScenarioRow) => (q.payload.at ?? []).concat((q.payload.entries ?? []).flatMap(i => lib.entries.find(e => e.id === i)!.at));
+    const domains = new Set([...refs].map(r => r.split(".")[0])); expect(qs.filter(q => (q.kind === "sequence" && !q.payload.at) || on(q).some(a => domains.has(a.split(".")[0]))).length, `${c} ${l.n}`).toBe(10);
+    for (const x of new Set(near.map(n => n.ref))) expect(qs.some(q => on(q).includes(x) || q.payload.misconception_tag === x), `${c} ${l.n} ${x}`).toBe(true); }
+});
+test.each(CERTS)("%s: Retention Exams use only backed concepts, at average difficulty", c => {
+  const k = buildCampaign(outline(c)); for (const cleared of [6, 12, 31, k.total]) for (const seed of ["a", "b"]) { const qs = retentionQuestions(lib, k, cleared, seed); expect(activityProblems(qs), `${c} ${cleared}`).toEqual([]); expect(qs).toHaveLength(10);
+    for (const q of qs) expect(backed(lib, q), q.slug).toBe(true); const mean = qs.reduce((n, q) => n + effortOf(q), 0) / qs.length; expect(mean).toBeGreaterThanOrEqual(1.8); expect(mean).toBeLessThanOrEqual(2.4); }
+});
+test("every written choice says why, and every answer points to something to refresh", () => {
+  for (const q of lib.questions) { if (["log", "policy", "map"].includes(q.kind)) expect((q.payload as { why?: string[] }).why?.every(Boolean), q.slug).toBe(true);
+    if (q.kind === "command") { const spare = [...q.payload.tokens]; for (const t of q.payload.answer) spare.splice(spare.indexOf(t), 1); for (const t of spare) expect(q.payload.why?.[t], `${q.slug} ${t}`).toBeTruthy(); }
+    const t = topicOf(lib, q); expect(t.term ?? t.lesson, `${q.slug}: ${q.payload.misconception_tag}`).toBeDefined(); }
+  const of = (k: string) => lib.questions.find(q => q.kind === k)!; expect(whyOthers(lib, of("command"), []).length).toBeGreaterThan(0); const claim = levelQuestions(lib, buildCampaign(outline("CC")).levels[0], "x").find(q => q.kind === "truth")!; expect(whyOthers(lib, claim, [0])).toHaveLength(1);
+  const s = of("sequence"); const a = modelAnswer(s) as number[]; expect(whyOthers(lib, s, a)).toEqual([]); expect(whyOthers(lib, s, [a[1], a[0], ...a.slice(2)])[0].label).toBe("Step 1");
+});
+test("every objective has its own log, command and ordering question, and every lesson has takeaways", () => {
+  for (const c of CERTS) for (const d of outline(c).domains) for (const o of d.objectives) { const ref = refOf(c, o.id); const has = (k: string) => lib.questions.some(q => q.kind === k && q.payload.at!.includes(ref)); expect(has("log"), `${ref} log`).toBe(true); expect(has("command"), `${ref} command`).toBe(true); expect(has("sequence") || lessonAt(lib, ref)!.ordered, `${ref} order`).toBe(true); expect(lessonAt(lib, ref)!.points!.length, ref).toBeGreaterThanOrEqual(3); }
 });

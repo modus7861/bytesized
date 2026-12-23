@@ -127,3 +127,112 @@ ask: Put the stages in order.
 5. It is deleted after the retention period
 why: Disable first and delete later, in case records are needed.
 refs: NIST SP 800-53 AC-2
+
+## control-timeline | sequence | C1.4 S1.1 P1.5
+title: Controls around one break-in
+ask: Put the controls in the order in which they act.
+topic: corrective-control
+1. A warning sign discourages the visitor
+2. A locked door blocks the first attempt
+3. An alarm reports that the door was forced
+4. The lock is replaced and the gap is closed
+why: Deterrent, preventive, detective, then corrective.
+
+## access-decision | sequence | C3.2 S4.6 S1.2
+title: From request to access
+ask: Put the steps of one access decision in order.
+topic: authorization
+1. The user states who they are
+2. The user proves it with two factors
+3. The system checks role and conditions
+4. Access is granted to one resource
+5. The action is recorded
+why: Identify, authenticate, authorize, then account for it.
+
+## cloud-move | sequence | C4.3 S3.1
+title: Moving to the cloud
+ask: Put a careful move in order.
+topic: shared-responsibility-model
+1. Classify the data that will move
+2. Choose the service and deployment model
+3. Agree who secures what
+4. Set up identities and access
+5. Move the data and monitor it
+why: Know the data and the duties before anything moves.
+
+## actor-campaign | sequence | S2.1 Y1.4 S2.4 S2.3
+title: A ransomware business
+ask: Put a criminal campaign in order.
+topic: organized-crime
+1. Buy access to a company from another criminal
+2. Look around and gain higher rights
+3. Copy valuable files
+4. Encrypt the systems
+5. Demand payment twice: to unlock and to stay silent
+why: Copying before encrypting is what makes double extortion possible.
+
+## update-poison | sequence | S2.3 S2.2 S5.3
+title: How an update turns bad
+ask: Put the supply chain attack in order.
+topic: malicious-update
+1. The attacker breaks into the software maker
+2. Harmful code is added to the next release
+3. The release is signed as usual
+4. Customers install the trusted update
+5. The hidden code calls the attacker
+why: The signature is real, which is why customers cannot see the problem.
+
+## mail-check | sequence | S4.5 S2.2 Y1.3
+title: Checking a message
+ask: Put the checks on an incoming email in order.
+topic: dmarc
+1. The gateway receives the message
+2. SPF checks the sending server
+3. DKIM checks the signature
+4. DMARC applies the domain's policy
+5. The message is delivered, quarantined or rejected
+why: DMARC needs the results of SPF and DKIM before it can decide.
+
+## beacon-case | sequence | Y1.2 Y1.3 S4.4
+title: From odd traffic to a case
+ask: Put the investigation in order.
+topic: beaconing
+1. Notice a connection that repeats every 60 seconds
+2. Compare it with the normal baseline
+3. Find the program that makes it
+4. Check the address in threat intelligence
+5. Open a case with the evidence
+why: Confirm that it is unusual, find its source, add context, then escalate.
+
+## safe-scan | sequence | Y2.1 S4.3 P3.1 P4.9
+title: Scanning a fragile network
+ask: Put a careful scan in order.
+topic: passive-scan
+1. List what is on the network
+2. Listen passively first
+3. Agree a window with the operators
+4. Scan one test device
+5. Scan the rest slowly and watch for faults
+why: Fragile equipment can crash, so learn quietly and widen step by step.
+
+## fix-for-good | sequence | P1.5 Y2.3 P4.5
+title: Fix the cause
+ask: Put the repair of an injection flaw in order.
+topic: parameterized-query
+1. Block the attack pattern at the web firewall
+2. Rewrite the query with parameters
+3. Test the page again
+4. Search the code for the same mistake
+5. Add a code scan to every release
+why: Buy time today, fix the cause, prove it, then stop it from coming back.
+
+## app-unpack | sequence | P4.9 P3.1
+title: Testing a mobile app
+ask: Put the work in order.
+topic: mobile-app-reverse-engineering
+1. Confirm that the app is in scope
+2. Unpack the installation file
+3. Search it for keys and addresses
+4. Run it on a test phone and watch its traffic
+5. Check what it stores on the device
+why: Read the package first, then watch the app run.

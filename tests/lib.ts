@@ -1,13 +1,15 @@
 import { readdirSync, readFileSync } from "node:fs";
 import type { Library } from "../shared/compose";
+import { withReasons } from "../shared/library";
 import { parsePointers, type Pointers } from "../shared/pointers";
 import { parseAlmanac, parseLessons, parseQuestions } from "../shared/study";
 import type { Cert, ScenarioRow } from "../shared/types";
 import placement from "../content/placement.json";
+import reasons from "../content/seed-reasons.json";
 import seeds from "../content/seed-scenarios.json";
 const read = (dir: string) => readdirSync(`content/${dir}`).filter(f => f.endsWith(".md") && f !== "README.md").sort().map(f => readFileSync(`content/${dir}/${f}`, "utf8"));
 export const almanac = read("almanac").map(parseAlmanac); export const lessons = read("lessons").map(parseLessons); export const questions = read("questions").map(parseQuestions);
-export const seedRows = seeds.map(s => ({ ...s, id: `seed-${s.slug}`, status: "published", reviewed_by: null, payload: { ...s.payload, at: (placement as Record<string, string[]>)[s.slug] } })) as unknown as ScenarioRow[];
+export const seedRows = withReasons(seeds.map(s => ({ ...s, id: `seed-${s.slug}`, status: "published", reviewed_by: null, payload: { ...s.payload, at: (placement as Record<string, string[]>)[s.slug] } })) as unknown as ScenarioRow[], reasons);
 export const lib: Library = { entries: almanac.flatMap(x => x.items), lessons: lessons.flatMap(x => x.items), questions: [...seedRows, ...questions.flatMap(x => x.items)], reviewed: new Set() };
 export const CERTS: Cert[] = ["CC", "SEC+", "CYSA+", "PT+"]; const files = ["cc", "security-plus", "cysa-plus", "pentest-plus"];
 export const outline = (c: Cert): Pointers => { const r = parsePointers(readFileSync(`content/official-pointers/${files[CERTS.indexOf(c)]}.md`, "utf8")); if (!r.ok) throw Error(r.errors.join()); return r.value; };

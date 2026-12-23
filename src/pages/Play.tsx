@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { dueIds, finishLevel, finishRetention, health, isOpen, LEG, newTrack, passed, strength, type Track } from "../../shared/campaign";
+import { dueKeys, finishLevel, finishRetention, health, isOpen, LEG, newTrack, passed, strength, type Track } from "../../shared/campaign";
 import { checkpointQuestions, levelQuestions, recallQuestions, retentionQuestions, SIZE } from "../../shared/compose";
 import { isDue } from "../../shared/srs";
 import type { Cert, ScenarioRow } from "../../shared/types";
@@ -26,7 +26,7 @@ export default function Play() { const { key } = useLocation(); const path = use
 
 function Session({ cert }: { cert: Cert }) {
   const nav = useNavigate(); const [params] = useSearchParams(); const st = useStudy(); const asked = params.get("mode"); const n = Number(params.get("n")); const k = st.campaigns[cert];
-  const mode: Mode = asked === "level" ? (n % LEG ? "level" : "checkpoint") : asked === "retention" || asked === "recall" || asked === "incident" ? asked : "refresher"; const graded = mode === "level" || mode === "checkpoint" || mode === "retention"; const key = `${cert}|${mode}|${n || ""}`;
+  const mode: Mode = asked === "level" ? (n % LEG ? "level" : "checkpoint") : asked === "retention" || asked === "recall" || asked === "incident" ? asked : "refresher"; const graded = mode === "level" || mode === "checkpoint" || mode === "retention"; const key = `${cert}|${mode}|${n || ""}|${SIZE.level}`; // the size is part of the key, so a session saved under other rules starts over
   const [q, setQ] = useState<ScenarioRow[] | null>(null); const [results, setResults] = useState<Result[]>([]); const [end, setEnd] = useState<{ before: Track; after: Track; pass: boolean } | null>(null); const [away, setAway] = useState(""); const run = useRef<Saved | null>(null); const exit = mode === "recall" ? "/recall" : mode === "level" || mode === "checkpoint" ? "/map" : "/home";
   useEffect(() => {
     if (!st.ready || q || away) return; const t = trackOf(cert); const owed = health(t).state === "exam";
@@ -57,7 +57,7 @@ function Session({ cert }: { cert: Cert }) {
 }
 /** About two minutes: written incidents that are due, then terms that are due or shaky, then terms from cleared levels. */
 export function refresher(st: ReturnType<typeof useStudy>, cert: Cert, t: Track, seed: string): ScenarioRow[] {
-  const due = st.lib.questions.filter(q => { const p = st.progress.get(q.id); return q.cert_code === cert && !!p && isDue(p); }).slice(0, 2); const ids = [...new Set([...dueIds(t), ...Object.keys(t.recall).filter(id => strength(t.recall[id]) === "shaky")])];
+  const due = st.lib.questions.filter(q => { const p = st.progress.get(q.id); return q.cert_code === cert && !!p && isDue(p); }).slice(0, 2); const ids = [...new Set([...dueKeys(t), ...Object.keys(t.recall).filter(id => strength(t.recall[id]) === "shaky")])];
   return [...recallQuestions(st.lib, cert, ids, seed, SIZE.refresher - due.length), ...due];
 }
 
@@ -66,10 +66,10 @@ function Summary({ cert, mode, n, results, end, total }: { cert: Cert; mode: Mod
   const { before, after } = end ?? { before: newTrack(), after: newTrack() }; const skipped = after.cleared - before.cleared - 1; const done = after.cleared >= total; const again = `/play?mode=${mode === "checkpoint" ? "level" : mode}${n ? `&n=${n}` : ""}`;
   const [title, text, mood]: [string, string, Mood] = mode === "retention" ? (good ? ["You kept every level", `${right} of ${of}. All ${after.cleared} levels stay cleared and the clock starts over.`, "relieved"] : [`Back to level ${after.cleared}`, `${right} of ${of}, and 7 was the line. You go back one checkpoint, from level ${before.cleared}. Your best scores and almanac progress stay, and the next checkpoint can bring the levels back in one go.`, "encouraging"])
     : mode === "checkpoint" ? (good ? [done ? "Expedition complete" : "Checkpoint passed", `${right} of ${of}.${skipped > 0 ? ` Levels ${before.cleared + 1} to ${n - 1} are credited. Replay any of them from the map.` : ""}${done ? " Every level is cleared. Keep it fresh with refreshers until exam day." : ""}`, "hyped"] : ["Not this time", `${right} of ${of}, and 7 passes. Nothing is lost. The terms below are the ones to look at.`, "encouraging"])
-    : mode === "level" ? (good ? [`Level ${n} cleared`, `${right} of ${of} right.`, right === of ? "hyped" : "proud"] : ["So close", `${right} of ${of}, and 4 clears the level. The lesson has what you need.`, "encouraging"]) : [good ? "Nicely refreshed" : "Good to know now", `${right} of ${of} right. ${mode === "incident" ? "It comes back when it is due." : "Misses come back sooner, hits come back later."}`, good ? "proud" : "encouraging"];
+    : mode === "level" ? (good ? [`Level ${n} cleared`, `${right} of ${of} right.`, right === of ? "hyped" : "proud"] : ["So close", `${right} of ${of}, and 5 clears the level. The lesson has what you need.`, "encouraging"]) : [good ? "Nicely refreshed" : "Good to know now", `${right} of ${of} right. ${mode === "incident" ? "It comes back when it is due." : "Misses come back sooner, hits come back later."}`, good ? "proud" : "encouraging"];
   const [to, cta] = end && !good && mode !== "retention" ? [again, "Try again"] : mode === "retention" || done ? ["/map", "Open the map"] : end ? [`/lesson/${Math.min(total, after.cleared + 1)}`, `Next: level ${Math.min(total, after.cleared + 1)}`] : ["/home", "Back to Home"];
   return <main className="page max-md:pb-56 md:pt-20"><section className="flex flex-col items-center gap-5 text-center"><div className="relative">{good && <Burst />}<Arc value={right / of} size={196} tone={good ? "stroke-phosphor" : "stroke-amber"}><Buddy look={guide.look} mood={mood} size={140} name={guide.name} /></Arc></div>
       <div className="stagger space-y-2"><h1 className="title" tabIndex={-1}>{title}</h1><p role="status" className="mx-auto max-w-prose text-lg">{text}</p></div></section>
-    {!!missed.length && <section className="motion-reveal space-y-3"><h2 className="heading">Worth another look</h2><ul className="flex flex-wrap gap-2">{missed.map(e => <li key={e.id}><Link className="btn btn-small" to={`/almanac?term=${e.id}`}><Icon name="book" className="size-4 text-primary" />{e.term}</Link></li>)}</ul></section>}
+    {!!missed.length && <section className="motion-reveal space-y-3"><h2 className="heading">Worth another look</h2><ul className="flex flex-wrap gap-2">{missed.map(e => <li key={e.id}><Link className="btn btn-small" to={`/almanac?term=${e.id}`}><Icon name="book" className="size-4 text-primary" />{e.term}</Link></li>)}</ul>{mode !== "recall" && <Link className="btn action" to={`/play?mode=recall&ids=${missed.flatMap(e => [`s:${e.id}`]).join(",")}`}><Icon name="cards" className="size-5" />Refresh these now</Link>}</section>}
     <div className="dock bg-surface md:!border-0 md:!bg-transparent"><div className="flex flex-col gap-2 p-4 md:flex-row md:justify-center md:p-0"><Link className="btn btn-primary action" to={to}>{cta}</Link>{mode === "level" && !good && <Link className="btn action" to={`/lesson/${n}`}>Reread the lesson</Link>}{mode !== "level" || good ? <Link className="btn action" to="/home">Home</Link> : null}</div></div></main>;
 }

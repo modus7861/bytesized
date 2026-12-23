@@ -1,5 +1,7 @@
 import placement from "../../content/placement.json";
+import reasons from "../../content/seed-reasons.json";
 import seeds from "../../content/seed-scenarios.json";
+import { withReasons } from "../../shared/library";
 import { parseAlmanac, parseLessons, parseQuestions, type Draft, type Entry, type Lesson } from "../../shared/study";
 import type { ScenarioRow } from "../../shared/types";
 
@@ -11,6 +13,6 @@ export const LESSONS: Lesson[] = take(glob(import.meta.glob("../../content/lesso
 /** Where a question sits in the outline, for rows that do not say so themselves. */
 export const PLACE = placement as Record<string, string[]>;
 export const QUESTIONS: ScenarioRow[] = [
-  ...(seeds.map(s => ({ ...s, id: `seed-${s.slug}`, status: "published", reviewed_by: null, payload: { ...s.payload, at: PLACE[s.slug] } })) as unknown as ScenarioRow[]),
+  ...withReasons(seeds.map(s => ({ ...s, id: `seed-${s.slug}`, status: "published", reviewed_by: null, payload: { ...s.payload, at: PLACE[s.slug] } })) as unknown as ScenarioRow[], reasons),
   ...take(glob(import.meta.glob("../../content/questions/*.md", { query: "?raw", import: "default", eager: true })), parseQuestions),
 ];

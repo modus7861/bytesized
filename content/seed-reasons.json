@@ -1,0 +1,114 @@
+{
+ "cc-log-bruteforce": [
+  "A failed login for root.",
+  "The same address tries again.",
+  "A scheduled job, unrelated.",
+  "The same address tries another account."
+ ],
+ "cc-badge-after-hours": [
+  "Normal morning entry.",
+  "The same person a few minutes later.",
+  "A contractor in the server room at 2 am.",
+  "The door stayed open and two people went in.",
+  "Normal morning entry."
+ ],
+ "sec-sqli-web-log": [
+  "A normal product page.",
+  "The quote and OR 1=1 change the query, and the large reply suggests that it worked.",
+  "A normal search.",
+  "The quote and dashes try to skip the password check."
+ ],
+ "cysa-log-beacon": [
+  "A normal file download.",
+  "A small message to a bare address.",
+  "Exactly five minutes later.",
+  "Five minutes again. People are not this regular."
+ ],
+ "cysa-success-after-failures": [
+  "A failed guess. The account is still safe.",
+  "Another failed guess.",
+  "Another failed guess.",
+  "The same address got in.",
+  "It opens a root shell right away.",
+  "A planned job."
+ ],
+ "pt-out-of-scope-hosts": [
+  "Inside 10.10.5.0/24.",
+  "Inside the range.",
+  "The third number is 7, so it is outside.",
+  "Inside the range.",
+  "A different network altogether."
+ ],
+ "cc-policy-least-priv": [
+  "Full control of the whole domain for one folder.",
+  "Exactly what the task needs.",
+  "Shared passwords remove accountability.",
+  "The intern only needs to read."
+ ],
+ "cc-ransomware-first-move": [
+  "Payment gives no guarantee and funds the attacker.",
+  "This stops the spread and starts the response.",
+  "A restart can lose evidence and may finish the encryption.",
+  "The attack continues in the background."
+ ],
+ "cc-public-bucket": [
+  "The files can still be reached, so this property holds.",
+  "People who should not see the records can.",
+  "Nothing says that the records were changed.",
+  "Nobody is denying an action."
+ ],
+ "sec-policy-mfa": [
+  "A warning does not stop a correct password.",
+  "A stolen password alone no longer works.",
+  "You would lose the evidence.",
+  "It has nothing to do with sign-in."
+ ],
+ "sec-ceo-wire": [
+  "The reply goes to the attacker.",
+  "You check through a channel the attacker does not control.",
+  "It delays the decision and spreads the message.",
+  "Half the money is still lost."
+ ],
+ "cysa-alert-priority": [
+  "Arrival order says nothing about harm.",
+  "A critical asset with active attacker behavior.",
+  "Waiting gives the attacker time.",
+  "One of them is real and serious."
+ ],
+ "pt-policy-roe": [
+  "Without permission it is a crime.",
+  "Only the client can change the scope.",
+  "You would destroy evidence.",
+  "It is still outside the scope."
+ ],
+ "pt-found-pii": [
+  "Real personal data does not belong in a report.",
+  "This limits the harm and follows the agreement.",
+  "Every copy is another risk.",
+  "It spreads the data further."
+ ],
+ "sec-cmd-block-ip": [
+  "It would let the traffic in.",
+  "It matches the destination, not the source."
+ ],
+ "sec-verify-hash": [
+  "It uses a weaker algorithm.",
+  "It is not an option of this tool."
+ ],
+ "cysa-cmd-grep": [
+  "It counts the lines that do not match.",
+  "It puts lines in order and does not count."
+ ],
+ "cysa-capture-host": [
+  "It writes to a file, which was not asked for.",
+  "It only adds detail to the output."
+ ],
+ "pt-cmd-nmap": [
+  "It skips the port scan.",
+  "It skips the host check, which the task does not mention."
+ ],
+ "pt-list-smb-shares": [
+  "It signs in as a user, so the session is not null.",
+  "It is a login name, which a null session does not use."
+ ]
+}

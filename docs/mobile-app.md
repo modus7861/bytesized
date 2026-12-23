@@ -18,6 +18,8 @@ The Supabase project is the shared backend. A mobile app needs no new server cod
 | `attempt_events` | own rows, sent only with consent; set `platform` to `ios` or `android` | `id` (generate the UUID on the device) |
 | `domain_discussions` | signed-in read; own insert and delete | |
 
+Inside a track, `recall` holds one clock per key: a term id for its definition, `s:` and the id for its situation, `l:` and a lesson id for an order. Use `keyOf` and `idOf` from `shared/campaign.ts`.
+
 Leave `user_id` out of every write. The database fills it in from the session.
 
 ## Sync rules

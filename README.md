@@ -1,6 +1,6 @@
 # ByteSized
 
-Offline-first micro-learning for cybersecurity certification prep: ISC2 CC, CompTIA Security+, CySA+ and PenTest+. Each exam is a campaign of 60 to 90 short levels. A level is a one-page lesson and six questions, every fifth level is a checkpoint, and what a learner misses comes back in two-minute refreshers.
+Offline-first micro-learning for cybersecurity certification prep: ISC2 CC, CompTIA Security+, CySA+ and PenTest+. Each exam is a campaign of 60 to 90 short levels. A level is a one-page lesson and eight questions, one in each format, every fifth level is a checkpoint, and what a learner misses comes back in two-minute refreshers.
 
 Vite, React, TypeScript and Tailwind on the web. Supabase for accounts and sync. Hosted on Vercel from this repository.
 
@@ -11,7 +11,7 @@ Vite, React, TypeScript and Tailwind on the web. Supabase for accounts and sync.
 | `src/` | The web app: pages, components, IndexedDB storage and the sync queue |
 | `shared/` | Platform-neutral logic: campaign and decay rules, question building, scheduler, grading, sync rules. No browser APIs, so a mobile app can import it |
 | `content/almanac/`, `content/lessons/`, `content/questions/` | Definitions and situations, lessons, and written questions, as readable text. `content/README.md` explains the format |
-| `content/seed-scenarios.json`, `content/placement.json` | The first 20 questions, also the source of the SQL seed, and where each sits in the outline |
+| `content/seed-scenarios.json`, `content/seed-reasons.json`, `content/placement.json` | The first 20 questions, also the source of the SQL seed, the reason behind each of their choices, and where each sits in the outline |
 | `content/official-pointers/` | Exam outlines for the four paths, in our own words. Its README explains the format |
 | `config/public.json` | The public Supabase URL and publishable key |
 | `supabase/` | Migrations, `all-in-one.sql`, `verify.sql` and database tests |
@@ -42,6 +42,7 @@ supabase/tests/run.sh   # schema and access tests on a local Postgres
 Nobody has reviewed the bundled material yet, and the app says so on every item. Reviewers replace it in the Content Studio at `/admin`, with no code change:
 
 - **Questions:** all eight types, in the same text format as `content/questions/`. Save as draft, read the preview, sign off. A published question replaces the built-in one with the same short name.
+- **Coverage:** builds every activity of an exam as a learner would get it, lists any outside the rules, and shows terms, questions, takeaways and sources per objective.
 - **Study files:** an exam outline, lessons, or definitions and situations. A published outline rebuilds that exam's levels. Published lessons and terms replace the drafts for the objectives they cover.
 
 The database records who signed off and when. Study files and the five newer question types need migration `0007_expedition.sql`.
@@ -51,7 +52,10 @@ The database records who signed off and when. Study files and the five newer que
 The rules live in `shared/campaign.ts` and are tested in `tests/campaign.test.ts`.
 
 - **Levels:** about three per objective, weighted by domain, between 60 and 100. CC 60, Security+ 90, CySA+ 60, PenTest+ 85.
-- **Checkpoints:** the next one is always open. Passing it (7 of 10) credits the levels before it.
+- **Questions:** every activity holds 5 to 10. A level has 8, one per format, and 5 right clears it. Checkpoints and Retention Exams have 10, all eight formats and none more than twice. `activityProblems` in `shared/compose.ts` checks this, in the tests and in the Studio.
+- **Checkpoints:** the next one is always open. Passing it (7 of 10) credits the levels before it. It takes two questions from each of the four levels before it and two from the stretch before that.
+- **Retention Exams:** 10 questions spread over everything cleared, at average difficulty, only on concepts that a reviewer document covers or a reviewer signed off.
+- **Recall and transfer:** each term has two clocks, one for its definition and one for its real-world situation. A term is strong only when both are.
 - **One active path:** starting another pauses the current one.
 - **Decay:** an active path fades after 5 days and owes a Retention Exam after 10. A paused path has 14 and 30. Failing the exam goes back one checkpoint. Nothing is at risk before level 6.
 

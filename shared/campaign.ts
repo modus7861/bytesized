@@ -52,7 +52,7 @@ export function mergeTracks(a: Track, b: Track): Track {
 /** Levels open one at a time. The checkpoint that closes the current leg is always open, which is how a learner skips ahead. */
 export const nextCheckpoint = (t: Track) => (Math.floor(t.cleared / LEG) + 1) * LEG;
 export const isOpen = (t: Track, n: number) => n >= 1 && (n <= t.cleared + 1 || n === nextCheckpoint(t));
-export const PASS = { level: 0.66, checkpoint: 0.7, retention: 0.7 } as const;
+export const PASS = { level: 0.6, checkpoint: 0.7, retention: 0.7 } as const;
 export const passed = (mode: keyof typeof PASS, right: number, of: number) => of > 0 && right / of >= PASS[mode];
 
 /** Study of any kind restarts the clock. It never cancels an exam that is already owed. */
@@ -93,4 +93,15 @@ export function recallAfter(r: Recall | undefined, right: boolean, now = Date.no
 }
 export type Strength = "new" | "shaky" | "learning" | "strong";
 export const strength = (r: Recall | undefined): Strength => (!r ? "new" : r[0] === 0 ? "shaky" : r[0] < 3 ? "learning" : "strong");
-export const dueIds = (t: Track, now = Date.now()) => Object.entries(t.recall).filter(([, r]) => r[1] <= minutes(now)).sort((a, b) => a[1][0] - b[1][0] || a[1][1] - b[1][1]).map(([id]) => id);
+/** Each term is tracked twice: its definition under its own id, and its real-world situation under "s:" and the id. One shows recall, the other transfer. */
+export type Facet = "definition" | "situation";
+export const keyOf = (id: string, f: Facet) => (f === "situation" ? `s:${id}` : id);
+export const idOf = (key: string) => key.replace(/^s:/, "");
+const RANK: Strength[] = ["shaky", "learning", "strong"];
+/** The weaker of the two sides, so a term is strong only when both are. */
+export function termStrength(t: Track, id: string): Strength { const s = (["definition", "situation"] as const).map(f => strength(t.recall[keyOf(id, f)])); if (s.every(x => x === "new")) return "new"; const known = s.filter(x => x !== "new"); const low = RANK[Math.min(...known.map(x => RANK.indexOf(x)))]; return low === "strong" && known.length < 2 ? "learning" : low; }
+/** Terms with any answer on record. */
+export const termsMet = (t: Track) => [...new Set(Object.keys(t.recall).map(idOf))];
+/** What is due, weakest first, as recall keys. `dueIds` gives the terms behind them, each once. */
+export const dueKeys = (t: Track, now = Date.now()) => Object.entries(t.recall).filter(([, r]) => r[1] <= minutes(now)).sort((a, b) => a[1][0] - b[1][0] || a[1][1] - b[1][1]).map(([id]) => id);
+export const dueIds = (t: Track, now = Date.now()) => [...new Set(dueKeys(t, now).map(idOf))];

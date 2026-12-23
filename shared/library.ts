@@ -10,6 +10,13 @@ export type Base = { outlines: Record<Cert, Pointers>; entries: Entry[]; lessons
 export type Study = { lib: Library; outlines: Record<Cert, Pointers>; campaigns: Record<Cert, Campaign> };
 const without = <T extends { at: string[] }>(items: T[], refs: Set<string>) => items.map(x => ({ ...x, at: x.at.filter(a => !refs.has(a)) })).filter(x => x.at.length);
 
+/** Adds a reason to every choice of the first questions, which were stored before reasons existed. Anything edited since keeps its own words. */
+export function withReasons(rows: ScenarioRow[], reasons: Record<string, string[]>): ScenarioRow[] {
+  return rows.map(q => { const why = reasons[q.slug]; if (!why || "why" in q.payload) return q; if (q.kind !== "command") return { ...q, payload: { ...q.payload, why } } as ScenarioRow;
+    const extra = [...q.payload.tokens]; for (const t of q.payload.answer) extra.splice(extra.indexOf(t), 1); return { ...q, payload: { ...q.payload, why: Object.fromEntries(extra.map((t, i) => [t, why[i]])) } }; });
+}
+const choices = (q: ScenarioRow) => JSON.stringify(q.kind === "log" ? [q.payload.lines, q.payload.answers] : q.kind === "policy" ? [q.payload.options, q.payload.answer, q.payload.answers] : q.kind === "command" ? [q.payload.tokens, q.payload.answer] : q.kind);
+
 export function buildStudy(base: Base, packs: PackInput[], rows: ScenarioRow[], gone: string[]): Study {
   const outlines = { ...base.outlines }; let entries = base.entries; let lessons = base.lessons; const reviewed = new Set<string>();
   for (const p of packs) {
@@ -22,7 +29,8 @@ export function buildStudy(base: Base, packs: PackInput[], rows: ScenarioRow[], 
       entries = [...(d.items as Entry[]), ...without(entries.filter(e => !ids.has(e.id)), full)];
     }
   }
-  const have = new Set([...rows.map(r => r.slug), ...gone]); const placed = rows.map(r => (r.payload.at ? r : { ...r, payload: { ...r.payload, at: base.place[r.slug] } }) as ScenarioRow);
+  const have = new Set([...rows.map(r => r.slug), ...gone]); const bundled = new Map(base.questions.map(q => [q.slug, q]));
+  const placed = rows.map(r => { const b = bundled.get(r.slug); const why = b && !("why" in r.payload) && "why" in b.payload && b.kind === r.kind && choices(b) === choices(r) ? { why: b.payload.why } : {}; return { ...r, payload: { at: base.place[r.slug], ...r.payload, ...why } } as ScenarioRow; });
   const order = new Map(base.questions.map((q, i) => [q.slug, i])); const questions = [...placed, ...base.questions.filter(q => !have.has(q.slug))].sort((a, b) => (order.get(a.slug) ?? 1e6) - (order.get(b.slug) ?? 1e6) || a.title.localeCompare(b.title));
   return { outlines, lib: { entries, lessons, questions, reviewed }, campaigns: Object.fromEntries(Object.entries(outlines).map(([c, p]) => [c, buildCampaign(p)])) as Record<Cert, Campaign> };
 }

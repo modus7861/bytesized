@@ -19,7 +19,7 @@ function LogDrill({ p, value, locked, onChange }: Props<LogP>) {
   return <ol aria-label="Log lines" className="card overflow-hidden divide-y divide-line font-mono text-sm">{p.lines.map((l, i) => {
     const on = value.includes(i); const key = p.answers.includes(i); const mark: MarkKind | null = !locked ? null : on && key ? "hit" : key ? "gap" : on ? "wrong" : null;
     const text = <><span aria-hidden className="w-5 shrink-0 text-right text-muted">{i + 1}</span><span className="min-w-0 flex-1 break-words">{l}</span></>;
-    return <li key={i}>{locked ? <div className={`flex min-h-12 flex-wrap items-center gap-3 px-3 py-2.5 ${mark ? "" : "text-muted"}`}>{text}{mark && <Mark k={mark} />}</div>
+    return <li key={i}>{locked ? <div className={`flex min-h-12 flex-wrap items-center gap-3 px-3 py-2.5 ${mark ? "" : "text-muted"}`}>{text}{mark && <Mark k={mark} />}{p.why?.[i] && <p className="w-full pl-8 font-sans text-muted">{p.why[i]}</p>}</div>
       : <button aria-pressed={on} onClick={() => onChange?.(on ? value.filter(x => x !== i) : [...value, i])} data-k={i < 9 ? i + 1 : undefined} className="sweep flex min-h-12 w-full items-start gap-3 px-3 py-3 text-left">{text}</button>}</li>; })}</ol>;
 }
 

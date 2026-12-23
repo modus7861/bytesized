@@ -1,9 +1,10 @@
 export type Cert = "CC" | "SEC+" | "CYSA+" | "PT+";
 export const KINDS = ["policy", "log", "command", "match", "map", "truth", "sequence", "fill"] as const;
 export type Kind = (typeof KINDS)[number];
-type Base = { prompt: string; misconception_tag: string; explanation: string; refs?: string[]; at?: string[]; entries?: string[] };
-export type LogP = Base & { lines: string[]; answers: number[] };
-export type CommandP = Base & { tokens: string[]; answer: string[]; alternatives?: string[][] };
+type Base = { prompt: string; misconception_tag: string; explanation: string; refs?: string[]; at?: string[]; entries?: string[]; /** Difficulty set by a reviewer: 1 easy, 2 average, 3 hard. */ level?: 1 | 2 | 3; /** Reviewer sections it is based on, such as "cc 1.1". */ src?: string[]; /** The question is about a situation, so it counts toward transfer and not plain recall. */ scene?: boolean };
+/** `why` holds one reason per line, evidence or not. */
+export type LogP = Base & { lines: string[]; answers: number[]; why?: string[] };
+export type CommandP = Base & { tokens: string[]; answer: string[]; alternatives?: string[][]; /** Why each spare part does not belong, by part. */ why?: Record<string, string> };
 /** `answers` makes it a multi-select. `why` holds one reason per option, right or wrong. */
 export type PolicyP = Base & { options: string[]; answer: number; answers?: number[]; why?: string[] };
 export type MatchP = Base & { pairs: [string, string][] };
