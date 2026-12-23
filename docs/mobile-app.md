@@ -1,0 +1,30 @@
+# Building a mobile client on this backend
+
+The Supabase project is the shared backend. A mobile app needs no new server code, only the same public URL and publishable key from `config/public.json`.
+
+## Reuse
+`shared/` has no browser APIs, so React Native or Expo can import it directly. `content/seed-scenarios.json` is the offline pack. A native Swift or Kotlin app would port `shared/srs.ts` and `shared/outbox.ts`, and can use the tests as the spec.
+
+## Tables
+| Table | Access | Conflict key for upserts |
+| --- | --- | --- |
+| `certifications`, `scenarios`, `content_meta` | read by everyone (published only) | |
+| `profiles` | own row; only `display_name` is writable | |
+| `user_progress`, `user_checkpoints` | own rows | `user_id,scenario_id` |
+| `user_misconceptions` | own rows | `user_id,cert_code,misconception_tag` |
+| `user_notes` | own rows | `user_id,cert_code` |
+| `attempt_events` | own rows, sent only with consent; set `platform` to `ios` or `android` | `id` (generate the UUID on the device) |
+| `domain_discussions` | signed-in read; own insert and delete | |
+
+Leave `user_id` out of every write. The database fills it in from the session.
+
+## Sync rules
+1. Compare `content_meta.content_version` with the saved one. Download scenarios only when it changed, and hide bundled slugs returned by the `withdrawn_slugs()` function.
+2. Upload the queue before downloading.
+3. Send `updated_at` as the time the learner acted. The server drops writes older than its copy.
+4. Clear local learner data when a different account signs in.
+
+## Accounts
+- Add the app's deep link, for example `bytesized://**`, to the Supabase redirect URLs and pass it as `emailRedirectTo`.
+- Keep the session in the Keychain or Keystore, not plain storage.
+- Both app stores require account deletion inside the app: call the `delete_my_account()` function.

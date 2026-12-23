@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.tsbuildinfo
+*.log
+.vercel/
+.supabase/
+supabase/.temp/
+.env*
+!.env.example

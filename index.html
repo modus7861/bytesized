@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="theme-color" content="#0f1b2d" />
+<meta name="description" content="Three-minute cybersecurity incidents for ISC2 CC, Security+, CySA+ and PenTest+ prep. Works offline." />
+<title>ByteSized</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+</head>
+<body>
+<div id="root"><p style="font:16px system-ui;padding:24px">Loading ByteSized…</p></div>
+<script>
+// Startup guard. Runs before the bundle, so a broken deploy or a stale service worker never leaves a blank page.
+(function () {
+  var sw = navigator.serviceWorker, had = !!(sw && sw.controller), reloaded = false;
+  // A new version took over. Reload once, but never in the middle of an incident.
+  if (sw) sw.addEventListener("controllerchange", function () { if (had && !reloaded && location.pathname !== "/drill") { reloaded = true; location.reload(); } });
+  function booting() { var r = document.getElementById("root"); return r && r.children.length === 1 && r.firstElementChild.tagName === "P"; }
+  // Clears app files only. Saved progress lives in IndexedDB and is not touched.
+  async function repair() {
+    try { for (const g of await sw.getRegistrations()) await g.unregister(); for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
+    location.reload();
+  }
+  function healOnce() { try { if (sessionStorage.getItem("bs:healed") || !navigator.onLine) return false; sessionStorage.setItem("bs:healed", "1"); } catch (e) { return false; } repair(); return true; }
+  function failed(message) {
+    if (!booting() || healOnce()) return;
+    var r = document.getElementById("root");
+    r.innerHTML = '<div style="font:16px system-ui;padding:24px;max-width:36rem"><b>ByteSized failed to start.</b><p></p><button style="min-height:44px;padding:0 16px">Clear cached app files and reload</button></div>';
+    r.querySelector("p").textContent = message || "The app did not finish loading. Your saved progress is safe on this device.";
+    r.querySelector("button").onclick = repair;
+  }
+  // Capture phase, because a script that fails to load does not bubble.
+  window.addEventListener("error", function (e) { failed(e.message || (e.target && e.target.src ? "Could not load " + e.target.src : "")); }, true);
+  window.addEventListener("unhandledrejection", function (e) { failed(e.reason && e.reason.message); });
+  setTimeout(function () { failed(); }, 10000);
+})();
+</script>
+<script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

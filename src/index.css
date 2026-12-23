@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --ink: 15 27 45; --paper: 238 241 245; --surface: 255 255 255; --line: 190 199 211; --muted: 76 90 110;
+  --mark: 255 217 74; --mark-ink: 15 27 45; /* highlighter: anything the learner has selected */
+  --ok: 17 94 60; --ok-bg: 220 243 230; --bad: 150 27 30; --bad-bg: 252 228 226; --warn: 122 72 0; --warn-bg: 253 238 205;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --ink: 232 237 244; --paper: 13 20 32; --surface: 24 34 51; --line: 62 77 100; --muted: 166 179 198;
+    --ok: 157 228 187; --ok-bg: 16 54 38; --bad: 255 180 174; --bad-bg: 76 24 26; --warn: 255 214 138; --warn-bg: 69 46 8;
+  }
+}
+
+@layer base {
+  body { @apply bg-paper text-ink font-sans; }
+  h1, h2 { text-wrap: balance; }
+  :focus-visible { outline: 3px solid rgb(var(--ink)); outline-offset: 2px; }
+}
+@layer components {
+  .page { @apply mx-auto w-full max-w-3xl px-4 pt-5 pb-28 space-y-5 sm:pb-12; }
+  .title { @apply font-display font-extrabold text-3xl leading-tight; }
+  .heading { @apply font-display font-extrabold text-xl; }
+  .card { @apply bg-surface border border-line rounded-lg; }
+  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-ink bg-surface px-4 font-bold text-ink disabled:opacity-50; }
+  .btn-primary { @apply bg-ink text-paper; }
+  .btn-danger { background: rgb(var(--bad)); border-color: rgb(var(--bad)); color: rgb(var(--bad-bg)); }
+  .on { @apply bg-mark text-mark-ink border-mark-ink; }
+  .field { @apply min-h-11 w-full rounded-lg border border-muted bg-surface px-3 py-2 text-ink; }
+  .token { @apply inline-flex min-h-11 items-center rounded-lg border border-ink bg-surface px-3 text-left; }
+  .notice { @apply rounded-lg border p-3; }
+  .notice-ok { color: rgb(var(--ok)); background: rgb(var(--ok-bg)); border-color: rgb(var(--ok)); }
+  .notice-bad { color: rgb(var(--bad)); background: rgb(var(--bad-bg)); border-color: rgb(var(--bad)); }
+  .notice-warn { color: rgb(var(--warn)); background: rgb(var(--warn-bg)); border-color: rgb(var(--warn)); }
+  .on.token, .on.btn { @apply bg-mark text-mark-ink; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+.rise { animation: rise .25s ease-out both; }
+button { transition: background-color .15s; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
