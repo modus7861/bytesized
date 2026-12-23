@@ -1,5 +1,5 @@
-import { lazy, Suspense } from "react";
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { lazy, Suspense, useLayoutEffect } from "react";
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigationType } from "react-router-dom";
 import { AuthProvider, RequireAuth } from "./lib/auth";
 import PublicShell from "./components/PublicShell";
 import Shell from "./components/Shell";
@@ -22,8 +22,11 @@ const ImportPointers = lazy(() => import("./pages/ImportPointers"));
 /** Older links keep working, with their query, email tokens and return address. */
 function Alias({ to }: { to: string }) { const { search, hash, state } = useLocation(); return <Navigate to={{ pathname: to, search, hash }} state={state} replace />; }
 
+/** A new page opens at its top. Going back keeps the place the browser remembers. */
+function ScrollTop() { const { pathname } = useLocation(); const how = useNavigationType(); useLayoutEffect(() => { if (how !== "POP") window.scrollTo(0, 0); }, [pathname, how]); return null; }
+
 export default function App() {
-  return <BrowserRouter><AuthProvider><Routes>
+  return <BrowserRouter><AuthProvider><ScrollTop /><Routes>
     <Route element={<PublicShell />}>
       <Route path="/" element={<Suspense fallback={<LandingSkeleton />}><Landing /></Suspense>} />
       <Route path="/login" element={<Auth key="login" />} /><Route path="/signup" element={<Auth key="signup" />} /><Route path="/auth" element={<Alias to="/login" />} />
