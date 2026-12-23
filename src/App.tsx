@@ -1,7 +1,8 @@
-import { lazy, Suspense, useLayoutEffect } from "react";
+import { Suspense, useLayoutEffect } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigationType } from "react-router-dom";
 import { AuthProvider, RequireAuth } from "./lib/auth";
 import PublicShell from "./components/PublicShell";
+import { page } from "./lib/page";
 import Shell from "./components/Shell";
 import Home from "./pages/Home";
 import Menu from "./pages/Menu";
@@ -13,11 +14,11 @@ import Guide from "./pages/Guide";
 import CharacterPage from "./pages/CharacterPage";
 import { LandingSkeleton, ListSkeleton, PathsSkeleton, StudioSkeleton } from "./components/Skeleton";
 
-const Admin = lazy(() => import("./pages/Admin")); // staff only, so learners do not load the validator
+const Admin = page(() => import("./pages/Admin")); // staff only, so learners do not load the validator
 // Read before study, not during it, so practice does not wait for them.
-const Landing = lazy(() => import("./pages/Landing"));
-const Paths = lazy(() => import("./pages/Paths"));
-const ImportPointers = lazy(() => import("./pages/ImportPointers"));
+const Landing = page(() => import("./pages/Landing"));
+const Paths = page(() => import("./pages/Paths"));
+const ImportPointers = page(() => import("./pages/ImportPointers"));
 
 /** Older links keep working, with their query, email tokens and return address. */
 function Alias({ to }: { to: string }) { const { search, hash, state } = useLocation(); return <Navigate to={{ pathname: to, search, hash }} state={state} replace />; }
