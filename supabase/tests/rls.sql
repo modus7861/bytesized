@@ -33,6 +33,8 @@ select pg_temp.ok((select attempts from public.user_progress)=2,'an older offlin
 insert into public.user_progress(scenario_id,attempts,updated_at) values(:'sid',3,now()+interval '9 days') on conflict(user_id,scenario_id) do update set attempts=excluded.attempts,updated_at=excluded.updated_at;
 select pg_temp.ok((select attempts=3 and updated_at<=now() from public.user_progress),'a fast clock is capped');
 insert into public.user_notes(cert_code,body) values('CC','mine');
+insert into public.user_tracks(cert_code,data) values('CC','{"cleared":5}');
+select pg_temp.denied('insert into public.study_packs(slug,title,kind,payload) values(''x'',''x'',''almanac'',''{"text":"x"}'')','learner cannot write study packs');
 insert into public.domain_discussions(cert_code,body) values('CC','hello there');
 insert into public.attempt_events(id,cert_code,slug,kind,misconception_tag,mode,correct,confidence,duration_ms,started_at,finished_at) values(gen_random_uuid(),'CC','cc-public-bucket','policy','cia-triad','track',true,4,9000,now(),now());
 update public.attempt_events set perceived_difficulty=2;
@@ -44,7 +46,7 @@ select pg_temp.denied('insert into public.scenarios(cert_code,slug,title,kind,pa
 reset role;
 
 select pg_temp.be(:'B','authenticated');
-select pg_temp.ok((select count(*) from public.user_progress)+(select count(*) from public.user_notes)+(select count(*) from public.attempt_events)=0,'learner cannot read another learner''s data');
+select pg_temp.ok((select count(*) from public.user_progress)+(select count(*) from public.user_notes)+(select count(*) from public.user_tracks)+(select count(*) from public.attempt_events)=0,'learner cannot read another learner''s data');
 select pg_temp.denied(format('insert into public.user_notes(user_id,cert_code,body) values(%L,''PT+'',''x'')',:'A'),'learner cannot write as another learner');
 delete from public.domain_discussions;
 select pg_temp.ok((select count(*) from public.domain_discussions)=1,'learner cannot delete another learner''s post');
@@ -56,6 +58,9 @@ select content_version as cv from public.content_meta \gset
 update public.scenarios set status='published', reviewed_by=:'A' where slug='t-draft';
 select pg_temp.ok((select reviewed_by=:'R' and reviewed_at is not null from public.scenarios where slug='t-draft'),'publishing records the real reviewer');
 select pg_temp.ok((select content_version from public.content_meta)>:cv,'publishing bumps the content version');
+insert into public.study_packs(slug,title,kind,payload) values('p','Pack','almanac','{"text":"x"}');
+update public.study_packs set status='published' where slug='p';
+select pg_temp.ok((select reviewed_by=:'R' from public.study_packs where slug='p'),'publishing a study pack records the reviewer');
 delete from public.domain_discussions;
 select pg_temp.ok((select count(*) from public.domain_discussions)=0,'reviewer can moderate posts');
 reset role;

@@ -1,10 +1,10 @@
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import ErrorBoundary from "./components/ErrorBoundary";
-import "@fontsource/atkinson-hyperlegible/latin-400.css";
-import "@fontsource/atkinson-hyperlegible/latin-700.css";
-import "@fontsource/atkinson-hyperlegible-mono/latin-400.css";
-import "@fontsource/barlow-semi-condensed/latin-600.css";
-import "@fontsource/barlow-semi-condensed/latin-700.css";
+import "@fontsource/ibm-plex-sans/latin-400.css";
+import "@fontsource/ibm-plex-sans/latin-700.css";
+import "@fontsource/ibm-plex-mono/latin-400.css";
+import "@fontsource/ibm-plex-sans-condensed/latin-600.css";
+import "@fontsource/ibm-plex-sans-condensed/latin-700.css";
 import "./index.css";
 createRoot(document.getElementById("root")!).render(<ErrorBoundary><App /></ErrorBoundary>);

@@ -1,9 +1,8 @@
 # OFFICIAL_POINTERS
 
-One file per certification. The Paths page, the domain list and the practice coverage are all built from these files, so an exam update needs no code change.
+One file per certification. Levels, checkpoints, the Paths page and the exam pointers are all built from these files, so an exam update needs no code change.
 
-1. Edit the file, or open `/paths/import` in the app, paste the new outline, check the preview and download the file.
-2. Commit it here under the same name. `npm test` fails if weights do not add up or a line cannot be read.
+Reviewers can publish a new outline from the Content Studio. To change the bundled one, edit the file here. `npm test` fails if weights do not add up or a line cannot be read.
 
 ```
 # Exam name

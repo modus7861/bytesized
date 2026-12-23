@@ -1,111 +1,121 @@
-import type { ReactNode } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useRef } from "react";
 import type { Avatar } from "../../shared/avatar";
 import type { Cert } from "../../shared/types";
 
 /**
- * The ByteSized cast: four animals from the Philippines in hoodies. One rig draws them all, so every face, accessory
- * and hoodie color fits every animal. Parts move on their own (ears, tail, eyes, hoodie strings), and all of it is
+ * The ByteSized crew: a terminal bot, a shield-backed tortoise, a log-reading owl and an octopus with too many hands.
+ * Each has its own silhouette. One face system gives all four the same readable moods. Everything that moves is
  * transform and opacity. Drawn on a 120 grid; under 48px only the head is shown.
  */
-export type Mood = "idle" | "focused" | "celebrating" | "encouraging" | "offline" | "approved" | "surprised" | "proud";
+export type Mood = "idle" | "curious" | "focused" | "hyped" | "skeptical" | "relieved" | "encouraging" | "offline" | "proud" | "surprised";
 export type Feat = "hop" | "spin" | "wiggle" | "peek" | null;
-const O = "#2b1a40", CREAM = "#fff3dc", BLUSH = "#f58fa6";
-const TINT: Record<Avatar["tint"], [main: string, dark: string]> = { ube: ["#8a4fd0", "#6a32a8"], kalamansi: ["#8fcb3a", "#5f951c"], mangga: ["#ffb62e", "#dd8a00"], gumamela: ["#e8487a", "#b81f52"], dagat: ["#2f9fd6", "#1b739f"] };
-const FUR: Record<Avatar["kind"], [fur: string, shade: string]> = { tarsier: ["#c98f5b", "#a56c3c"], pangolin: ["#f3dcb8", "#a8714b"], aspin: ["#e2a24d", "#b87427"], civet: ["#87738f", "#4a3a57"] };
+const O = "#0c1a24", WHITE = "#f4fbff";
+const TINT: Record<Avatar["tint"], [main: string, dark: string, light: string]> = { cyan: ["#35d0dc", "#158a96", "#a9f0f5"], cobalt: ["#6d8dff", "#3a56c4", "#c6d2ff"], phosphor: ["#3fd98a", "#1c8f58", "#b2f3d2"], amber: ["#ffb84d", "#c17d14", "#ffe1ae"], coral: ["#ff7d70", "#c14438", "#ffc9c3"] };
 const ln = { stroke: O, strokeWidth: 3, strokeLinejoin: "round", strokeLinecap: "round" } as const;
+type Tint = [string, string, string];
 
-/** The pangolin's scales: position and turn, lowest row first so each row overlaps the one below. */
-const SCALES = [[36, 68, 38], [84, 68, -38], [28, 56, 26], [92, 56, -26], [25, 42, 16], [95, 42, -16], [33, 29, 12], [87, 29, -12], [47, 31, 4], [73, 31, -4], [60, 32, 0], [41, 19, 8], [79, 19, -8], [54, 20, 2], [67, 20, -2], [60, 11, 0]] as const;
-
-function Tail({ kind }: { kind: Avatar["kind"] }) {
-  const [fur, shade] = FUR[kind]; const d = kind === "tarsier" ? "M74 100q22 4 24-16t12-22" : kind === "pangolin" ? "M72 104q26 6 34-14" : kind === "aspin" ? "M74 100q20-2 20-20 0-8-6-9" : "M74 102q24 4 30-16 4-14-6-20";
-  const w = kind === "tarsier" ? 5 : kind === "pangolin" ? 15 : kind === "aspin" ? 9 : 12;
-  return <g className="tail" fill="none" strokeLinecap="round"><path d={d} stroke={O} strokeWidth={w + 6} /><path d={d} stroke={kind === "pangolin" ? shade : fur} strokeWidth={w} />
-    {kind === "tarsier" && <path d="M108 68q3-3 2-6" stroke={shade} strokeWidth={9} />}{kind === "civet" && <path d={d} stroke={shade} strokeWidth={w} strokeDasharray="5 9" strokeLinecap="butt" />}
-    {kind === "pangolin" && <path d="m82 101 4 7m5-10 5 6m1-11 6 4" stroke={O} strokeWidth={2} />}</g>;
-}
-function Ears({ kind }: { kind: Avatar["kind"] }) {
-  const [fur, shade] = FUR[kind]; const pair = (l: ReactNode, r: ReactNode) => <><g className="ear ear-l">{l}</g><g className="ear ear-r">{r}</g></>;
-  if (kind === "tarsier") return pair(<><ellipse {...ln} cx="27" cy="29" rx="11" ry="14" fill={fur} transform="rotate(-28 27 29)" /><ellipse cx="28" cy="30" rx="5" ry="8" fill={BLUSH} transform="rotate(-28 28 30)" /></>, <><ellipse {...ln} cx="93" cy="29" rx="11" ry="14" fill={fur} transform="rotate(28 93 29)" /><ellipse cx="92" cy="30" rx="5" ry="8" fill={BLUSH} transform="rotate(28 92 30)" /></>);
-  if (kind === "civet") return pair(<><path {...ln} fill={shade} d="M30 38 28 17q0-4 4-3l18 10z" /><path fill={BLUSH} d="m34 28-1-7 8 5z" /></>, <><path {...ln} fill={shade} d="m90 38 2-21q0-4-4-3L70 24z" /><path fill={BLUSH} d="m86 28 1-7-8 5z" /></>);
-  return null; // the aspin's ears flop in front of the head, and a pangolin's hide under its scales
-}
-function Skull({ kind }: { kind: Avatar["kind"] }) {
-  const [fur, shade] = FUR[kind];
-  if (kind === "tarsier") return <><path {...ln} fill={fur} d="M60 16c22 0 36 14 36 32S80 80 60 80 24 66 24 48s14-32 36-32z" /><path d="M52 18q8 8 16 0" fill={shade} /></>;
-  if (kind === "pangolin") return <><path {...ln} fill={shade} d="M60 12c22 0 35 14 35 33S80 80 60 80 25 64 25 45s13-33 35-33z" />
-    {SCALES.map(([x, y, turn], i) => <path key={i} d="M-9.500-7Q-10 5 0 12 10 5 9.500-7 0-12-9.500-7z" transform={`translate(${x} ${y}) rotate(${turn})`} fill={i % 2 ? "#c48a5c" : shade} stroke={O} strokeWidth={2.400} strokeLinejoin="round" />)}
-    <path {...ln} strokeWidth={2.500} fill={fur} d="M60 39c10-5 27-3 27 10 0 11-13 13-17 23-2 7-5 10-10 10s-8-3-10-10c-4-10-17-12-17-23 0-13 17-15 27-10z" /></>;
-  if (kind === "aspin") return <><path {...ln} fill={fur} d="M60 17c20 0 33 13 33 31 0 20-15 33-33 33S27 68 27 48c0-18 13-31 33-31z" /><path fill={CREAM} d="M55 19h10l3 32c14 2 17 27-8 28-25-1-22-26-8-28z" />
-    <g className="ear ear-l"><path {...ln} fill={shade} d="M40 20q-14-2-19 13-4 15 3 24 8 2 11-9 1-14 9-22z" /></g><g className="ear ear-r"><path {...ln} fill={shade} d="M80 20q14-2 19 13 4 15-3 24-8 2-11-9-1-14-9-22z" /></g></>;
-  return <><path {...ln} fill={fur} d="M60 19c20 0 34 12 34 29 0 19-16 33-34 33S26 67 26 48c0-17 14-29 34-29z" /><path fill={shade} d="M28 45c8-11 22-9 32-1 10-8 24-10 32 1 0 14-20 20-32 9-12 11-32 5-32-9z" /><path fill={CREAM} d="M60 52c9 0 15 9 13 17-2 7-7 10-13 10s-11-3-13-10c-2-8 4-17 13-17z" /><path d="M60 21v14M51 23v8M69 23v8" stroke={shade} strokeWidth={4} strokeLinecap="round" /></>;
+// ---------- eyes that follow the pointer ----------
+const watched = new Set<HTMLElement>(); let queued = false; let px = 0, py = 0;
+function aim() { queued = false; for (const el of watched) { const r = el.getBoundingClientRect(); const dx = px - r.left - r.width / 2, dy = py - r.top - r.height * 0.42; const d = Math.hypot(dx, dy) || 1; const k = Math.min(1, d / 160); el.style.setProperty("--lx", ((dx / d) * 3.4 * k).toFixed(2)); el.style.setProperty("--ly", ((dy / d) * 2.8 * k).toFixed(2)); } }
+const follow = (e: PointerEvent) => { px = e.clientX; py = e.clientY; if (!queued) { queued = true; requestAnimationFrame(aim); } };
+function useGaze(on: boolean) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => { const el = ref.current; if (!on || !el || matchMedia("(prefers-reduced-motion: reduce)").matches) return; if (!watched.size) window.addEventListener("pointermove", follow, { passive: true }); watched.add(el);
+    return () => { watched.delete(el); if (!watched.size) window.removeEventListener("pointermove", follow); }; }, [on]);
+  return ref;
 }
 
-/** Mood wins over the chosen face, so a reaction always reads the same way whoever is on screen. */
-function Face({ kind, face, mood }: { kind: Avatar["kind"]; face: Avatar["face"]; mood: Mood }) {
-  const big = kind === "tarsier"; const r = big ? 13 : 8; const y = big ? 47 : 48; const [L, R] = big ? [44, 76] : [45, 75]; const iris = big ? "#ffb62e" : "#ffffff"; const wide = mood === "surprised" ? 1.500 : 0;
-  const open = (x: number) => <g key={x}><circle cx={x} cy={y} r={r + wide} fill={iris} stroke={O} strokeWidth={2.500} /><g className="pupil"><circle cx={x} cy={y} r={mood === "surprised" ? r * 0.4 : big ? 7.500 : 5.200} fill={O} /><circle cx={x + 2} cy={y - 2.500} r={big ? 2.600 : 1.800} fill="#fff" /></g></g>;
-  const shut = (x: number, up: boolean) => <path key={x} d={up ? `M${x - 7} ${y + 3}q7-9 14 0` : `M${x - 7} ${y}q7 7 14 0`} fill="none" stroke={kind === "civet" ? CREAM : O} strokeWidth={3.600} strokeLinecap="round" />;
-  const lid = (x: number) => <path key={`l${x}`} d={`M${x - r - 1} ${y - 1}a${r + 1} ${r + 1} 0 0 1 ${2 * r + 2} 0z`} fill={FUR[kind][kind === "civet" ? 1 : 0]} stroke={O} strokeWidth={2.500} strokeLinejoin="round" />;
-  const S = ({ d }: { d: string }) => <path d={d} fill="none" stroke={O} strokeWidth={2.800} strokeLinecap="round" />;
-  const smile = <S d="M53 70q3.500 4 7 0 3.500 4 7 0" />; const grin = <path d="M51 68q9 3 18 0-1 10-9 10t-9-10z" fill={O} stroke={O} strokeWidth={2} strokeLinejoin="round" />; const tongue = <path d="M56 76q4-3 8 0-4 3-8 0z" fill={BLUSH} />;
-  const brow = <g fill="none" stroke={kind === "civet" ? CREAM : O} strokeWidth={2.600} strokeLinecap="round"><path d={`M${L - 7} ${y - r - 4}l9-3M${R + 7} ${y - r - 4}l-9-3`} /></g>;
-  const [eyes, mouth, blink] = ((): [ReactNode, ReactNode, boolean] => {
-    if (mood === "celebrating") return [<>{shut(L, true)}{shut(R, true)}</>, <>{grin}{tongue}</>, false];
-    if (mood === "proud") return [<>{shut(L, false)}{shut(R, false)}</>, <>{grin}{tongue}</>, false];
-    if (mood === "surprised") return [<>{open(L)}{open(R)}</>, <ellipse cx="60" cy="72" rx="4" ry="5" fill={O} />, false];
-    if (mood === "focused") return [<>{open(L)}{open(R)}</>, <S d="M56 71h7" />, true];
-    if (mood === "encouraging") return [<>{open(L)}{open(R)}{brow}</>, smile, true];
-    if (mood === "offline") return [<>{shut(L, false)}{shut(R, false)}</>, <S d="M57 71q3 2 6 0" />, false];
-    if (mood === "approved" || face === "wink") return [<>{open(L)}{shut(R, true)}</>, <>{grin}{tongue}</>, false];
-    if (face === "calm") return [<>{open(L)}{open(R)}{lid(L)}{lid(R)}</>, smile, true];
-    if (face === "keen") return [<>{open(L)}{open(R)}{brow}</>, <S d="M54 70q7 5 13-1" />, true];
-    return [<>{open(L)}{open(R)}</>, smile, true];
-  })();
-  const nose = <path d={big ? "M57 60h6l-3 3.500z" : kind === "pangolin" ? "M56 64h8q0 4-4 4.500-4-.5-4-4.500z" : "M54.500 59h11q1 5-5.500 7-6.500-2-5.500-7z"} fill={O} stroke={O} strokeWidth={2} strokeLinejoin="round" />;
-  const drop = kind === "pangolin" ? <g transform="translate(18 20.500) scale(.7)"><g transform="translate(0 4)">{mouth}</g></g> : mouth;
-  return <><g className={blink ? "blink" : undefined}>{eyes}</g>{nose}{drop}<g fill={BLUSH} opacity={.7}><ellipse cx={kind === "pangolin" ? 46 : 37} cy="64" rx={kind === "pangolin" ? 3.200 : 4.500} ry="3" /><ellipse cx={kind === "pangolin" ? 74 : 83} cy="64" rx={kind === "pangolin" ? 3.200 : 4.500} ry="3" /></g></>;
+/** Where each face sits: eye centers, height and radius, mouth center, and the color of strokes on that face. */
+const FACE: Record<Avatar["kind"], { x: [number, number]; y: number; r: number; m: [number, number]; ink: string; white: string }> = {
+  bot: { x: [46, 74], y: 45, r: 7, m: [60, 59], ink: "#a9f7ff", white: "#a9f7ff" }, tortoise: { x: [50, 70], y: 42, r: 7.5, m: [60, 56], ink: O, white: WHITE },
+  owl: { x: [44, 76], y: 47, r: 12, m: [60, 72], ink: O, white: WHITE }, octopus: { x: [47, 73], y: 48, r: 9, m: [60, 64], ink: O, white: WHITE },
+};
+function Face({ kind, mood, lid }: { kind: Avatar["kind"]; mood: Mood; lid: string }) {
+  const f = FACE[kind]; const screen = kind === "bot"; const [mx, my] = f.m; const [L, R] = f.x; const big = kind === "owl" ? 1.35 : 1;
+  const st = { fill: "none", stroke: f.ink, strokeWidth: 3.2, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+  const open = (x: number, k = 1) => screen ? <rect key={x} x={x - 4.5 * k} y={f.y - 7 * k} width={9 * k} height={14 * k} rx={4 * k} fill={f.ink} className="look" />
+    : <g key={x}><circle cx={x} cy={f.y} r={f.r * (k > 1 ? 1.1 : 1)} fill={f.white} stroke={O} strokeWidth={2.5} /><g className="look"><circle cx={x} cy={f.y} r={f.r * 0.56 / (k > 1 ? 1.5 : 1)} fill={O} /><circle cx={x + 1.6} cy={f.y - 2} r={f.r * 0.19} fill="#fff" /></g></g>;
+  const arc = (x: number, up: boolean) => <path key={x} {...st} strokeWidth={3.6} d={up ? `M${x - 6 * big} ${f.y + 3}q${6 * big}-9 ${12 * big} 0` : `M${x - 6 * big} ${f.y - 1}q${6 * big} 7 ${12 * big} 0`} />;
+  const half = (x: number) => <g key={x}>{open(x)}{screen ? <rect x={x - 8} y={f.y - 11} width="16" height="9" fill="#0f2733" /> : <path d={`M${x - f.r - 1} ${f.y}a${f.r + 1} ${f.r + 1} 0 0 1 ${2 * f.r + 2} 0z`} fill={lid} stroke={O} strokeWidth={2.5} strokeLinejoin="round" />}</g>;
+  const brow = (l: number, r: number) => <g {...st} strokeWidth={3}><path d={`M${L - 7} ${f.y - f.r - 5 + l}l13 ${-l}M${R + 7} ${f.y - f.r - 5 + r}l-13 ${-r}`} /></g>;
+  const [k, w] = [f.ink, 3]; const smile = <path {...st} strokeWidth={w} d={`M${mx - 6} ${my}q6 6 12 0`} />; const flat = <path {...st} strokeWidth={w} d={`M${mx - 4} ${my + 1}h8`} />; const grin = <path d={`M${mx - 8} ${my - 1}q8 3 16 0-1 10-8 10t-8-10z`} fill={k} stroke={k} strokeWidth={2} strokeLinejoin="round" />;
+  const beak = kind === "owl" && <path d="M55 57q5-4 10 0l-5 9z" fill="#ffb84d" stroke={O} strokeWidth={2.5} strokeLinejoin="round" />;
+  const [eyes, mouth, blink] = ((): [ReactNode, ReactNode, boolean] => { switch (mood) {
+    case "curious": return [<>{open(L)}{open(R, 1.2)}{brow(0, 5)}</>, <circle cx={mx + 2} cy={my + 1} r="2.6" fill="none" stroke={k} strokeWidth={2.6} />, true];
+    case "focused": return [<>{open(L)}{open(R)}{brow(-3, -3)}</>, flat, true];
+    case "hyped": return [<>{arc(L, true)}{arc(R, true)}</>, grin, false];
+    case "skeptical": return [<>{half(L)}{open(R)}{brow(-2, 5)}</>, <path {...st} strokeWidth={w} d={`M${mx - 5} ${my + 2}q5-4 11-2`} />, true];
+    case "relieved": return [<>{arc(L, false)}{arc(R, false)}</>, smile, false];
+    case "encouraging": return [<>{open(L)}{open(R)}{brow(4, 4)}</>, smile, true];
+    case "offline": return [<>{arc(L, false)}{arc(R, false)}</>, flat, false];
+    case "proud": return [<>{arc(L, true)}{open(R)}</>, grin, false];
+    case "surprised": return [<>{open(L, 1.25)}{open(R, 1.25)}</>, <ellipse cx={mx} cy={my + 2} rx="3.5" ry="4.5" fill={k} />, false];
+    default: return [<>{open(L)}{open(R)}</>, smile, true];
+  } })();
+  return <>{!screen && <g fill="#ff8f8f" opacity={.5}><ellipse cx={L - 9 * big} cy={f.y + 12 * big} rx="4" ry="2.6" /><ellipse cx={R + 9 * big} cy={f.y + 12 * big} rx="4" ry="2.6" /></g>}<g className={blink ? "blink" : undefined}>{eyes}</g>{beak}{kind === "owl" ? <g transform="translate(12 14.4) scale(.8)">{mouth}</g> : mouth}</>;
 }
-const Eyewear = ({ kind, tint }: { kind: Avatar["eyewear"]; tint: string }) => kind === "glasses" ? <g fill="none" stroke={O} strokeWidth={3.400}><circle cx="44.500" cy="47.500" r="14" fill="#fff" fillOpacity={.18} /><circle cx="75.500" cy="47.500" r="14" fill="#fff" fillOpacity={.18} /><path d="M58.500 46h3M30 44l-5-2M90 44l5-2" /></g>
-  : kind === "visor" ? <g><path {...ln} fill={tint} fillOpacity={.5} d="M27 38q33-9 66 0l-2 15q-2 7-10 7H69l-9-6-9 6H39q-8 0-10-7z" /><path d="m38 41-3 11" stroke="#fff" strokeWidth={3.500} strokeLinecap="round" opacity={.8} /></g> : null;
-const Gear = ({ kind, tint }: { kind: Avatar["gear"]; tint: string }) => kind === "headset" ? <g><path d="M24 50V42a36 32 0 0 1 72 0v8" fill="none" stroke={O} strokeWidth={9} /><path d="M24 50V42a36 32 0 0 1 72 0v8" fill="none" stroke={tint} strokeWidth={3.500} /><rect {...ln} x="16" y="44" width="14" height="22" rx="7" fill={tint} /><rect {...ln} x="90" y="44" width="14" height="22" rx="7" fill={tint} /><path d="M95 66q-1 12-20 12" fill="none" {...ln} /><circle cx="73" cy="78" r="3.500" fill={O} /></g>
-  : kind === "cap" ? <g><path {...ln} fill={tint} d="M31 30q3-20 29-20t29 20q-29-7-58 0z" /><path {...ln} fill={tint} d="M58 24q30-2 46 10-22-3-46-3z" /></g> : null;
 
-function Body({ kind, tint, mood, badge }: { kind: Avatar["kind"]; tint: [string, string]; mood: Mood; badge: boolean }) {
-  const [fur] = FUR[kind]; const [main, dark] = tint;
-  const arm = (side: "l" | "r", d: string, x: number, y: number) => <g className={`arm arm-${side}`}><path d={d} fill="none" stroke={O} strokeWidth={14} strokeLinecap="round" /><path d={d} fill="none" stroke={main} strokeWidth={8} strokeLinecap="round" /><circle {...ln} cx={x} cy={y} r="5.500" fill={fur} /></g>;
-  const up = mood === "celebrating" || mood === "surprised";
-  return <><g className="legs"><ellipse {...ln} cx="49" cy="113" rx="9" ry="5" fill={fur} /><ellipse {...ln} cx="71" cy="113" rx="9" ry="5" fill={fur} /></g>
-    {arm("l", up ? "M44 90q-12-3-18-12" : "M44 90q-9 4-11 12", up ? 24 : 32, up ? 75 : 104)}{arm("r", up ? "M76 90q12-3 18-12" : mood === "idle" || mood === "approved" ? "M76 90q12 0 18-11" : "M76 90q9 4 11 12", up ? 96 : mood === "idle" || mood === "approved" ? 96 : 88, up ? 75 : mood === "idle" || mood === "approved" ? 76 : 104)}
-    <path {...ln} fill={main} d="M39 112V96q0-21 21-21t21 21v16q-21 5-42 0z" /><path fill={dark} d="M47 101h26l3 8q-16 4-32 0z" /><g className="strings" fill="none" stroke={CREAM} strokeWidth={2.600} strokeLinecap="round"><path d="M54 82v10M66 82v8" /></g>
-    {badge && <g className="swing"><path d="m48 80 12 13 12-13" fill="none" stroke={O} strokeWidth={2.500} /><rect {...ln} strokeWidth={2.500} x="52" y="91" width="16" height="14" rx="3" fill="#fff" /><path d="M56 96h8M56 100h5" stroke={dark} strokeWidth={2} strokeLinecap="round" /></g>}</>;
+function Head({ kind, t }: { kind: Avatar["kind"]; t: Tint }) {
+  const [main, dark, light] = t;
+  if (kind === "bot") return <><g className="part sway"><path d="M60 24V12" {...ln} strokeWidth={4} /><circle {...ln} cx="60" cy="9" r="5" fill={light} /><circle className="glow" cx="60" cy="9" r="2.5" fill="#fff" /></g>
+    <rect {...ln} x="17" y="37" width="9" height="18" rx="4" fill={dark} /><rect {...ln} x="94" y="37" width="9" height="18" rx="4" fill={dark} /><rect {...ln} x="23" y="22" width="74" height="51" rx="12" fill={main} /><path d="M31 27h26" stroke={light} strokeWidth={3} strokeLinecap="round" />
+    <rect x="31" y="31" width="58" height="35" rx="7" fill="#0f2733" stroke={O} strokeWidth={2.5} /><path className="scan" d="M34 48h52" stroke="#35d0dc" strokeWidth={2} opacity={.4} /></>;
+  if (kind === "tortoise") return <path {...ln} fill="#b9d59a" d="M60 21c15 0 24 10 24 24S74 68 60 68 36 59 36 45s9-24 24-24z" />;
+  if (kind === "owl") return <><g className="part"><path {...ln} fill={dark} d="M31 34 23 11q14 2 23 12zM89 34l8-23q-14 2-23 12z" /></g><path {...ln} fill={main} d="M60 18c24 0 38 13 38 31 0 20-16 33-38 33S22 69 22 49c0-18 14-31 38-31z" />
+    <path d="M60 34c-10-10-32-6-32 13 0 13 9 20 18 20 8 0 14-4 14-10 0 6 6 10 14 10 9 0 18-7 18-20 0-19-22-23-32-13z" fill={light} stroke={O} strokeWidth={2} /><path d="m53 22 7 8 7-8" fill={dark} /></>;
+  return <><path {...ln} fill={main} d="M60 12c24 0 38 17 38 37 0 13-5 21-10 27H32c-5-6-10-14-10-27 0-20 14-37 38-37z" /><path d="M36 30q6-9 16-11" stroke={light} strokeWidth={4} strokeLinecap="round" fill="none" /><g fill={dark}><circle cx="83" cy="27" r="4" /><circle cx="90" cy="38" r="2.6" /><circle cx="74" cy="20" r="2.4" /></g></>;
+}
+/** Everything below and behind the head. Arms go up when there is something to celebrate. */
+function Behind({ kind, t, mood }: { kind: Avatar["kind"]; t: Tint; mood: Mood }) {
+  const [main, dark, light] = t; const up = mood === "hyped" || mood === "surprised" || mood === "proud";
+  const limb = (d: string, w: number, c: string, cls = "") => <g key={d} className={cls}><path d={d} fill="none" stroke={O} strokeWidth={w + 6} strokeLinecap="round" /><path d={d} fill="none" stroke={c} strokeWidth={w} strokeLinecap="round" /></g>;
+  if (kind === "bot") return <><path {...ln} fill={O} d="M46 104h9v8h-9zM65 104h9v8h-9z" /><rect {...ln} x="38" y="108" width="19" height="8" rx="4" fill={dark} /><rect {...ln} x="63" y="108" width="19" height="8" rx="4" fill={dark} />
+    {limb(up ? "M40 86Q25 82 21 68" : "M40 86Q28 90 27 100", 6, dark, "part hang")}{limb(up ? "M80 86Q95 82 99 68" : "M80 86Q92 90 93 100", 6, dark, "part hang")}<path {...ln} fill={main} d="M39 77h42l3 24q0 5-5 5H41q-5 0-5-5z" /><rect x="47" y="85" width="26" height="13" rx="3" fill="#0f2733" stroke={O} strokeWidth={2} /><path d="m51 89 4 3-4 3M58 95h8" fill="none" stroke="#3fd98a" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="glow" /></>;
+  if (kind === "tortoise") return <><path {...ln} fill={dark} d="M60 26c30 0 44 17 44 42 0 27-20 42-44 48-24-6-44-21-44-48 0-25 14-42 44-42z" /><path fill={main} d="M60 33c25 0 37 13 37 34 0 22-16 35-37 41-21-6-37-19-37-41 0-21 12-34 37-34z" /><path d="M23 64l15 6M97 64l-15 6M31 92l14-9M89 92 75 83" stroke={dark} strokeWidth={3.5} strokeLinecap="round" />
+    <ellipse {...ln} cx="42" cy="112" rx="10" ry="6" fill="#b9d59a" /><ellipse {...ln} cx="78" cy="112" rx="10" ry="6" fill="#b9d59a" /><path {...ln} fill={light} d="M60 68c12 0 18 4 18 4v14c0 12-8 19-18 23-10-4-18-11-18-23V72s6-4 18-4z" /><path d="m52 89 6 6 11-12" fill="none" stroke={dark} strokeWidth={4.5} strokeLinecap="round" strokeLinejoin="round" />
+    {limb(up ? "M36 80Q20 76 17 60" : "M36 82q-10 4-12 14", 9, "#b9d59a", "part hang")}{limb(up ? "M84 80q16-4 19-20" : "M84 82q10 4 12 14", 9, "#b9d59a", "part hang")}</>;
+  if (kind === "owl") return <><path d="M50 112v5M46 117h8M70 112v5M66 117h8" stroke="#c17d14" strokeWidth={4} strokeLinecap="round" /><path {...ln} fill={main} d="M60 66c22 0 32 14 32 28 0 13-12 20-32 20s-32-7-32-20c0-14 10-28 32-28z" /><path fill={light} d="M60 78c13 0 18 8 18 16 0 9-7 14-18 14s-18-5-18-14c0-8 5-16 18-16z" /><path d="m50 88 4 3 4-3m4 0 4 3 4-3M54 97l6 4 6-4" fill="none" stroke={dark} strokeWidth={2.4} strokeLinecap="round" />
+    <g className="part sway"><path {...ln} fill={dark} d={up ? "M32 88Q12 80 8 58q18 4 28 16z" : "M31 82q-13 10-9 27 12-3 16-15z"} /></g><g className="part sway sway-b"><path {...ln} fill={dark} d={up ? "M88 88q20-8 24-30-18 4-28 16z" : "M89 82q13 10 9 27-12-3-16-15z"} /></g></>;
+  return <>{limb("M38 74Q18 84 22 104q2 8 9 4", 9, dark, "part sway sway-b")}{limb("M82 74q20 10 16 30-2 8-9 4", 9, dark, "part sway sway-b")}{limb(up ? "M34 70Q12 70 8 50" : "M34 72Q10 74 9 92", 9, main, "part sway")}{limb(up ? "M86 70q22 0 26-20" : "M86 72q24 2 25 20", 9, main, "part sway")}{limb("M48 76q-8 16-3 34", 10, main, "part sway sway-b")}{limb("M72 76q8 16 3 34", 10, main, "part sway sway-b")}{limb("M60 76v36", 10, main)}<g fill={light}><circle cx="60" cy="96" r="2.4" /><circle cx="60" cy="105" r="2.2" /><circle cx="46" cy="97" r="2.2" /><circle cx="74" cy="97" r="2.2" /></g></>;
+}
+const Eyewear = ({ kind, on, c }: { kind: Avatar["eyewear"]; on: Avatar["kind"]; c: string }) => { const f = FACE[on]; const [L, R] = f.x; const r = Math.max(10, f.r + 2.5);
+  if (kind === "glasses") return <g fill="none" stroke={on === "bot" ? "#e2ebf2" : O} strokeWidth={3}><circle cx={L} cy={f.y} r={r} fill="#fff" fillOpacity={.14} /><circle cx={R} cy={f.y} r={r} fill="#fff" fillOpacity={.14} /><path d={`M${L + r} ${f.y - 1}h${R - L - 2 * r}`} /></g>;
+  if (kind === "visor") return <g><path {...ln} fill={c} fillOpacity={.45} d={`M${L - r - 5} ${f.y - r}h${R - L + 2 * r + 10}l-3 ${1.6 * r}q-2 5-8 5H${L - r + 6}q-6 0-8-5z`} /><path d={`M${L - r + 3} ${f.y - r + 5}l-1 9`} stroke="#fff" strokeWidth={3.5} strokeLinecap="round" opacity={.8} /></g>;
+  return null; };
+/** How high and wide each head is, so a cap or headset sits right on all four. */
+const TOP: Record<Avatar["kind"], [y: number, half: number, ear: number]> = { bot: [23, 36, 46], tortoise: [22, 24, 45], owl: [20, 37, 50], octopus: [14, 36, 48] };
+function Gear({ kind, on, c }: { kind: Avatar["gear"]; on: Avatar["kind"]; c: string }) {
+  const [y, w, ear] = TOP[on]; const arc = `M${60 - w - 2} ${ear}C${60 - w - 2} ${y - 14} ${60 + w + 2} ${y - 14} ${60 + w + 2} ${ear}`;
+  if (kind === "headset") return <g><path d={arc} fill="none" stroke={O} strokeWidth={8} /><path d={arc} fill="none" stroke={c} strokeWidth={3} /><rect {...ln} x={60 - w - 10} y={ear - 9} width="13" height="20" rx="6" fill={c} /><rect {...ln} x={60 + w - 3} y={ear - 9} width="13" height="20" rx="6" fill={c} /><path d={`M${60 + w + 3} ${ear + 11}q-2 14-16 14`} fill="none" {...ln} /><circle cx={60 + w - 14} cy={ear + 25} r="3.4" fill={O} /></g>;
+  if (kind === "cap") return <g><path {...ln} fill={c} d={`M${60 - w * 0.8} ${y + 9}Q${60 - w * 0.7} ${y - 13} 60 ${y - 13}T${60 + w * 0.8} ${y + 9}Q60 ${y} ${60 - w * 0.8} ${y + 9}z`} /><path {...ln} fill={c} d={`M62 ${y + 3}q26-2 ${w + 10} 9-20-1-${w + 8}-3z`} /></g>;
+  return null;
 }
 function Prop({ mood }: { mood: Mood }) {
-  if (mood === "focused") return <g className="lens"><path d="m97 105 9 9" stroke={O} strokeWidth={8} strokeLinecap="round" /><circle {...ln} cx="90" cy="97" r="11" fill="#dff3ff" fillOpacity={.92} /><path d="M84 95q2-5 7-5" fill="none" stroke="#fff" strokeWidth={3} strokeLinecap="round" /></g>;
-  if (mood === "celebrating" || mood === "proud") return <g className="confetti" strokeLinecap="round" strokeWidth={4.500}><path d="m12 40 5 4" stroke="#ffb62e" /><path d="m24 10 2 6" stroke="#e8487a" /><path d="m108 38-5 4" stroke="#8fcb3a" /><path d="m96 8-2 6" stroke="#2f9fd6" /><circle cx="8" cy="58" r="2.500" fill="#8fcb3a" /><circle cx="112" cy="56" r="2.500" fill="#ffb62e" /></g>;
-  if (mood === "offline") return <g><path {...ln} fill="#fff" d="M84 112a9 9 0 0 1 0-18 12 12 0 0 1 22-1 9.500 9.500 0 0 1 2 19z" /><path d="m88 97 16 12" stroke={O} strokeWidth={3} strokeLinecap="round" /></g>;
-  if (mood === "approved") return <g><circle {...ln} cx="97" cy="102" r="14" fill="#8fcb3a" /><path d="m90 102 5 5 9-10" fill="none" stroke={O} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" /></g>;
+  if (mood === "focused") return <g className="part hang"><path d="m99 106 8 9" stroke={O} strokeWidth={7} strokeLinecap="round" /><circle {...ln} cx="92" cy="98" r="10" fill="#d6f7fb" fillOpacity={.92} /><path d="M87 96q2-5 6-5" fill="none" stroke="#fff" strokeWidth={3} strokeLinecap="round" /></g>;
+  if (mood === "hyped" || mood === "proud") return <g className="burst-lines" strokeLinecap="round" strokeWidth={4.5}><path d="m10 34 6 4" stroke="#ffb84d" /><path d="m25 6 3 7" stroke="#ff7d70" /><path d="m110 34-6 4" stroke="#3fd98a" /><path d="m95 6-3 7" stroke="#35d0dc" /><circle cx="5" cy="50" r="2.6" fill="#3fd98a" /><circle cx="115" cy="50" r="2.6" fill="#ffb84d" /></g>;
+  if (mood === "offline") return <g className="part float"><path {...ln} fill="#fff" d="M84 112a9 9 0 0 1 0-18 12 12 0 0 1 22-1 9.500 9.500 0 0 1 2 19z" /><path d="m88 97 16 12" stroke={O} strokeWidth={3} strokeLinecap="round" /></g>;
+  if (mood === "skeptical" || mood === "curious") return <g className="float" fontFamily="IBM Plex Sans Condensed, system-ui, sans-serif" fontWeight={700} fontSize="22"><text x="101" y="24" fill={mood === "curious" ? "#35d0dc" : "#ffb84d"} stroke={O} strokeWidth={4} paintOrder="stroke">?</text></g>;
+  if (mood === "relieved") return <path className="float" d="M103 24q5 7 0 11-6-3 0-11z" fill="#8fdcff" stroke={O} strokeWidth={2.4} />;
   return null;
 }
 
 /** Decorative by default. Pass a label only where the character says something the text does not. */
-export default function Character({ look, mood = "idle", size = 96, label, feat = null }: { look: Avatar; mood?: Mood; size?: number; label?: string; feat?: Feat }) {
-  const small = size < 48; const tint = TINT[look.tint];
-  return <span role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} data-mood={mood} style={{ width: size, height: size }} className="relative inline-block shrink-0">
-    <svg viewBox={small ? "10 2 100 100" : "0 0 120 120"} width={size} height={size} focusable="false" className={`block overflow-visible ${small ? "" : `rig mood-${mood}`} ${feat ? `feat-${feat}` : ""}`}>
-      {/* The backdrop keeps every animal legible on every surface, dark mode included. */}
-      <circle cx="60" cy={small ? 52 : 64} r={small ? 50 : 52} className="fill-stage" />
-      {!small && <ellipse cx="60" cy="116" rx="26" ry="3.500" fill={O} opacity={.16} className="shadow-spot" />}
-      <g key={mood} className="who">{!small && <><Tail kind={look.kind} /><Body kind={look.kind} tint={tint} mood={mood} badge={look.gear === "badge"} /></>}
-        <g className="head" transform={small ? "translate(0 5)" : undefined}><Ears kind={look.kind} /><Skull kind={look.kind} /><Face kind={look.kind} face={look.face} mood={mood} /><Eyewear kind={look.eyewear} tint={tint[0]} /><Gear kind={look.gear} tint={tint[0]} /></g>
-        {small ? look.gear === "badge" && <circle cx="94" cy="86" r="10" fill={tint[0]} stroke={O} strokeWidth={4} /> : <Prop mood={mood} />}</g>
+export default function Character({ look, mood = "idle", size = 96, label, feat = null, style }: { look: Avatar; mood?: Mood; size?: number; label?: string; feat?: Feat; style?: CSSProperties }) {
+  const small = size < 48; const t = TINT[look.tint]; const ref = useGaze(!small); const c = look.tint === "amber" ? TINT.cobalt[0] : TINT.amber[0]; // gear always stands out from the body
+  return <span ref={ref} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} data-mood={mood} style={{ width: size, height: size, ...style }} className="relative inline-block shrink-0">
+    <svg viewBox={small ? "10 0 100 100" : "0 0 120 120"} width={size} height={size} focusable="false" className={`block overflow-visible ${small ? "" : `rig mood-${mood}`} ${feat ? `feat-${feat}` : ""}`}>
+      {/* The backdrop keeps every character legible on every surface, in both themes. */}
+      <circle cx="60" cy={small ? 50 : 64} r={small ? 50 : 52} className="fill-stage" />{!small && <ellipse cx="60" cy="117" rx="28" ry="3" fill={O} opacity={.35} className="spot" />}
+      <g key={mood} className="who">{(!small || look.kind === "tortoise") && <Behind kind={look.kind} t={t} mood={mood} />}
+        <g className="head"><Head kind={look.kind} t={t} /><Face kind={look.kind} mood={mood} lid={look.kind === "tortoise" ? "#93b574" : t[1]} /><Eyewear kind={look.eyewear} on={look.kind} c={c} /><Gear kind={look.gear} on={look.kind} c={c} /></g>
+        {look.gear === "badge" && <g className="part hang"><path d="m50 76 10 13 10-13" fill="none" stroke={O} strokeWidth={2.5} /><rect {...ln} strokeWidth={2.5} x="51" y="88" width="18" height="15" rx="3" fill="#fff" /><path d="M55 93h10M55 98h6" stroke={t[1]} strokeWidth={2} strokeLinecap="round" /></g>}{!small && <Prop mood={mood} />}</g>
     </svg></span>;
 }
 
-/** One host per track, so each certification has a familiar face. */
-export const HOSTS: Record<Cert, { name: string; animal: string; line: string; look: Avatar }> = {
-  CC: { name: "Tala", animal: "tarsier", line: "Big eyes, first steps. Nothing slips past Tala.", look: { kind: "tarsier", face: "bright", eyewear: "none", gear: "badge", tint: "mangga" } },
-  "SEC+": { name: "Baluti", animal: "pangolin", line: "Armor in layers. Baluti believes in defense in depth.", look: { kind: "pangolin", face: "bright", eyewear: "none", gear: "none", tint: "dagat" } },
-  "CYSA+": { name: "Bantay", animal: "aspin", line: "A watchdog with a headset. Bantay sniffs out odd logs.", look: { kind: "aspin", face: "keen", eyewear: "none", gear: "headset", tint: "kalamansi" } },
-  "PT+": { name: "Alamid", animal: "civet", line: "Sneaks in at night, with written permission.", look: { kind: "civet", face: "wink", eyewear: "none", gear: "cap", tint: "gumamela" } },
+/** One guide per track, so each certification has a familiar face, and things to say when tapped. */
+export const HOSTS: Record<Cert, { name: string; what: string; line: string; look: Avatar; chat: string[] }> = {
+  CC: { name: "Nibble", what: "terminal bot", line: "Boots fast, asks good questions, starts from the basics.", look: { kind: "bot", tint: "cyan", eyewear: "none", gear: "none" }, chat: ["Beep. That tickles.", "One byte at a time.", "Confidentiality! Integrity! Availability! Sorry, reflex.", "I dream in uptime."] },
+  "SEC+": { name: "Moat", what: "shield tortoise", line: "Slow to panic. Believes every wall deserves a second wall.", look: { kind: "tortoise", tint: "phosphor", eyewear: "none", gear: "none" }, chat: ["Layers. Always layers.", "I patched before breakfast.", "No rush. Least privilege first.", "This shell is defense in depth."] },
+  "CYSA+": { name: "Trace", what: "night-shift owl", line: "Reads logs for fun and notices what repeats.", look: { kind: "owl", tint: "amber", eyewear: "glasses", gear: "none" }, chat: ["Whooo logged in at 3 a.m.?", "Every sixty seconds. Suspicious.", "I blink once per alert.", "Baseline first, theory second."] },
+  "PT+": { name: "Pivot", what: "octopus", line: "Eight hands, one signed scope document.", look: { kind: "octopus", tint: "coral", eyewear: "none", gear: "headset" }, chat: ["Eight arms, zero unauthorized scans.", "Is that in scope?", "I squeeze through small gaps.", "Write it down or it didn't happen."] },
 };

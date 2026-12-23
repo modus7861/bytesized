@@ -1,22 +1,18 @@
-import type { ScenarioRow } from "../../shared/types";
+import type { Cert, Kind } from "../../shared/types";
+import type { IconName } from "../components/Icon";
 
-export const TRACKS = [
-  { code: "CC", name: "ISC2 Certified in Cybersecurity", blurb: "Access control, incident response and security principles." },
-  { code: "SEC+", name: "CompTIA Security+ SY0-701", blurb: "Threats, controls, architecture and operations." },
-  { code: "CYSA+", name: "CompTIA CySA+", blurb: "Log triage, detection and analysis." },
-  { code: "PT+", name: "CompTIA PenTest+", blurb: "Recon and testing inside the rules of engagement." },
-] as const;
+export const TRACKS: { code: Cert; name: string; blurb: string }[] = [
+  { code: "CC", name: "ISC2 CC", blurb: "The entry point: core ideas, access, networks and response." },
+  { code: "SEC+", name: "Security+", blurb: "Threats, architecture, operations and program management." },
+  { code: "CYSA+", name: "CySA+", blurb: "Read logs, rank findings, respond and report." },
+  { code: "PT+", name: "PenTest+", blurb: "Scope, recon, attack and write it up, all with permission." },
+];
+export const nameOf = (c: Cert) => TRACKS.find(t => t.code === c)!.name;
 
-export const KIND: Record<ScenarioRow["kind"], { label: string; hint: string }> = {
-  log: { label: "Read a log", hint: "Tap every line that is evidence." },
-  command: { label: "Build a command", hint: "Tap or drag the parts into order." },
-  policy: { label: "Make a call", hint: "Pick the best response." },
+export const KIND: Record<Kind, { label: string; hint: string; icon: IconName }> = {
+  policy: { label: "Make the call", hint: "Pick the best answer.", icon: "call" }, log: { label: "Mark the evidence", hint: "Tap every line that is evidence.", icon: "log" },
+  command: { label: "Build it", hint: "Tap or drag the parts into order.", icon: "build" }, match: { label: "Match the pairs", hint: "Give every row its term.", icon: "match" },
+  map: { label: "Situation and definition", hint: "Pick the one that fits.", icon: "map" }, truth: { label: "Myth or reality", hint: "Decide if the claim holds.", icon: "truth" },
+  sequence: { label: "Put it in order", hint: "Move the steps into the right order.", icon: "sequence" }, fill: { label: "Fill in the value", hint: "Type the missing value.", icon: "fill" },
 };
-
-const TAGS: Record<string, string> = {
-  "auth-log-reading": "reading login logs", "authn-controls": "sign-in controls", beaconing: "spotting beacons", "capture-filters": "capture filters",
-  "cia-triad": "the CIA triad", "cli-triage": "command-line triage", "credential-compromise": "compromised accounts", "data-handling-roe": "handling client data",
-  "recon-flags": "scan options", "scope-roe": "scope and rules of engagement", "physical-access": "physical access", "triage-prioritization": "alert priorities",
-};
-/** A weak spot in words. New tags from the Content Studio read well enough without an entry here. */
-export const tagLabel = (tag: string) => TAGS[tag] ?? tag.replaceAll("-", " ");
+export const ENTRY_KIND = { concept: "Idea", attack: "Attack", control: "Control", protocol: "Port or protocol", tool: "Tool", process: "Process", framework: "Framework" } as const;

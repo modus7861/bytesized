@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { backoffMs, classify, outboxKey } from "../shared/outbox";
+import { backoffMs, classify, notReady, outboxKey } from "../shared/outbox";
 import { describeEnvProblem, isSecretKey } from "../shared/keyCheck";
 test("backoff doubles and is capped", () => {
   expect([1, 2, 3, 4].map(n => backoffMs(n, 0))).toEqual([2000, 4000, 8000, 16000]); expect(backoffMs(40, 1)).toBe(375_000);
@@ -17,4 +17,7 @@ test("secret keys are recognised and never echoed", () => {
   expect(describeEnvProblem("", "")).toMatch(/URL is missing/); expect(describeEnvProblem(url, "")).toMatch(/KEY is missing/);
   const p = describeEnvProblem(url, "sb_" + "secret_hunter2hunter2"); expect(p).toMatch(/Rotate/); expect(p).not.toMatch(/hunter2/);
   expect(describeEnvProblem(url, "sb_publishable_abcdefghijk")).toBe("");
+});
+test("work for a table the server does not have yet waits quietly", () => {
+  expect(notReady("user_tracks", { code: "PGRST205" })).toBe(true); expect(notReady("attempt_events", { code: "23514" })).toBe(true); expect(notReady("user_progress", { code: "23514" })).toBe(false); expect(notReady("user_tracks", { code: "42501" })).toBe(false);
 });

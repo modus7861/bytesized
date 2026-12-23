@@ -3,34 +3,33 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<meta name="theme-color" content="#f7f4fb" media="(prefers-color-scheme: light)" />
-<meta name="theme-color" content="#1d1529" media="(prefers-color-scheme: dark)" />
-<meta name="color-scheme" content="light dark" />
-<meta name="description" content="Three-minute cybersecurity incidents for ISC2 CC, Security+, CySA+ and PenTest+ prep. Works offline." />
+<meta name="theme-color" content="#10171f" />
+<meta name="color-scheme" content="dark light" />
+<meta name="description" content="Exam campaigns for ISC2 CC, Security+, CySA+ and PenTest+. Short lessons, real decisions, and practice that works offline." />
+<script>try { if (localStorage.getItem("bs:theme") === "light") { document.documentElement.dataset.theme = "light"; document.querySelector("meta[name=theme-color]").content = "#f1f5f8"; } } catch (e) {}</script>
 <title>ByteSized</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <style>
-/* Launch screen. Ube in both modes, like the manifest splash before it, so a cold start never flashes white. The page behind it repeats the canvas token. */
-html { background: #f7f4fb; color: #2b1a40; }
-#boot { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 20px; font: 700 18px system-ui, sans-serif; background: #3c2060; color: #f7f4fb; }
+/* Launch screen. Dark in both themes, like the manifest splash before it, so a cold start never flashes. The page behind it repeats the canvas token. */
+html { background: #10171f; color: #edf3f7; } html[data-theme="light"] { background: #f1f5f8; color: #14202b; }
+#boot { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 20px; font: 700 18px system-ui, sans-serif; background: #0b1118; color: #e2ebf2; }
 #boot svg { transform-origin: 50% 100%; animation: hello 1.6s ease-in-out infinite; }
-#boot i { display: block; width: 132px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.2); overflow: hidden; }
-#boot i::after { content: ""; display: block; height: 100%; border-radius: 3px; background: #ffb62e; transform-origin: left; animation: load 4s cubic-bezier(.1,.7,.2,1) both; }
+#boot i { display: block; width: 132px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.14); overflow: hidden; }
+#boot i::after { content: ""; display: block; height: 100%; border-radius: 3px; background: #35d0dc; transform-origin: left; animation: load 4s cubic-bezier(.1,.7,.2,1) both; }
 @keyframes hello { 50% { transform: scaleY(1.03); } }
 @keyframes load { from { transform: scaleX(.05); } to { transform: scaleX(.9); } }
-@media (prefers-color-scheme: dark) { html { background: #1d1529; color: #f6f1fb; } }
 @media (prefers-reduced-motion: reduce) { #boot svg, #boot i::after { animation: none; } #boot i { display: none; } }
 </style>
 </head>
 <body>
-<div id="root"><div id="boot" role="status"><div aria-hidden="true"><svg viewBox="0 0 120 120" width="132" height="132" focusable="false" class="block overflow-visible rig mood-idle "><circle cx="60" cy="64" r="52" fill="#6b5490"></circle><ellipse cx="60" cy="116" rx="26" ry="3.500" fill="#2b1a40" opacity="0.16" class="shadow-spot"></ellipse><g class="who"><g class="tail" fill="none" stroke-linecap="round"><path d="M74 100q22 4 24-16t12-22" stroke="#2b1a40" stroke-width="11"></path><path d="M74 100q22 4 24-16t12-22" stroke="#c98f5b" stroke-width="5"></path><path d="M108 68q3-3 2-6" stroke="#a56c3c" stroke-width="9"></path></g><g class="legs"><ellipse stroke="#2b1a40" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" cx="49" cy="113" rx="9" ry="5" fill="#c98f5b"></ellipse><ellipse stroke="#2b1a40" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" cx="71" cy="113" rx="9" ry="5" fill="#c98f5b"></ellipse></g><g class="arm arm-l"><path d="M44 90q-9 4-11 12" fill="none" stroke="#2b1a40" stroke-width="14" stroke-linecap="round"></path><path d="M44 90q-9 4-11 12" fill="none" stroke="#ffb62e" stroke-width="8" stroke-linecap="round"></path><circle stroke="#2b1a40" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" cx="32" cy="104" r="5.500" fill="#c98f5b"></circle></g><g class="arm arm-r"><path d="M76 90q12 0 18-11" fill="none" stroke="#2b1a40" stroke-width="14" stroke-linecap="round"></path><path d="M76 90q12 0 18-11" fill="none" stroke="#ffb62e" stroke-width="8" stroke-linecap="round"></path><circle stroke="#2b1a40" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" cx="96" cy="76" r="5.500" fill="#c98f5b"></circle></g><path stroke="#2b1a40" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="#ffb62e" d="M39 112V96q0-21 21-21t21 21v16q-21 5-42 0z"></path><path fill="#dd8a00" d="M47 101h26l3 8q-16 4-32 0z"></path><g class="strings" fill="none" stroke="#fff3dc" stroke-width="2.6" stroke-linecap="round"><path d="M54 82v10M66 82v8"></path></g><g class="swing"><path d="m48 80 12 13 12-13" fill="none" stroke="#2b1a40" stroke-width="2.5"></path><rect stroke="#2b1a40" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" x="52" y="91" width="16" height="14" rx="3" fill="#fff"></rect><path d="M56 96h8M56 100h5" stroke="#dd8a00" stroke-width="2" stroke-linecap="round"></path></g><g class="head"><g class="ear ear-l"><ellipse stroke="#2b1a40" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" cx="27" cy="29" rx="11" ry="14" fill="#c98f5b" transform="rotate(-28 27 29)"></ellipse><ellipse cx="28" cy="30" rx="5" ry="8" fill="#f58fa6" transform="rotate(-28 28 30)"></ellipse></g><g class="ear ear-r"><ellipse stroke="#2b1a40" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" cx="93" cy="29" rx="11" ry="14" fill="#c98f5b" transform="rotate(28 93 29)"></ellipse><ellipse cx="92" cy="30" rx="5" ry="8" fill="#f58fa6" transform="rotate(28 92 30)"></ellipse></g><path stroke="#2b1a40" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="#c98f5b" d="M60 16c22 0 36 14 36 32S80 80 60 80 24 66 24 48s14-32 36-32z"></path><path d="M52 18q8 8 16 0" fill="#a56c3c"></path><g class="blink"><g><circle cx="44" cy="47" r="13" fill="#ffb62e" stroke="#2b1a40" stroke-width="2.5"></circle><g class="pupil"><circle cx="44" cy="47" r="7.5" fill="#2b1a40"></circle><circle cx="46" cy="44.5" r="2.6" fill="#fff"></circle></g></g><g><circle cx="76" cy="47" r="13" fill="#ffb62e" stroke="#2b1a40" stroke-width="2.5"></circle><g class="pupil"><circle cx="76" cy="47" r="7.5" fill="#2b1a40"></circle><circle cx="78" cy="44.5" r="2.6" fill="#fff"></circle></g></g></g><path d="M57 60h6l-3 3.500z" fill="#2b1a40" stroke="#2b1a40" stroke-width="2" stroke-linejoin="round"></path><path d="M53 70q3.500 4 7 0 3.500 4 7 0" fill="none" stroke="#2b1a40" stroke-width="2.8" stroke-linecap="round"></path><g fill="#f58fa6" opacity="0.7"><ellipse cx="37" cy="64" rx="4.5" ry="3"></ellipse><ellipse cx="83" cy="64" rx="4.5" ry="3"></ellipse></g></g></g></svg></div><i aria-hidden="true"></i>Opening ByteSized</div></div>
+<div id="root"><div id="boot" role="status"><div aria-hidden="true"><svg viewBox="0 0 120 120" width="132" height="132" focusable="false" class="block overflow-visible rig mood-idle "><circle cx="60" cy="64" r="52" fill="#243444"></circle><ellipse cx="60" cy="117" rx="28" ry="3" fill="#0c1a24" opacity="0.35"></ellipse><g class="who"><path stroke="#0c1a24" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="#0c1a24" d="M46 104h9v8h-9zM65 104h9v8h-9z"></path><rect stroke="#0c1a24" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" x="38" y="108" width="19" height="8" rx="4" fill="#158a96"></rect><rect stroke="#0c1a24" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" x="63" y="108" width="19" height="8" rx="4" fill="#158a96"></rect><g class="part hang"><path d="M40 86Q28 90 27 100" fill="none" stroke="#0c1a24" stroke-width="12" stroke-linecap="round"></path><path d="M40 86Q28 90 27 100" fill="none" stroke="#158a96" stroke-width="6" stroke-linecap="round"></path></g><g class="part hang"><path d="M80 86Q92 90 93 100" fill="none" stroke="#0c1a24" stroke-width="12" stroke-linecap="round"></path><path d="M80 86Q92 90 93 100" fill="none" stroke="#158a96" stroke-width="6" stroke-linecap="round"></path></g><path stroke="#0c1a24" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="#35d0dc" d="M39 77h42l3 24q0 5-5 5H41q-5 0-5-5z"></path><rect x="47" y="85" width="26" height="13" rx="3" fill="#0f2733" stroke="#0c1a24" stroke-width="2"></rect><path d="m51 89 4 3-4 3M58 95h8" fill="none" stroke="#3fd98a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="glow"></path><g class="head"><g class="part sway"><path d="M60 24V12" stroke="#0c1a24" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"></path><circle stroke="#0c1a24" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" cx="60" cy="9" r="5" fill="#a9f0f5"></circle><circle class="glow" cx="60" cy="9" r="2.5" fill="#fff"></circle></g><rect stroke="#0c1a24" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" x="17" y="37" width="9" height="18" rx="4" fill="#158a96"></rect><rect stroke="#0c1a24" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" x="94" y="37" width="9" height="18" rx="4" fill="#158a96"></rect><rect stroke="#0c1a24" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" x="23" y="22" width="74" height="51" rx="12" fill="#35d0dc"></rect><path d="M31 27h26" stroke="#a9f0f5" stroke-width="3" stroke-linecap="round"></path><rect x="31" y="31" width="58" height="35" rx="7" fill="#0f2733" stroke="#0c1a24" stroke-width="2.5"></rect><path class="scan" d="M34 48h52" stroke="#35d0dc" stroke-width="2" opacity="0.4"></path><g class="blink"><rect x="41.5" y="38" width="9" height="14" rx="4" fill="#a9f7ff" class="look"></rect><rect x="69.5" y="38" width="9" height="14" rx="4" fill="#a9f7ff" class="look"></rect></g><path fill="none" stroke="#a9f7ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M54 59q6 6 12 0"></path></g></g></svg></div><i aria-hidden="true"></i>Opening ByteSized</div></div>
 <script>
 // Startup guard. Runs before the bundle, so a broken deploy or a stale service worker never leaves a blank page.
 (function () {
   var sw = navigator.serviceWorker, had = !!(sw && sw.controller), reloaded = false;
   // A new version took over. Reload once, but never in the middle of an incident.
-  if (sw) sw.addEventListener("controllerchange", function () { if (had && !reloaded && location.pathname !== "/drill") { reloaded = true; location.reload(); } });
+  if (sw) sw.addEventListener("controllerchange", function () { if (had && !reloaded && location.pathname !== "/play") { reloaded = true; location.reload(); } });
   function booting() { return !!document.getElementById("boot"); } // React replaces it on first render
   // Clears app files only. Saved progress lives in IndexedDB and is not touched.
   async function repair() {
@@ -38,16 +37,17 @@ html { background: #f7f4fb; color: #2b1a40; }
     location.reload();
   }
   function healOnce() { try { if (sessionStorage.getItem("bs:healed") || !navigator.onLine) return false; sessionStorage.setItem("bs:healed", "1"); } catch (e) { return false; } repair(); return true; }
-  function failed(message) {
+  // Says what a learner can do about it. The technical reason goes to the console only.
+  function failed(reason) {
+    if (reason) console.error("ByteSized failed to start:", reason);
     if (!booting() || healOnce()) return;
     var r = document.getElementById("root");
-    r.innerHTML = '<div style="font:16px system-ui;padding:24px;max-width:36rem"><b>ByteSized failed to start.</b><p></p><button style="min-height:44px;padding:0 16px">Clear cached app files and reload</button></div>';
-    r.querySelector("p").textContent = message || "The app did not finish loading. Your saved progress is safe on this device.";
+    r.innerHTML = '<div style="font:16px system-ui;padding:24px;max-width:36rem"><b>ByteSized could not open</b><p>Check your connection, then reload the app files. Progress saved on this device is safe.</p><button style="min-height:44px;padding:0 16px">Reload app files</button></div>';
     r.querySelector("button").onclick = repair;
   }
   // Capture phase, because a script that fails to load does not bubble.
-  window.addEventListener("error", function (e) { failed(e.message || (e.target && e.target.src ? "Could not load " + e.target.src : "")); }, true);
-  window.addEventListener("unhandledrejection", function (e) { failed(e.reason && e.reason.message); });
+  window.addEventListener("error", function (e) { failed(e.message || (e.target && e.target.src)); }, true);
+  window.addEventListener("unhandledrejection", function (e) { failed(e.reason); });
   setTimeout(function () { failed(); }, 10000);
 })();
 </script>

@@ -1,11 +1,14 @@
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
 import { envOk } from "./env";
-import { backoffMs, classify, outboxKey, type OutboxItem } from "../../shared/outbox";
+import { backoffMs, classify, notReady, outboxKey, type OutboxItem } from "../../shared/outbox";
+import { mergeTracks, readTrack, type Track } from "../../shared/campaign";
 import type { Miscon, Progress } from "../../shared/srs";
 import { sb } from "./supabase";
 import type { AttemptEvent, Note, ScenarioRow } from "../../shared/types";
 
-export type SyncState = { status: "idle" | "syncing" | "offline" | "error"; error?: string; pending: number; failed: number; lastSync?: string; signedOut?: boolean; stage?: "content" | "upload" | "download" };
+export type SyncState = { status: "idle" | "syncing" | "offline" | "error"; error?: string; pending: number; failed: number; held?: number; lastSync?: string; signedOut?: boolean; stage?: "content" | "upload" | "download" };
+export type TrackRow = { cert_code: string; data: Track; updated_at: string };
+export type Pack = { slug: string; title: string; kind: "outline" | "lessons" | "almanac"; payload: { text: string; replace?: boolean }; reviewed_by: string | null };
 type Checkpoint = { scenario_id: string; state: unknown; updated_at: string };
 interface DB extends DBSchema {
   scenarios: { key: string; value: ScenarioRow };
@@ -16,9 +19,10 @@ interface DB extends DBSchema {
   meta: { key: string; value: any };
   events: { key: string; value: AttemptEvent };
   notes: { key: string; value: Note };
+  tracks: { key: string; value: TrackRow };
 }
 
-const db: Promise<IDBPDatabase<DB>> = openDB<DB>("bytesized", 2, {
+const db: Promise<IDBPDatabase<DB>> = openDB<DB>("bytesized", 3, {
   upgrade(d, old) {
     if (old < 1) {
       d.createObjectStore("scenarios", { keyPath: "id" }); d.createObjectStore("progress", { keyPath: "scenario_id" });
@@ -26,6 +30,7 @@ const db: Promise<IDBPDatabase<DB>> = openDB<DB>("bytesized", 2, {
       d.createObjectStore("outbox", { autoIncrement: true }); d.createObjectStore("meta");
     }
     if (old < 2) { d.createObjectStore("events", { keyPath: "id" }); d.createObjectStore("notes", { keyPath: "cert_code" }); }
+    if (old < 3) d.createObjectStore("tracks", { keyPath: "cert_code" });
   },
   blocking(_c, _b, e) { (e.target as IDBDatabase).close(); }, // let a newer tab upgrade
 });
@@ -44,17 +49,20 @@ export const onSynced = (f: () => void) => { let seen = state.lastSync; return o
 const message = (e: unknown) => (e as { message?: string })?.message ?? String(e);
 const fail = (e: unknown) => set({ status: online() ? "error" : "offline", error: message(e) });
 const now = () => new Date().toISOString();
-const isSeed = (id: unknown) => String(id ?? "").startsWith("seed-");
+/** Bundled and generated questions have no row on the server, so nothing about them is uploaded by id. */
+const isSeed = (id: unknown) => /^(seed|gen)-/.test(String(id ?? ""));
 const sessionUid = async () => { try { return (await sb.auth.getSession()).data.session?.user.id ?? null; } catch { return null; } };
 
 // ---------- account ownership ----------
-const USER_STORES = ["progress", "misc", "checkpoints", "outbox", "events", "notes"] as const;
+const USER_STORES = ["progress", "misc", "checkpoints", "outbox", "events", "notes", "tracks"] as const;
 /** Wipes per-user local data, including unsynced changes. The downloaded scenario pack is kept. */
 export async function clearUserData() {
   const d = await db; const tx = d.transaction(USER_STORES, "readwrite");
   await Promise.all([...USER_STORES.map(s => tx.objectStore(s).clear()), tx.done]);
-  set({ pending: 0, failed: 0, signedOut: false, error: undefined, status: resting() });
+  set({ pending: 0, failed: 0, held: 0, signedOut: false, error: undefined, status: resting() }); wiped.forEach(f => f());
 }
+const wiped = new Set<() => void>();
+export const onWipe = (f: () => void) => { wiped.add(f); };
 let owning: Promise<unknown> = Promise.resolve();
 /** Runs before any upload or download, so one learner's data can never be sent under another account. */
 function ensureOwner(uid: string) {
@@ -75,8 +83,8 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 const schedule = (ms: number) => { clearTimeout(timer); timer = setTimeout(() => { void flush(); }, ms); };
 
 async function counts() {
-  const all = await (await db).getAll("outbox"); const failed = all.filter(i => i.dead).length;
-  return { pending: all.length - failed, failed };
+  const all = await (await db).getAll("outbox"); const failed = all.filter(i => i.dead).length; const held = all.filter(i => i.held && !i.dead).length;
+  return { pending: all.length - failed - held, failed, held };
 }
 async function queue(table: string, row: Record<string, unknown>, onConflict: string, op: OutboxItem["op"] = "upsert") {
   if (isSeed(row.scenario_id)) return; // re-keyed and queued by adoptSeedProgress once the real scenario is known
@@ -90,6 +98,11 @@ async function queue(table: string, row: Record<string, unknown>, onConflict: st
 }
 
 async function send(it: OutboxItem): Promise<{ code?: string; status?: number; message: string } | null> {
+  if (it.table === "user_tracks") { // join with the server's copy first, so a guest's fresh start can never overwrite an account's campaign
+    const cert = it.row.cert_code as string; const { data, error, status } = await sb.from("user_tracks").select("data").eq("cert_code", cert).maybeSingle();
+    if (error) return { code: error.code, status, message: error.message };
+    if (data) { const joined = mergeTracks(readTrack(it.row.data), readTrack(data.data)); it = { ...it, row: { ...it.row, data: joined, updated_at: now() } }; await joinTrack(cert, joined); }
+  }
   const q = it.op === "delete"
     ? it.onConflict.split(",").filter(c => c !== "user_id").reduce((b, c) => b.eq(c, it.row[c] as string), sb.from(it.table).delete())
     : sb.from(it.table).upsert(it.row, { onConflict: it.onConflict });
@@ -99,7 +112,7 @@ async function send(it: OutboxItem): Promise<{ code?: string; status?: number; m
 
 async function drain(force: boolean) {
   const d = await db; let c = await counts();
-  if (!c.pending) return set({ ...c, status: resting(), signedOut: false, error: undefined });
+  if (!c.pending && !c.held) return set({ ...c, status: resting(), signedOut: false, error: undefined });
   if (!envOk) return set(c);
   if (!online()) return set({ ...c, status: "offline" });
   const uid = await sessionUid();
@@ -112,8 +125,10 @@ async function drain(force: boolean) {
     if (!it || it.dead || (!force && (it.next ?? 0) > Date.now())) continue;
     const err = await send(it).catch(e => ({ message: message(e) } as { code?: string; status?: number; message: string }));
     if (!err) { await d.delete("outbox", k); continue; }
-    problem = err.message; const kind = classify(err); const tries = (it.tries ?? 0) + 1;
-    if (await d.get("outbox", k)) await d.put("outbox", { ...it, tries, next: Date.now() + backoffMs(tries), dead: kind === "permanent", error: err.message }, k);
+    const held = notReady(it.table, err); const tries = (it.tries ?? 0) + 1;
+    if (held) { if (await d.get("outbox", k)) await d.put("outbox", { ...it, tries, held, next: Date.now() + backoffMs(9) }, k); continue; }
+    problem = err.message; const kind = classify(err);
+    if (await d.get("outbox", k)) await d.put("outbox", { ...it, tries, next: Date.now() + backoffMs(tries), held: false, dead: kind === "permanent", error: err.message }, k);
     if (kind === "network") break;
   }
   c = await counts();
@@ -151,6 +166,8 @@ export async function syncContent(force = false) {
       await store.clear(); await Promise.all((data as ScenarioRow[]).map(r => store.put(r)));
       if (Array.isArray(gone)) await tx.objectStore("meta").put(gone, "withdrawn");
       await tx.objectStore("meta").put(m.content_version, "cv"); await tx.done;
+      const packs = await sb.from("study_packs").select("slug,title,kind,payload,reviewed_by").eq("status", "published").order("updated_at"); // missing on an older server, where the bundled material simply stays
+      if (packs.data) await d.put("meta", packs.data, "packs");
     }
     await adoptSeedProgress();
   } catch (e) { fail(e); }
@@ -193,8 +210,15 @@ export async function pullUserData() {
     for (const r of c.data!) if (!queued.has(`user_checkpoints|${r.scenario_id}`) && newer(r.updated_at, (await d.get("checkpoints", r.scenario_id))?.updated_at)) await d.put("checkpoints", r);
     // A checkpoint the server no longer has was finished on another device.
     for (const l of await d.getAll("checkpoints")) if (!isSeed(l.scenario_id) && !remote.has(l.scenario_id) && !queued.has(`user_checkpoints|${l.scenario_id}`)) await d.delete("checkpoints", l.scenario_id);
+    const t = await sb.from("user_tracks").select("cert_code,data"); if (t.error && !notReady("user_tracks", t.error)) throw t.error;
+    for (const r of t.data ?? []) if (!queued.has(`user_tracks|${r.cert_code}`)) await joinTrack(r.cert_code, readTrack(r.data));
     set({ lastSync: now() });
   } catch (e) { fail(e); }
+}
+/** Folds another copy into this device's copy. */
+async function joinTrack(cert_code: string, other: Track) {
+  const tx = (await db).transaction("tracks", "readwrite"); const mine = await tx.store.get(cert_code);
+  await tx.store.put({ cert_code, data: mine ? mergeTracks(readTrack(mine.data), other) : other, updated_at: now() }); await tx.done;
 }
 
 let last = 0; let syncing: Promise<void> | null = null;
@@ -241,6 +265,13 @@ export const getNote = async (cert: string) => (await db).get("notes", cert);
 export async function saveNote(cert_code: string, body: string) {
   const row = { cert_code, body: body.slice(0, 10_000), updated_at: now() }; await (await db).put("notes", row);
   await queue("user_notes", row, "user_id,cert_code");
+}
+
+export const getPacks = async (): Promise<Pack[]> => (await (await db).get("meta", "packs")) ?? [];
+export const getTracks = async () => (await db).getAll("tracks");
+export async function saveTrack(cert_code: string, data: Track) {
+  const row = { cert_code, data, updated_at: now() }; await (await db).put("tracks", row);
+  await queue("user_tracks", row, "user_id,cert_code");
 }
 
 // ---------- telemetry ----------

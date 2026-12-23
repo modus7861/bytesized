@@ -2,166 +2,198 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Tokens. tests/contrast.test.ts checks every pair used for text against WCAG AA. docs/design-system.md lists the role and contrast of each. */
+/* Tokens. tests/contrast.test.ts checks every pair used for text against WCAG AA. docs/design-system.md lists the role of each. Dark is the default. */
 :root {
-  color-scheme: light;
-  /* Fills for meters, markers and characters. The same in both modes. */
-  --rail: 60 32 96; /* #3C2060 */
-  --on-rail: 255 255 255; /* #FFFFFF */
-  --kalamansi: 143 203 58; /* #8FCB3A */
-  --mangga: 255 182 46; /* #FFB62E */
-  --gumamela: 211 38 92; /* #D3265C */
-  --on-fill: 43 26 64; /* #2B1A40 */
+  color-scheme: dark;
+  /* Fills for meters, map nodes and characters. The same in both themes. */
+  --rail: 11 17 24; /* #0B1118 */
+  --on-rail: 226 235 242; /* #E2EBF2 */
+  --signal: 53 208 220; /* #35D0DC */
+  --cobalt: 59 99 224; /* #3B63E0 */
+  --phosphor: 63 217 138; /* #3FD98A */
+  --amber: 255 184 77; /* #FFB84D */
+  --coral: 255 107 94; /* #FF6B5E */
+  --on-fill: 8 24 32; /* #081820 */
+  --on-cobalt: 255 255 255; /* #FFFFFF */
 
-  --canvas: 247 244 251; /* #F7F4FB */
-  --surface: 255 255 255; /* #FFFFFF */
-  --ink: 43 26 64; /* #2B1A40 */
-  --muted: 95 82 114; /* #5F5272 */
-  --line: 226 218 236; /* #E2DAEC */
-  --edge: 133 119 154; /* #85779A */
-  --primary: 106 50 168; /* #6A32A8 */
-  --on-primary: 255 255 255; /* #FFFFFF */
-  --tint: 235 224 248; /* #EBE0F8 */
-  --ok: 60 100 16; /* #3C6410 */
-  --ok-bg: 230 243 208; /* #E6F3D0 */
-  --due: 116 70 0; /* #744600 */
-  --due-bg: 255 235 194; /* #FFEBC2 */
-  --miss: 165 20 63; /* #A5143F */
-  --miss-bg: 251 225 233; /* #FBE1E9 */
-  --info: 63 75 107; /* #3F4B6B */
-  --info-bg: 227 232 243; /* #E3E8F3 */
-  --stage: 226 211 245; /* #E2D3F5 */
-  --quick: 160ms; --base: 220ms; --slow: 260ms; --ease: cubic-bezier(.2, .7, .3, 1);
+  --canvas: 16 23 31; /* #10171F */
+  --surface: 24 34 45; /* #18222D */
+  --raised: 33 46 59; /* #212E3B */
+  --ink: 237 243 247; /* #EDF3F7 */
+  --muted: 165 180 194; /* #A5B4C2 */
+  --line: 44 59 74; /* #2C3B4A */
+  --edge: 111 131 150; /* #6F8396 */
+  --primary: 53 208 220; /* #35D0DC */
+  --on-primary: 6 35 42; /* #06232A */
+  --tint: 21 60 74; /* #153C4A */
+  --ok: 95 227 161; /* #5FE3A1 */
+  --ok-bg: 18 58 42; /* #123A2A */
+  --due: 255 196 92; /* #FFC45C */
+  --due-bg: 66 48 15; /* #42300F */
+  --miss: 255 156 148; /* #FF9C94 */
+  --miss-bg: 74 31 34; /* #4A1F22 */
+  --info: 185 200 255; /* #B9C8FF */
+  --info-bg: 35 48 86; /* #233056 */
+  --stage: 36 52 68; /* #243444 */
+  --quick: 160ms; --base: 240ms; --slow: 420ms; --ease: cubic-bezier(.2, .7, .3, 1); --spring: cubic-bezier(.3, 1.6, .5, 1);
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --canvas: 29 21 41; /* #1D1529 */
-    --surface: 42 31 58; /* #2A1F3A */
-    --ink: 246 241 251; /* #F6F1FB */
-    --muted: 198 186 214; /* #C6BAD6 */
-    --line: 69 53 88; /* #453558 */
-    --edge: 154 139 176; /* #9A8BB0 */
-    --primary: 205 173 247; /* #CDADF7 */
-    --on-primary: 37 18 63; /* #25123F */
-    --tint: 67 48 95; /* #43305F */
-    --ok: 185 224 112; /* #B9E070 */
-    --ok-bg: 47 63 31; /* #2F3F1F */
-    --due: 255 207 112; /* #FFCF70 */
-    --due-bg: 73 53 15; /* #49350F */
-    --miss: 255 166 190; /* #FFA6BE */
-    --miss-bg: 85 33 58; /* #55213A */
-    --info: 201 209 234; /* #C9D1EA */
-    --info-bg: 52 56 79; /* #34384F */
-    --stage: 107 84 144; /* #6B5490 */
-  }
+:root[data-theme="light"] {
+  color-scheme: light;
+  --canvas: 241 245 248; /* #F1F5F8 */
+  --surface: 255 255 255; /* #FFFFFF */
+  --raised: 230 237 243; /* #E6EDF3 */
+  --ink: 20 32 43; /* #14202B */
+  --muted: 76 93 108; /* #4C5D6C */
+  --line: 214 224 232; /* #D6E0E8 */
+  --edge: 115 135 153; /* #738799 */
+  --primary: 0 106 118; /* #006A76 */
+  --on-primary: 255 255 255; /* #FFFFFF */
+  --tint: 211 241 244; /* #D3F1F4 */
+  --ok: 10 101 64; /* #0A6540 */
+  --ok-bg: 214 245 228; /* #D6F5E4 */
+  --due: 116 72 0; /* #744800 */
+  --due-bg: 255 237 204; /* #FFEDCC */
+  --miss: 168 38 38; /* #A82626 */
+  --miss-bg: 253 227 225; /* #FDE3E1 */
+  --info: 42 72 184; /* #2A48B8 */
+  --info-bg: 224 231 255; /* #E0E7FF */
+  --stage: 208 222 233; /* #D0DEE9 */
 }
 
 @layer base {
-  html { scroll-padding-bottom: 6rem; }
+  html { scroll-padding-top: 5rem; scroll-padding-bottom: 6rem; }
   html:has(.dock) { scroll-padding-bottom: 15rem; } /* focus never lands under the action dock */
   body { @apply bg-canvas text-ink font-sans; -webkit-tap-highlight-color: transparent; }
+  #root { overflow-x: clip; } /* an entrance from the side never widens the page */
   h1, h2, h3 { text-wrap: balance; }
   :focus-visible { outline: 3px solid rgb(var(--primary)); outline-offset: 2px; }
-  .rail :focus-visible { outline-color: rgb(var(--mangga)); }
+  .rail :focus-visible { outline-color: rgb(var(--signal)); }
 }
 @layer components {
-  .frame { @apply mx-auto w-full max-w-5xl px-4 md:px-10; }
-  .display { @apply font-display font-bold text-5xl leading-[.95] md:text-7xl; }
-  .page { @apply mx-auto w-full max-w-2xl px-4 pt-6 pb-28 space-y-6 md:max-w-3xl md:px-10 md:pt-10 md:pb-16; animation: page-in var(--base) var(--ease) both; }
-  .title { @apply font-display font-bold text-4xl leading-none md:text-5xl; }
+  .frame { @apply mx-auto w-full max-w-6xl px-4 md:px-10; }
+  .display { @apply font-display font-bold text-5xl leading-[.98] tracking-tight md:text-7xl; }
+  .page { @apply mx-auto w-full max-w-2xl px-4 pt-6 pb-28 space-y-6 md:max-w-3xl md:px-10 md:pt-10 md:pb-16; animation: fade var(--base) linear both; }
+  .wide { @apply md:max-w-6xl; }
+  .title { @apply font-display font-bold text-4xl leading-none tracking-tight md:text-5xl; }
   .heading { @apply font-display font-semibold text-2xl leading-tight; }
-  .card { @apply bg-surface border border-line rounded-2xl; }
-  /* One button scale. Phones get full-width actions through .action, desktops get buttons sized to their label. */
-  .btn { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-edge bg-surface px-5 font-bold text-ink; }
+  .card { @apply bg-surface border border-line rounded-xl; }
+  .btn { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-edge bg-surface px-5 font-bold text-ink text-center; }
   .btn-primary { @apply border-primary bg-primary text-on-primary; }
-  .btn-danger { @apply border-gumamela text-miss; }
+  .btn-danger { @apply border-coral text-miss; }
   .btn-small { @apply min-h-11 px-3 text-sm; }
   .action { @apply w-full md:w-auto md:min-w-48; }
   .btn:disabled { @apply border-line bg-canvas text-muted; }
   .link { @apply inline-flex min-h-11 min-w-11 items-center gap-1 font-bold text-primary underline underline-offset-4; }
-  .field { @apply min-h-12 w-full rounded-2xl border border-edge bg-surface px-3 py-2 text-ink; }
+  .field { @apply min-h-12 w-full rounded-lg border border-edge bg-surface px-3 py-2 text-ink; }
   .on, .btn.on, .token.on { @apply border-primary bg-tint text-ink; box-shadow: inset 0 0 0 1px rgb(var(--primary)); }
-  .token { @apply inline-flex min-h-12 items-center rounded-xl border border-edge bg-surface px-3 text-left; }
-  .badge { @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-sm font-bold leading-none; }
+  .token { @apply inline-flex min-h-12 items-center rounded-lg border border-edge bg-surface px-3 text-left; }
+  .badge { @apply inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2.5 py-1 text-sm font-bold leading-none; }
   .tag { @apply inline-block rounded border border-line bg-canvas px-1.5 py-0.5 font-mono text-xs; }
-  .key { @apply hidden size-6 shrink-0 place-items-center rounded-md border border-edge font-sans text-xs font-bold text-muted; }
+  .key { @apply hidden size-6 shrink-0 place-items-center rounded border border-edge font-sans text-xs font-bold text-muted; }
   .s-ok { @apply bg-ok-bg text-ok; } .s-due { @apply bg-due-bg text-due; } .s-miss { @apply bg-miss-bg text-miss; } .s-info { @apply bg-info-bg text-info; } .s-learn { @apply bg-tint text-primary; }
-  .notice { @apply flex items-start gap-2 rounded-2xl p-3; }
-  .skeleton { @apply rounded-lg bg-line; animation: wait 1.6s ease-in-out infinite; }
-  .rail-link { @apply relative flex min-h-12 items-center gap-3 rounded-xl px-3 font-bold text-on-rail; }
+  .notice { @apply flex items-start gap-2 rounded-lg p-3; }
+  .skeleton { @apply rounded-lg bg-raised; animation: wait 1.6s ease-in-out infinite; }
+  .rail-link { @apply relative flex min-h-12 items-center gap-3 rounded-lg px-3 font-bold text-on-rail; }
   /* Phones: pinned within thumb reach. Desktops: part of the page, right under the answer. */
-  .dock { @apply fixed inset-x-0 bottom-0 z-20 border-t border-line pb-[env(safe-area-inset-bottom)] md:static md:rounded-2xl md:border md:pb-0; }
+  .dock { @apply fixed inset-x-0 bottom-0 z-20 border-t border-line pb-[env(safe-area-inset-bottom)] md:static md:rounded-xl md:border md:pb-0; }
+  .bubble { @apply relative rounded-xl border border-line bg-raised px-4 py-3 text-ink; animation: pop var(--base) var(--spring) both; transform-origin: 0 70%; }
+  .bubble::before { content: ""; @apply absolute -left-[7px] top-6 size-3 rotate-45 border-b border-l border-line bg-raised; }
 }
-@media (max-width: 767px) { body:has(.dock) footer { padding-bottom: 7rem; } }
-@media (hover: hover) and (pointer: fine) and (min-width: 768px) { .keys .key { display: grid; } }
+@media (max-width: 767px) { body:has(.dock) footer { padding-bottom: 7rem; } .tabs .dock { bottom: calc(4rem + env(safe-area-inset-bottom)); padding-bottom: 0; } } /* above the tab bar, never under it */
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+  .keys .key { display: grid; }
+  .lift { transition: transform var(--base) var(--ease); } .lift:hover { transform: translateY(-3px); }
+}
 
-/* Motion. Only transform and opacity move, so nothing here causes layout or repaint of the page around it. */
+/* Motion. Only transform and opacity move, so the browser can run all of it off the main thread. */
 .motion-page { animation: fade var(--base) linear both; } /* no transform, which would unpin a dock inside it */
-.motion-step { animation: step-in var(--base) var(--ease) both; }
+.motion-step { animation: step-in var(--slow) var(--ease) both; }
 .motion-reveal { animation: reveal var(--slow) var(--ease) both; }
-.motion-settle { animation: settle var(--base) var(--ease) both; }
+.motion-settle { animation: settle var(--base) var(--spring) both; }
 .motion-late { animation: fade var(--quick) linear 120ms both; } /* skeletons stay hidden when data arrives at once */
 .motion-caption { animation: fade var(--quick) linear 700ms both; }
-.shake { animation: shake 260ms ease-in-out both; }
+.stagger > * { animation: reveal var(--slow) var(--ease) both; }
+.stagger > :nth-child(2) { animation-delay: 55ms; } .stagger > :nth-child(3) { animation-delay: 110ms; } .stagger > :nth-child(4) { animation-delay: 165ms; }
+.stagger > :nth-child(5) { animation-delay: 220ms; } .stagger > :nth-child(6) { animation-delay: 275ms; } .stagger > :nth-child(n+7) { animation-delay: 330ms; }
+.shake { animation: shake 280ms ease-in-out both; }
 .pulse { position: relative; }
-.pulse::before { content: ""; position: absolute; inset: 8%; border-radius: 9999px; background: rgb(var(--kalamansi)); opacity: 0; animation: pulse 900ms var(--ease) 120ms 2; }
+.pulse::before { content: ""; position: absolute; inset: 8%; border-radius: 9999px; background: rgb(var(--phosphor)); opacity: 0; animation: pulse 900ms var(--ease) 120ms 2; }
 .pulse > * { position: relative; }
 .mood-in { animation: settle var(--base) var(--ease) both; }
-
-/* Characters. Each part has its own rhythm, so the cast never moves in lockstep. */
-.rig .who, .rig .head, .rig .ear, .rig .tail, .rig .arm, .rig .blink, .rig .pupil, .rig .strings, .rig .swing, .rig .lens, .rig .confetti, .rig .shadow-spot { transform-box: fill-box; }
-.rig .who { transform-origin: 50% 100%; animation: breathe 3.6s ease-in-out infinite; }
-.rig .head { transform-origin: 50% 90%; animation: tilt 7s ease-in-out infinite; }
-.rig .ear-l { transform-origin: 80% 90%; animation: twitch 5.3s ease-in-out infinite; }
-.rig .ear-r { transform-origin: 20% 90%; animation: twitch 6.7s ease-in-out -2s infinite reverse; }
-.rig .tail { transform-origin: 0 90%; animation: wag 2.8s ease-in-out infinite; }
-.rig .strings, .rig .swing { transform-origin: 50% 0; animation: swing 3.6s ease-in-out infinite; }
-.rig .blink { transform-origin: center; animation: blink 4.7s linear infinite; }
-.rig.mood-idle .arm-r { transform-origin: 0 100%; animation: wave 4.4s ease-in-out 2; }
-.rig.mood-focused .pupil { transform-origin: center; animation: scan 2.8s ease-in-out infinite; }
-.rig.mood-focused .lens { animation: lens 2.8s ease-in-out infinite; }
-.rig.mood-celebrating .who { animation: hop 560ms var(--ease) 3; }
-.rig.mood-celebrating .shadow-spot { transform-origin: center; animation: spot 560ms var(--ease) 3; }
-.rig.mood-celebrating .tail, .rig.mood-proud .tail { animation-duration: .7s; }
-.rig .confetti { transform-origin: 50% 60%; animation: burst 700ms var(--ease) both; }
-.rig.mood-encouraging .head { animation: nod 1.8s ease-in-out 2; }
-.rig.mood-offline .who { animation-duration: 5.4s; }
-.rig.mood-offline .tail, .rig.mood-offline .ear { animation: none; }
-.rig.mood-surprised .who { animation: startle 420ms var(--ease) both; }
-.feat-hop { animation: hop 520ms var(--ease) 2; }
-.feat-spin { animation: spin 620ms var(--ease); }
-.feat-wiggle { transform-origin: 50% 100%; animation: wiggle 180ms ease-in-out 4; }
-.feat-peek { animation: peek 700ms var(--ease); }
+.progress { display: block; height: 100%; transform-origin: left; transition: transform var(--slow) var(--ease); }
+.arc { transition: stroke-dashoffset 900ms var(--ease); animation: arc 900ms var(--ease) both; }
+.btn, .token, .press { transition: transform var(--quick) var(--ease); }
+.btn:not(:disabled):active, .token:active, .press:active { transform: scale(.96); transition-duration: 60ms; }
 .sweep { position: relative; isolation: isolate; }
 .sweep::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgb(var(--tint)); box-shadow: inset 5px 0 0 rgb(var(--primary)); transform: scaleX(0); transform-origin: left; transition: transform var(--base) var(--ease); }
 .sweep[aria-pressed="true"]::before { transform: none; }
-.progress { display: block; height: 100%; transform-origin: left; transition: transform var(--slow) var(--ease); }
-.btn, .token, .press { transition: transform var(--quick) var(--ease); }
-.btn:not(:disabled):active, .token:active, .press:active { transform: scale(.96); transition-duration: 60ms; }
-@keyframes page-in { from { opacity: 0; transform: translateY(8px); } }
+/* A burst of sparks for a cleared level. Each spark gets its angle and reach inline. */
+.burst { position: absolute; inset: 0; pointer-events: none; } .burst i { position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4px; border-radius: 2px; opacity: 0; animation: spark 1000ms var(--ease) both; }
+/* Expedition map. */
+.trail { stroke-dasharray: 2 13; stroke-linecap: round; } .trail-live { animation: flow 1.4s linear infinite; }
+.here::before, .here::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 3px solid rgb(var(--signal)); animation: ping 2.4s var(--ease) infinite; } .here::after { animation-delay: 1.2s; }
+.float { animation: float 5s ease-in-out infinite; }
+/* Lesson flow: a pulse travels down the steps, one after another. */
+.flow-dot { animation: travel 3.2s var(--ease) infinite; }
+.blip { animation: blip 1.8s ease-in-out infinite; }
+
+/* Characters. Each part keeps its own rhythm, so the crew never moves in lockstep. */
+.rig .who, .rig .head, .rig .part, .rig .blink, .rig .burst-lines, .rig .spot { transform-box: fill-box; }
+.rig .who { transform-origin: 50% 100%; animation: breathe 3.8s ease-in-out infinite; }
+.rig .head { transform-origin: 50% 90%; animation: tilt 8s ease-in-out infinite; }
+.rig .look { transform: translate(calc(var(--lx, 0) * 1px), calc(var(--ly, 0) * 1px)); transition: transform 140ms ease-out; }
+.rig .blink { transform-origin: center; animation: blink 4.9s linear infinite; }
+.rig .sway { transform-origin: 50% 100%; animation: sway 3.2s ease-in-out infinite; }
+.rig .sway-b { animation-duration: 4.1s; animation-delay: -1.3s; }
+.rig .hang { transform-origin: 50% 0; animation: sway 3.7s ease-in-out infinite reverse; }
+.rig .glow { animation: blip 2.2s ease-in-out infinite; }
+.rig .scan { animation: scan 2.6s ease-in-out infinite; }
+.rig.mood-curious .head { animation: peer 2.8s ease-in-out infinite; }
+.rig.mood-focused .look { animation: read 3s ease-in-out infinite; }
+.rig.mood-hyped .who { animation: hop 540ms var(--ease) 4; }
+.rig.mood-hyped .spot { transform-origin: center; animation: spot 540ms var(--ease) 4; }
+.rig.mood-hyped .sway, .rig.mood-proud .sway { animation-duration: .6s; }
+.rig .burst-lines { transform-origin: 50% 60%; animation: burst 700ms var(--spring) both; }
+.rig.mood-skeptical .head { animation: doubt 4.4s ease-in-out infinite; }
+.rig.mood-relieved .who { animation: sigh 3.4s ease-in-out infinite; }
+.rig.mood-encouraging .head { animation: nod 1.8s ease-in-out 3; }
+.rig.mood-offline .who { animation-duration: 6s; } .rig.mood-offline .sway { animation: none; }
+.rig.mood-surprised .who { animation: startle 460ms var(--spring) both; }
+.toss { touch-action: none; cursor: grab; } .toss:active { cursor: grabbing; }
+.toss > span { transition: transform 520ms cubic-bezier(.2, 2.1, .4, 1); } .toss.held > span { transition: transform 60ms linear; }
+.feat-hop { animation: hop 520ms var(--ease) 2; } .feat-spin { animation: spin 640ms var(--ease); } .feat-peek { animation: peek 720ms var(--ease); }
+.feat-wiggle { transform-origin: 50% 100%; animation: wiggle 180ms ease-in-out 4; }
+
 @keyframes fade { from { opacity: 0; } }
-@keyframes step-in { from { opacity: 0; transform: translateX(16px); } }
-@keyframes reveal { from { opacity: 0; transform: translateY(8px); } }
-@keyframes settle { from { opacity: 0; transform: scale(.92); } }
-@keyframes shake { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
-@keyframes pulse { from { opacity: .35; transform: scale(1); } to { opacity: 0; transform: scale(1.3); } }
-@keyframes breathe { 50% { transform: scale(1.012, 1.022); } }
-@keyframes tilt { 0%, 38%, 100% { transform: none; } 48%, 62% { transform: rotate(5deg); } 74%, 88% { transform: rotate(-3deg); } }
-@keyframes twitch { 0%, 84%, 100% { transform: none; } 88%, 95% { transform: rotate(-9deg); } 91% { transform: rotate(5deg); } }
-@keyframes wag { 50% { transform: rotate(9deg); } }
-@keyframes swing { 25% { transform: rotate(3deg); } 75% { transform: rotate(-3deg); } }
-@keyframes wave { 0%, 60%, 100% { transform: none; } 10%, 30%, 50% { transform: rotate(-14deg); } 20%, 40% { transform: rotate(10deg); } }
-@keyframes scan { 0%, 100% { transform: translateX(-3px); } 45%, 55% { transform: translateX(3px); } }
-@keyframes lens { 0%, 100% { transform: translateX(-7px); } 45%, 55% { transform: translateX(4px); } }
-@keyframes hop { 0%, 100% { transform: scaleY(.95); } 45% { transform: translateY(-12px) scaleY(1.03); } }
+@keyframes pop { from { opacity: 0; transform: scale(.85); } }
+@keyframes step-in { from { opacity: 0; transform: translateX(24px); } }
+@keyframes reveal { from { opacity: 0; transform: translateY(14px); } }
+@keyframes settle { from { opacity: 0; transform: scale(.9); } }
+@keyframes shake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+@keyframes pulse { from { opacity: .45; transform: scale(1); } to { opacity: 0; transform: scale(1.5); } }
+@keyframes ping { from { opacity: .8; transform: scale(1); } to { opacity: 0; transform: scale(1.5); } }
+@keyframes arc { from { stroke-dashoffset: 100; } }
+@keyframes spark { 10% { opacity: 1; } to { opacity: 0; transform: rotate(var(--a)) translateY(var(--r)) scale(.4); } }
+@keyframes flow { to { stroke-dashoffset: -30; } }
+@keyframes float { 50% { transform: translateY(-6px); } }
+@keyframes travel { 0%, 12% { transform: scale(.8); opacity: .5; } 6% { transform: scale(1.12); opacity: 1; } 12%, 100% { transform: none; opacity: 1; } }
+@keyframes blip { 50% { opacity: .45; } }
+@keyframes breathe { 50% { transform: scale(1.014, 1.026); } }
+@keyframes tilt { 0%, 38%, 100% { transform: none; } 48%, 62% { transform: rotate(4deg); } 74%, 88% { transform: rotate(-3deg); } }
+@keyframes sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(6deg); } }
+@keyframes scan { 0%, 100% { transform: translateY(-5px); opacity: .2; } 50% { transform: translateY(6px); opacity: .7; } }
+@keyframes peer { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(8deg) translateY(-2px); } }
+@keyframes read { 0%, 100% { transform: translateX(-3px); } 45%, 55% { transform: translateX(3px); } }
+@keyframes hop { 0%, 100% { transform: scaleY(.94); } 45% { transform: translateY(-13px) scaleY(1.04); } }
 @keyframes spot { 45% { transform: scale(.65); } }
 @keyframes burst { from { opacity: 0; transform: scale(.3); } }
-@keyframes nod { 30%, 70% { transform: rotate(6deg) translateY(1px); } 50% { transform: rotate(4deg) translateY(3px); } }
-@keyframes startle { 40% { transform: translateY(-7px) scaleY(1.06); } }
+@keyframes doubt { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(-9deg) translateX(-2px); } }
+@keyframes sigh { 30% { transform: scale(1.02, 1.05); } 60% { transform: scale(1.03, .96); } }
+@keyframes nod { 30%, 70% { transform: rotate(5deg) translateY(1px); } 50% { transform: rotate(3deg) translateY(4px); } }
+@keyframes startle { 40% { transform: translateY(-9px) scaleY(1.08); } }
 @keyframes spin { to { transform: rotate(1turn); } }
-@keyframes wiggle { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+@keyframes wiggle { 25% { transform: rotate(-7deg); } 75% { transform: rotate(7deg); } }
 @keyframes peek { 35%, 55% { transform: translateY(38%) scaleY(.9); } }
-@keyframes blink { 0%, 95%, 100% { transform: none; } 97.500% { transform: scaleY(.1); } }
+@keyframes blink { 0%, 95%, 100% { transform: none; } 97.500% { transform: scaleY(.08); } }
 @keyframes wait { 50% { opacity: .5; } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .burst, .here::before, .here::after { display: none; } }

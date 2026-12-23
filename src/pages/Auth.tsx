@@ -6,21 +6,21 @@ import { ListSkeleton } from "../components/Skeleton";
 import Character, { HOSTS } from "../components/Character";
 import { homeFor, useAvatar } from "../lib/prefs";
 import { useAuth } from "../lib/auth";
-import { envOk, envProblem } from "../lib/env";
+import { envOk } from "../lib/env";
 import Icon from "../components/Icon";
 import { Notice } from "../components/Status";
 
 type Mode = "signin" | "signup" | "link";
 type Note = { kind: "ok" | "err"; text: string } | null;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const friendly = (m: string) => /invalid login/i.test(m) ? "Email or password is incorrect." : /not confirmed/i.test(m) ? "Confirm your email first. Check your inbox for the link, or send it again." : /rate limit|too many/i.test(m) ? "Too many attempts. Wait a minute and try again." : /fetch|network/i.test(m) ? "Could not reach the server. Check your connection." : m;
+const friendly = (m: string) => /invalid login/i.test(m) ? "Email or password is incorrect." : /not confirmed/i.test(m) ? "Confirm your email first. Check your inbox for the link, or send it again." : /rate limit|too many/i.test(m) ? "Too many attempts. Wait a minute and try again." : /fetch|network/i.test(m) ? "Could not reach the server. Check your connection." : /already registered/i.test(m) ? "An account with this email already exists. Log in instead." : /weak|password/i.test(m) ? "Choose a longer, less common password." : "That did not work. Try again in a minute.";
 
 export default function Auth() {
   const { user, ready } = useAuth(); const look = useAvatar(); const loc = useLocation(); const nav = useNavigate();
   const back = (loc.state as { from?: { pathname: string; search?: string } } | null)?.from; const [came] = useState({ ...arrival }); useEffect(() => { Object.assign(arrival, { fromEmail: false, recovery: false, error: "" }); }, []);
   const [mode, setMode] = useState<Mode>(loc.pathname === "/signup" ? "signup" : "signin");
   const [email, setEmail] = useState(""); const [pw, setPw] = useState(""); const [pw2, setPw2] = useState(""); const [name, setName] = useState(""); const [show, setShow] = useState(false);
-  const [errs, setErrs] = useState<Record<string, string>>({}); const [busy, setBusy] = useState(false); const [note, setNote] = useState<Note>(came.error ? { kind: "err", text: /expired|invalid/i.test(came.error) ? "That email link has expired or was already used. Log in, or ask for a new one below." : came.error } : null);
+  const [errs, setErrs] = useState<Record<string, string>>({}); const [busy, setBusy] = useState(false); const [note, setNote] = useState<Note>(came.error ? { kind: "err", text: /expired|invalid/i.test(came.error) ? "That email link has expired or was already used. Log in, or ask for a new one below." : "That email link did not work. Ask for a new one below." } : null);
   const [sentTo, setSentTo] = useState<"" | "signup" | "link">(""); const [cool, setCool] = useState(0);
   useEffect(() => { if (cool <= 0) return; const t = setTimeout(() => setCool(cool - 1), 1000); return () => clearTimeout(t); }, [cool]);
   const redirectTo = `${location.origin}/login`;
@@ -32,7 +32,7 @@ export default function Auth() {
     if (!EMAIL.test(email.trim())) e.email = "Enter a valid email address.";
     if (mode !== "link" && pw.length < 8) e.pw = "Use at least 8 characters.";
     if (mode === "signup" && pw2 !== pw) e.pw2 = "Passwords do not match."; setErrs(e); return !Object.keys(e).length; };
-  const guard = () => { if (!envOk) { setNote({ kind: "err", text: `${envProblem} Sign-in is unavailable.` }); return false; } if (!navigator.onLine) { setNote({ kind: "err", text: "You are offline. Log in when you reconnect. Practice still works." }); return false; } return true; };
+  const guard = () => { if (!envOk) { setNote({ kind: "err", text: "Accounts are off right now. Practice still works on this device." }); return false; } if (!navigator.onLine) { setNote({ kind: "err", text: "You are offline. Log in when you reconnect. Practice still works." }); return false; } return true; };
 
   const sendLink = async () => { const { error } = await sb.auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: redirectTo } }); if (error) throw error; setSentTo("link"); setCool(30); setNote({ kind: "ok", text: `Log-in link sent to ${email.trim()}.` }); };
   const submit = async (ev: FormEvent) => { ev.preventDefault(); setNote(null); if (!validate() || !guard()) return; setBusy(true);
@@ -56,7 +56,7 @@ export default function Auth() {
   const tab = (m: Mode, l: string) => <button role="tab" type="button" aria-selected={mode === m || (m === "signin" && mode === "link")} onClick={() => switchMode(m)} className={`btn flex-1 px-1 ${mode === m || (m === "signin" && mode === "link") ? "on" : ""}`}>{l}</button>;
   return <main className="page">
     <section><div className="flex items-center gap-4">{mode === "signup" ? <Buddy look={HOSTS.CC.look} size={96} name={HOSTS.CC.name} /> : <Character look={look} size={96} />}<h1 className="title">{mode === "signup" ? "Create your account" : "Welcome back"}</h1></div>
-      <p className="mt-3 max-w-prose">An account carries your reviews, weak spots and notes to every device. It is free, and practice works without one.</p></section>
+      <p className="mt-3 max-w-prose">An account carries your campaign, almanac progress and notes to every device. It is free, and practice works without one.</p></section>
     <section className="card p-5 space-y-5">
       <div role="tablist" aria-label="Account" className="flex gap-1">{tab("signin", "Log in")}{tab("signup", "Sign up")}</div>
       <form onSubmit={submit} noValidate className="space-y-3">

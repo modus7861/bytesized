@@ -30,8 +30,8 @@ export default defineConfig(({ mode, command }) => {
       registerType: "autoUpdate", includeAssets: ["icon.svg", "apple-touch-icon.png"],
       workbox: { globPatterns: ["**/*.{js,css,html,svg,png,woff2}"], cleanupOutdatedCaches: true, skipWaiting: true, clientsClaim: true, navigateFallback: "/index.html" },
       manifest: {
-        id: "/", name: "ByteSized", short_name: "ByteSized", description: "Three-minute cybersecurity incidents for certification prep. Works offline.",
-        start_url: "/home", scope: "/", display: "standalone", theme_color: "#3c2060", background_color: "#3c2060",
+        id: "/", name: "ByteSized", short_name: "ByteSized", description: "Exam campaigns for cybersecurity certifications. Works offline.",
+        start_url: "/home", scope: "/", display: "standalone", theme_color: "#0b1118", background_color: "#0b1118",
         icons: [{ src: "icon-192.png", sizes: "192x192", type: "image/png" }, { src: "icon-512.png", sizes: "512x512", type: "image/png" }, { src: "icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }],
       },
     })],

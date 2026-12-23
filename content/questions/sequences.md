@@ -1,0 +1,129 @@
+## tls-order | sequence | S1.4 C4.1 S3.3
+title: Opening a secure connection
+ask: Put the main steps of a TLS connection in order.
+1. The browser says hello and lists what it supports
+2. The server sends its certificate
+3. The browser checks the certificate
+4. Both sides agree on a session key
+5. Encrypted data starts to flow
+why: Trust comes first, then a shared key, then the data.
+refs: RFC 8446
+
+## phish-response | sequence | S4.8 Y3.2 C5.3 Y1.5
+title: A user clicked the link
+ask: A user entered their password on a fake page. Put the response in order.
+1. Confirm the report and find the affected account
+2. End its sessions and reset the password
+3. Remove the message from every mailbox
+4. Check what the account did since the click
+5. Add a detection and share what was learned
+why: Stop the attacker's access first, then limit the spread, then find out what happened.
+refs: NIST SP 800-61
+
+## patch-cycle | sequence | S4.3 S1.3 Y2.3 S2.5 C5.4
+title: Patching without surprises
+ask: Put a patch rollout in order.
+1. Learn that a patch is available
+2. Rank it by risk
+3. Test it on a few machines
+4. Roll it out to the rest
+5. Scan to confirm it worked
+why: Testing comes before the wide rollout, and proof comes last.
+refs: NIST SP 800-40
+
+## tcp-close | sequence | C4.1 P2.4
+title: Starting a TCP connection
+ask: Put the TCP handshake in order.
+1. The client sends SYN
+2. The server replies with SYN-ACK
+3. The client sends ACK
+4. Data is exchanged
+why: A SYN scan stops after step 2, so the connection never completes.
+refs: RFC 9293
+
+## evidence-order | sequence | Y3.3 S4.8 S4.9
+title: What disappears first?
+ask: Put the evidence in the order you should collect it.
+1. Memory and running processes
+2. Temporary files
+3. The hard disk
+4. Archived backups
+why: Start with what vanishes soonest. This is the order of volatility.
+refs: RFC 3227
+
+## risk-steps | sequence | C1.2 S5.2 C2.1
+title: From worry to decision
+ask: Put the steps of handling a risk in order.
+1. Identify it
+2. Judge its likelihood and impact
+3. Decide how to treat it
+4. Put the treatment in place
+5. Keep watching it
+why: You cannot choose a treatment before you know how big the risk is.
+refs: NIST SP 800-30
+
+## relay-steps | sequence | P4.2 P5.2
+title: How a relay works
+ask: Put the steps of an NTLM relay in order.
+1. A victim's computer looks for a name that does not exist
+2. The attacker answers as that name
+3. The victim sends its sign-in attempt
+4. The attacker passes it to another server
+5. The server opens a session for the attacker
+why: No password is cracked. Requiring SMB signing breaks step 4.
+refs: MITRE ATT&CK T1557.001
+
+## ssrf-steps | sequence | P4.6 P4.5
+title: From picture to cloud keys
+ask: Put this attack in order.
+1. Find a feature that fetches a web address
+2. Give it the internal metadata address
+3. Read the temporary keys in the reply
+4. Use the keys to list what the role can do
+5. Report the impact without copying customer data
+why: The server reaches an address that you cannot. A narrow role would limit step 4.
+refs: MITRE ATT&CK T1552.005
+
+## report-order | sequence | P1.4 Y4.1 Y4.2
+title: A report people finish
+ask: Put the parts of a test report in the usual order.
+1. Executive summary
+2. Scope and method
+3. Findings with evidence
+4. Recommended fixes
+5. Appendix with raw output
+why: Readers with the least time come first. Raw detail goes last.
+refs: PTES Reporting
+
+## engagement-close | sequence | P5.4 P1.2
+title: Packing up
+ask: Put the end of an engagement in order.
+1. Save and protect the evidence
+2. Remove tools and test accounts
+3. Undo changed settings
+4. Confirm the result with the client
+5. Destroy client data on the agreed date
+why: Save the proof before you remove anything, and keep the data only as long as agreed.
+refs: PTES Post Exploitation
+
+## wifi-steps | sequence | P4.7
+title: Testing a Wi-Fi passphrase
+ask: With permission, put the steps in order.
+1. Survey nearby networks
+2. Pick the in-scope access point
+3. Wait for a device to reconnect, or make one reconnect
+4. Record the handshake
+5. Try a word list offline
+why: The guessing happens away from the network, so no lockout can stop it.
+refs: NIST SP 800-115
+
+## account-life | sequence | C3.1 S4.6 S5.1
+title: The life of an account
+ask: Put the stages in order.
+1. A manager requests access
+2. The account is created with the role's rights
+3. Access is reviewed while it is in use
+4. The account is disabled on the last day
+5. It is deleted after the retention period
+why: Disable first and delete later, in case records are needed.
+refs: NIST SP 800-53 AC-2

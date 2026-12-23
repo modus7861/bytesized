@@ -1,6 +1,6 @@
 # ByteSized
 
-Offline-first micro-learning for cybersecurity certification prep: ISC2 CC, CompTIA Security+, CySA+ and PenTest+. Learners work through three-minute incidents (highlight a log, build a command, choose a policy). Mistakes feed a spaced-repetition engine that builds two-minute refreshers.
+Offline-first micro-learning for cybersecurity certification prep: ISC2 CC, CompTIA Security+, CySA+ and PenTest+. Each exam is a campaign of 60 to 90 short levels. A level is a one-page lesson and six questions, every fifth level is a checkpoint, and what a learner misses comes back in two-minute refreshers.
 
 Vite, React, TypeScript and Tailwind on the web. Supabase for accounts and sync. Hosted on Vercel from this repository.
 
@@ -9,8 +9,9 @@ Vite, React, TypeScript and Tailwind on the web. Supabase for accounts and sync.
 | Path | What it holds |
 | --- | --- |
 | `src/` | The web app: pages, components, IndexedDB storage and the sync queue |
-| `shared/` | Platform-neutral logic: scheduler, misconceptions, scenario schema, sync rules. No browser APIs, so a mobile app can import it |
-| `content/seed-scenarios.json` | The bundled scenario pack, and the source of the SQL seed |
+| `shared/` | Platform-neutral logic: campaign and decay rules, question building, scheduler, grading, sync rules. No browser APIs, so a mobile app can import it |
+| `content/almanac/`, `content/lessons/`, `content/questions/` | Definitions and situations, lessons, and written questions, as readable text. `content/README.md` explains the format |
+| `content/seed-scenarios.json`, `content/placement.json` | The first 20 questions, also the source of the SQL seed, and where each sits in the outline |
 | `content/official-pointers/` | Exam outlines for the four paths, in our own words. Its README explains the format |
 | `config/public.json` | The public Supabase URL and publishable key |
 | `supabase/` | Migrations, `all-in-one.sql`, `verify.sql` and database tests |
@@ -36,22 +37,28 @@ supabase/tests/run.sh   # schema and access tests on a local Postgres
 4. **Auth.** In Supabase, set the Site URL to the production domain and add `https://<production domain>/**`, plus the preview pattern, to the redirect URLs.
 5. **First reviewer.** After signing up, run in the SQL editor: `update public.profiles set role='admin' where id=(select id from auth.users where email='you@example.com');`
 
-## Scenarios
+## Content and review
 
-Reviewers use the Content Studio at `/admin`: paste JSON, save as draft, read it, publish. The database records who published and when. The bundled pack has not been through that review, so the app labels each one as a sample until a reviewer signs it off. Archiving or unpublishing a scenario also hides its bundled copy.
+Nobody has reviewed the bundled material yet, and the app says so on every item. Reviewers replace it in the Content Studio at `/admin`, with no code change:
+
+- **Questions:** all eight types, in the same text format as `content/questions/`. Save as draft, read the preview, sign off. A published question replaces the built-in one with the same short name.
+- **Study files:** an exam outline, lessons, or definitions and situations. A published outline rebuilds that exam's levels. Published lessons and terms replace the drafts for the objectives they cover.
+
+The database records who signed off and when. Study files and the five newer question types need migration `0007_expedition.sql`.
+
+## How a campaign works
+
+The rules live in `shared/campaign.ts` and are tested in `tests/campaign.test.ts`.
+
+- **Levels:** about three per objective, weighted by domain, between 60 and 100. CC 60, Security+ 90, CySA+ 60, PenTest+ 85.
+- **Checkpoints:** the next one is always open. Passing it (7 of 10) credits the levels before it.
+- **One active path:** starting another pauses the current one.
+- **Decay:** an active path fades after 5 days and owes a Retention Exam after 10. A paused path has 14 and 30. Failing the exam goes back one checkpoint. Nothing is at risk before level 6.
 
 ## Pages
 
-`/` is the public intro. `/signup` and `/login` lead to `/paths` for someone new, or `/home` for someone with an active path. `/auth` and `/onboarding/paths` are aliases. Study happens in `/home`, `/menu`, `/drill`, `/guide` and `/discuss`.
-
-## Exam pointers
-
-To update an exam outline, edit its file in `content/official-pointers/`, or build one at `/paths/import`, which checks and previews it and downloads the file to commit. `OFFICIAL_POINTERS` in `src/data/officialPointers.ts` reads those files, and the interface follows. Do not commit the publishers' own PDFs.
-
-## Field guide
-
-`/guide` collects the explanations from every incident a learner has tried, by certification, for a quick read before an exam.
+`/` is the public intro. `/paths` is where a path is chosen, paused or switched. Study happens in `/home`, `/map`, `/lesson/:n`, `/play`, `/almanac` and `/recall`. Older links redirect.
 
 ## Offline and sync
 
-Everything is written to IndexedDB first, then queued. The queue keeps the latest write per record, retries with exponential backoff, uploads before it downloads, and never sends one learner's data under another account. The server ignores writes older than what it has. Attempt telemetry uploads only after the learner opts in.
+Everything is written to IndexedDB first, then queued. The queue keeps the latest write per record, retries with exponential backoff, uploads before it downloads, and never sends one learner's data under another account. The server ignores writes older than what it has. Campaigns are joined with the account's copy before they upload, so a guest's fresh start never overwrites one. If the server lacks a table, that work waits on the device without an error. Attempt telemetry uploads only after the learner opts in.

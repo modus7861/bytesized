@@ -1,6 +1,6 @@
 {
   "name": "bytesized",
-  "version": "4.0.2",
+  "version": "5.0.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -15,15 +15,14 @@
     "db:bundle": "node scripts/build-sql.mjs"
   },
   "dependencies": {
-    "@fontsource/atkinson-hyperlegible": "^5.3.1",
-    "@fontsource/atkinson-hyperlegible-mono": "^5.3.1",
-    "@fontsource/barlow-semi-condensed": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "@fontsource/ibm-plex-sans-condensed": "^5.3.1",
     "@supabase/supabase-js": "^2.45.0",
     "idb": "^8.0.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^7.18.8",
-    "zod": "^4.6.7"
+    "react-router-dom": "^7.18.8"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",

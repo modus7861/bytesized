@@ -1,14 +1,14 @@
 -- Read-only health check. Every row should say ok = true; rows named info_* are for your information.
-with t(name) as (values ('profiles'),('certifications'),('scenarios'),('content_meta'),('domain_discussions'),('user_progress'),('user_misconceptions'),('user_checkpoints'),('user_notes'),('attempt_events')),
+with t(name) as (values ('profiles'),('certifications'),('scenarios'),('content_meta'),('domain_discussions'),('user_progress'),('user_misconceptions'),('user_checkpoints'),('user_notes'),('attempt_events'),('user_tracks'),('study_packs')),
 checks(check_name, expected, actual) as (
- select 'tables_present', '10', (select count(*) from t join pg_tables p on p.schemaname='public' and p.tablename=t.name)::text
+ select 'tables_present', '12', (select count(*) from t join pg_tables p on p.schemaname='public' and p.tablename=t.name)::text
  union all select 'tables_without_rls', '0', (select count(*) from pg_tables where schemaname='public' and not rowsecurity)::text
  union all select 'tables_without_policy', '0', (select count(*) from t where not exists(select 1 from pg_policies p where p.schemaname='public' and p.tablename=t.name))::text
  union all select 'certifications', '4', (select count(*) from public.certifications where code in ('CC','SEC+','CYSA+','PT+'))::text
  union all select 'signup_trigger', '1', (select count(*) from pg_trigger where tgname='on_auth_user_created' and tgenabled<>'D')::text
  union all select 'users_without_profile', '0', (select count(*) from auth.users u where not exists(select 1 from public.profiles p where p.id=u.id))::text
  union all select 'sync_unique_indexes', '2', (select count(*) from pg_indexes where schemaname='public' and indexname in ('ux_progress','ux_misc'))::text
- union all select 'last_write_wins_triggers', '4', (select count(*) from pg_trigger where tgname='trg_keep_newest')::text
+ union all select 'last_write_wins_triggers', '5', (select count(*) from pg_trigger where tgname='trg_keep_newest')::text
  union all select 'review_trigger', '1', (select count(*) from pg_trigger where tgname='trg_scn_review')::text
  union all select 'anon_can_read_scenarios', 'true', has_table_privilege('anon','public.scenarios','select')::text
  union all select 'learner_can_sync_progress', 'true', has_table_privilege('authenticated','public.user_progress','select,insert,update')::text

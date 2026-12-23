@@ -1,27 +1,38 @@
-import { useEffect, useRef } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { DECAY, health } from "../../shared/campaign";
+import type { Cert } from "../../shared/types";
 import Buddy from "../components/Buddy";
 import Character, { HOSTS } from "../components/Character";
-import PathDetail from "../components/PathDetail";
+import { decayLine } from "../components/Decay";
 import Icon from "../components/Icon";
-import { pointersFor } from "../data/officialPointers";
-import { TRACKS } from "../data/tracks";
-import { savePath, usePath } from "../lib/prefs";
+import PathDetail from "../components/PathDetail";
+import { Arc } from "../components/Status";
+import { nameOf, TRACKS } from "../data/tracks";
+import { usePath } from "../lib/prefs";
 import { play } from "../lib/sound";
-import type { Cert } from "../../shared/types";
+import { activate, pauseActive, useStudy } from "../lib/study";
 
-/** Choose what to study. One tap shows the whole exam, and one more starts it. */
+/** Choose what to study. One path is active at a time, so starting another always goes through a clear pause. */
 export default function Paths() {
-  const [params, setParams] = useSearchParams(); const nav = useNavigate(); const path = usePath(); const asked = params.get("cert"); const box = useRef<HTMLElement>(null);
-  const open = (TRACKS.find(t => t.code === asked)?.code ?? null) as Cert | null; const shown = open ?? path ?? "CC"; const { value: p, preview } = pointersFor(shown); const host = HOSTS[shown];
-  useEffect(() => { if (open && !matchMedia("(min-width: 1024px)").matches) box.current?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, [open]);
-  const start = () => { savePath(shown); play("ready"); nav("/home"); };
-  return <main className="motion-page frame space-y-6 py-8 md:py-12"><div className="space-y-2"><h1 className="title">{path ? "Your exam path" : "Which exam are you taking?"}</h1><p>Pick one to focus on. You can switch at any time, and nothing is lost.</p></div>
-    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start"><ul className="grid gap-3 sm:grid-cols-2 lg:sticky lg:top-6 lg:grid-cols-1">{TRACKS.map(t => { const on = t.code === shown && (!!open || !!path); const q = pointersFor(t.code).value;
-        return <li key={t.code}><button aria-pressed={on} onClick={() => { play("tap"); setParams({ cert: t.code }, { replace: true }); }} className={`card press flex h-full w-full items-center gap-3 p-3 text-left ${on ? "on" : ""}`}><Character look={HOSTS[t.code].look} size={64} feat={on ? "hop" : null} />
-          <span className="min-w-0 flex-1"><b className="block font-display text-xl leading-tight">{q.name}</b><span className="block text-sm text-muted">{q.exam === t.code ? q.version : q.exam}</span>{path === t.code && <span className="badge s-ok mt-1"><Icon name="mastered" className="size-4" />Active</span>}</span></button></li>; })}</ul>
-      <section ref={box} key={shown} aria-labelledby="path" className="min-w-0 scroll-mt-4 space-y-6"><div className="motion-step flex items-center gap-4"><Buddy look={host.look} size={112} name={host.name} /><div className="min-w-0"><h2 id="path" className="title max-[379px]:text-3xl">{p.name}</h2><p className="mt-2">Your host is <b>{host.name}</b> the {host.animal}. {host.line}</p></div></div>
-        {preview && <p className="notice s-info"><Icon name="flag" className="mt-0.5 size-5" /><span>Showing an outline imported on this device. <Link className="font-bold underline" to="/paths/import">Change it</Link></span></p>}
-        <div className={`dock ${open || path ? "" : "max-md:hidden"} bg-surface md:!border-0 md:!bg-transparent`}><div className="p-4 md:p-0"><button className="btn btn-primary action" onClick={start}>{path === shown ? "Go to study" : path ? `Switch to ${p.name}` : `Start ${p.name}`}</button></div></div>
-        <div className="motion-reveal"><PathDetail p={p} /></div><p><Link className="link text-sm" to="/paths/import">Import an updated outline</Link></p></section></div></main>;
+  const [params, setParams] = useSearchParams(); const nav = useNavigate(); const path = usePath(); const st = useStudy(); const [ask, setAsk] = useState<"switch" | "pause" | null>(null); const asked = params.get("cert"); const box = useRef<HTMLElement>(null);
+  const open = TRACKS.find(t => t.code === asked)?.code ?? null; const shown: Cert = open ?? path ?? "CC"; const p = st.outlines[shown]; const guide = HOSTS[shown]; const t = st.tracks[shown]; const shelf = TRACKS.filter(x => x.code !== path && st.tracks[x.code]);
+  useEffect(() => { setAsk(null); if (open && !matchMedia("(min-width: 1024px)").matches) box.current?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, [open]);
+  const go = () => { activate(shown); play("ready"); nav("/home"); };
+  const start = () => { if (path === shown) return nav("/home"); if (path) { play("tap"); setAsk("switch"); } else go(); };
+  const look = (c: Cert) => { play("page"); setParams({ cert: c }, { replace: true }); };
+  const has = (st.tracks[shown]?.cleared ?? 0) > 0;
+  return <main className="motion-page frame space-y-8 py-8 md:py-12"><div className="space-y-2"><h1 className="title">{path ? "Your paths" : "Which exam are you taking?"}</h1><p className="max-w-prose">One path is active at a time, so your attention stays in one place. Switching pauses the current one and keeps its progress on the shelf.</p></div>
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[21rem_minmax(0,1fr)] lg:items-start"><div className="space-y-6 lg:sticky lg:top-6"><ul className="stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-1">{TRACKS.map(x => { const on = x.code === shown && (!!open || !!path); const k = st.campaigns[x.code]; const done = Math.min(k.total, st.tracks[x.code]?.cleared ?? 0);
+        return <li key={x.code}><button aria-pressed={on} onClick={() => look(x.code)} className={`card press lift flex h-full w-full items-center gap-3 p-3 text-left ${on ? "on" : ""}`}><Arc value={done / k.total} size={72}><Character look={HOSTS[x.code].look} size={47} /></Arc>
+          <span className="min-w-0 flex-1"><b className="block font-display text-xl leading-tight">{x.name}</b><span className="block text-sm text-muted">{st.outlines[x.code].exam}. {done ? `${done} of ${k.total} levels` : `${k.total} levels`}</span>
+            {path === x.code ? <span className="badge s-ok mt-1"><Icon name="mastered" className="size-4" />Active</span> : st.tracks[x.code] && <span className="badge s-info mt-1"><Icon name="pause" className="size-4" />Paused</span>}</span></button></li>; })}</ul>
+        {!!shelf.length && <section aria-labelledby="shelf" className="space-y-2"><h2 id="shelf" className="heading">Paused shelf</h2><ul className="card divide-y divide-line">{shelf.map(x => { const d = decayLine({ ...st.tracks[x.code]!, paused: st.tracks[x.code]!.paused ?? st.tracks[x.code]!.last }); return <li key={x.code} className="space-y-1 p-4"><div className="flex items-center justify-between gap-2"><b>{x.name}</b><span className={`badge ${d.tone}`}><Icon name="clock" className="size-4" />{d.label}</span></div><p className="text-sm text-muted">{d.text}</p><button className="link text-sm" onClick={() => look(x.code)}>Look at {x.name}</button></li>; })}</ul></section>}</div>
+      <section ref={box} key={shown} aria-labelledby="path" className="min-w-0 scroll-mt-4 space-y-6"><div className="motion-step flex items-center gap-4"><Buddy look={guide.look} size={112} name={guide.name} /><div className="min-w-0"><h2 id="path" className="title max-[379px]:text-3xl">{p.name}</h2><p className="mt-2"><b>{guide.name}</b>, your {guide.what}. {guide.line}</p></div></div>
+        {ask && path ? <section aria-labelledby="ask" className="card motion-reveal space-y-4 border-amber p-5"><h3 id="ask" className="heading">{ask === "switch" ? `Pause ${nameOf(path)} to ${has ? "resume" : "start"} ${nameOf(shown)}?` : `Pause ${nameOf(path)}?`}</h3>
+            <p>{nameOf(path)} moves to your paused shelf and keeps its {st.tracks[path]?.cleared ? `${st.tracks[path]!.cleared} cleared levels` : "progress"}. {(st.tracks[path]?.cleared ?? 0) >= 6 ? `It stays safe for ${DECAY.paused.exam} days. After that, a short Retention Exam decides whether you keep every level or go back one checkpoint.` : "Nothing on it is at risk yet, so take your time."}</p>
+            {ask === "switch" && t && health(t).state === "exam" && <p className="notice s-due"><Icon name="clock" className="mt-0.5 size-5" />{nameOf(shown)} has been away long enough to owe its own Retention Exam. You will see it first.</p>}
+            <div className="flex flex-col gap-3 md:flex-row"><button autoFocus className="btn btn-primary action" onClick={() => { if (ask === "switch") go(); else { pauseActive(); play("page"); setAsk(null); } }}>{ask === "switch" ? "Pause and switch" : "Pause it"}</button><button className="btn action" onClick={() => setAsk(null)}>Stay on {nameOf(path)}</button></div></section>
+          : <div className={`dock ${open || path ? "" : "max-md:hidden"} bg-surface md:!border-0 md:!bg-transparent`}><div className="flex flex-col gap-2 p-4 md:flex-row md:p-0"><button className="btn btn-primary action" onClick={start}>{path === shown ? "Go to study" : `${has ? "Resume" : "Start"} ${nameOf(shown)}`}</button>{path === shown && <button className="btn action" onClick={() => setAsk("pause")}><Icon name="pause" className="size-5" />Pause this path</button>}</div></div>}
+        <div className="motion-reveal"><PathDetail p={p} k={st.campaigns[shown]} lib={st.lib} /></div></section></div></main>;
 }

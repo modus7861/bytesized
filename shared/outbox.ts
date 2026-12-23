@@ -1,7 +1,7 @@
 // Pure rules for the sync queue, covered by tests/outbox.test.ts.
 export type OutboxItem = {
   table: string; op?: "upsert" | "delete"; row: Record<string, unknown>; onConflict: string;
-  key?: string; tries?: number; next?: number; dead?: boolean; error?: string;
+  key?: string; tries?: number; next?: number; dead?: boolean; held?: boolean; error?: string;
 };
 
 /** Newer writes for the same record replace older queued ones. user_id is filled in by the server. */
@@ -21,3 +21,8 @@ export function classify(e: { code?: string; status?: number }): Failure {
   if (!e.code || !e.status || e.status === 401 || e.status === 429 || e.status >= 500) return "network";
   return "item";
 }
+/**
+ * The server has not had the update that adds this table or question type yet. The work waits here, quietly, and goes up
+ * by itself once it has. It is not an error the learner can do anything about.
+ */
+export const notReady = (table: string, e: { code?: string }) => ["PGRST205", "42P01"].includes(e.code ?? "") || (table === "attempt_events" && e.code === "23514");

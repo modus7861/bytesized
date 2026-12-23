@@ -1,0 +1,38 @@
+import { expect, test } from "vitest";
+import { buildCampaign, dueIds, fallback, finishLevel, finishRetention, health, isOpen, mergeTracks, newTrack, pause, readTrack, recallAfter, resume, type Track } from "../shared/campaign";
+import { CERTS, outline } from "./lib";
+const T = Date.UTC(2026, 0, 1); const DAY = 864e5; const at = (cleared: number, extra: Partial<Track> = {}): Track => ({ ...newTrack(T), cleared, ...extra });
+
+test("campaigns hold 60 to 100 levels, weighted by domain, with a checkpoint every fifth", () => {
+  expect(CERTS.map(c => buildCampaign(outline(c)).total)).toEqual([60, 90, 60, 85]);
+  for (const c of CERTS) { const p = outline(c); const k = buildCampaign(p); expect(k.levels.map(l => l.n)).toEqual(k.levels.map((_, i) => i + 1)); expect(k.levels.every(l => l.checkpoint === (l.n % 5 === 0))).toBe(true);
+    const plain = k.levels.filter(l => !l.checkpoint); for (const d of p.domains) { for (const o of d.objectives) expect(plain.some(l => l.objective === o.id)).toBe(true); expect(Math.abs(plain.filter(l => l.domain === d.id).length / plain.length - d.weight / 100)).toBeLessThan(0.06); } }
+});
+test("levels open one at a time, and only the next checkpoint can skip ahead", () => {
+  const t = at(1); expect([1, 2, 3, 5, 10].map(n => isOpen(t, n))).toEqual([true, true, false, true, false]);
+  const up = finishLevel(t, 5, 8, 10, T); expect(up).toMatchObject({ cleared: 5, skipped: [2, 3, 4] }); expect(isOpen(up, 10)).toBe(true);
+  expect(finishLevel(t, 5, 6, 10, T).cleared).toBe(1); expect(finishLevel(t, 10, 10, 10, T).cleared).toBe(1);
+  expect(finishLevel(up, 3, 6, 6, T).skipped).toEqual([2, 4]);
+});
+test("an active path fades, then needs an exam", () => {
+  const t = at(12); const on = (d: number) => health(t, T + d * DAY).state; expect([0, 4, 5, 9, 10, 90].map(on)).toEqual(["fresh", "fresh", "fading", "fading", "exam", "exam"]);
+  expect(health(at(5), T + 90 * DAY).state).toBe("fresh");
+});
+test("pausing gives more time, and resuming late still owes the exam", () => {
+  const p = pause(at(12), T); expect(health(p, T + 13 * DAY).state).toBe("fresh"); expect(health(p, T + 20 * DAY).state).toBe("fading");
+  expect(health(resume(p, T + 20 * DAY), T + 21 * DAY).state).toBe("fresh"); const late = resume(p, T + 31 * DAY); expect(health(late, T + 31 * DAY).state).toBe("exam");
+  expect(health(pause(at(12), T + 11 * DAY), T + 11 * DAY).state).toBe("exam"); // pausing cannot dodge an exam that is already owed
+});
+test("passing the exam keeps everything, failing goes back one checkpoint", () => {
+  expect(finishRetention(at(13), 7, 10, T)).toMatchObject({ kept: true, track: { cleared: 13 } }); const f = finishRetention(at(13, { skipped: [2, 12] }), 6, 10, T);
+  expect(f).toMatchObject({ kept: false, track: { cleared: 10, epoch: 1, skipped: [2] } }); expect(health(f.track, T).state).toBe("fresh"); expect(fallback(at(10))).toBe(5); expect(fallback(at(6))).toBe(5);
+});
+test("two devices join without losing work, and an old copy cannot undo a rollback", () => {
+  const a = at(7, { best: { 1: 60 }, recall: { x: [2, 9, 5] } }); const b = { ...at(3), last: new Date(T + DAY).toISOString(), best: { 1: 90 }, recall: { x: [0, 4, 8] as [number, number, number] } };
+  expect(mergeTracks(a, b)).toMatchObject({ cleared: 7, best: { 1: 90 }, recall: { x: [0, 4, 8] }, last: b.last }); expect(mergeTracks(at(20), at(10, { epoch: 1 }))).toMatchObject({ cleared: 10, epoch: 1 });
+});
+test("damaged copies are repaired and recall spaces out", () => {
+  expect(readTrack({ cleared: "x", recall: { a: 1, b: [1, 2, 3] }, last: "?" }, T)).toMatchObject({ cleared: 0, recall: { b: [1, 2, 3] }, last: new Date(T).toISOString() }); expect(readTrack(null, T).cleared).toBe(0);
+  let r = recallAfter(undefined, true, T); expect(r[1] - r[2]).toBe(1440); r = recallAfter(r, true, T); expect(r[1] - r[2]).toBe(3 * 1440); r = recallAfter(r, false, T); expect(r[0]).toBe(0);
+  expect(dueIds(at(1, { recall: { a: r } }), T + DAY)).toEqual(["a"]);
+});

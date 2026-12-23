@@ -1,0 +1,38 @@
+import { useMemo, useState } from "react";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
+import { minutes, newTrack, recallAfter, strength, touch, type Strength } from "../../shared/campaign";
+import { levelEntries } from "../../shared/compose";
+import { letterOf, type Entry } from "../../shared/study";
+import type { Cert } from "../../shared/types";
+import Icon from "../components/Icon";
+import { ListSkeleton } from "../components/Skeleton";
+import { STRENGTH, StrengthBadge } from "../components/Status";
+import { nameOf } from "../data/tracks";
+import { usePath } from "../lib/prefs";
+import { play } from "../lib/sound";
+import { change, useStudy } from "../lib/study";
+
+type Show = "due" | "cleared" | "all" | Strength; const PAGE = 24;
+/** Two retention lists over the same terms: say the meaning, or name the situation. Honest self-marking sets when each one returns. */
+export default function RecallPage() { const path = usePath(); return path ? <Lists key={path} cert={path} /> : <Navigate to="/paths" replace />; }
+
+function Lists({ cert }: { cert: Cert }) {
+  const st = useStudy(); const [params, setParams] = useSearchParams(); const situations = params.get("list") === "situations"; const t = st.tracks[cert] ?? newTrack(); const [pick, setPick] = useState<Show | null>(null); const [n, setN] = useState(PAGE); const [marked, setMarked] = useState<Record<string, boolean>>({});
+  const all = useMemo(() => st.lib.entries.filter(e => e.at.some(a => a[0] === letterOf(cert))), [st.lib, cert]); const reached = useMemo(() => new Set(st.campaigns[cert].levels.filter(l => !l.checkpoint && l.n <= t.cleared + 1).flatMap(l => levelEntries(st.lib, l)).map(e => e.id)), [st.lib, st.campaigns, cert, t.cleared]);
+  const now = minutes(); const is = (e: Entry, s: Show) => { const r = t.recall[e.id]; return s === "all" || (s === "due" ? !!r && r[1] <= now : s === "cleared" ? reached.has(e.id) : strength(r) === s); }; const count = (s: Show) => all.filter(e => is(e, s)).length;
+  const show = pick ?? (all.some(e => is(e, "due") && !(e.id in marked)) ? "due" : "cleared"); const list = all.filter(e => is(e, show) || e.id in marked); const mark = (e: Entry, right: boolean) => { play(right ? "correct" : "miss"); setPick(show); setMarked({ ...marked, [e.id]: right }); change(cert, x => ({ ...touch(x), recall: { ...x.recall, [e.id]: recallAfter(x.recall[e.id], right) } })); };
+  if (!st.ready) return <main className="page"><ListSkeleton label="Shuffling the cards" /></main>;
+  const drill = list.slice(0, 8).map(e => e.id).join(","); const choices: [Show, string][] = [["due", "Due"], ["cleared", "Up to my level"], ["shaky", STRENGTH.shaky.label], ["learning", STRENGTH.learning.label], ["strong", STRENGTH.strong.label], ["all", "All"]];
+  return <main className="page wide"><div className="space-y-2"><h1 className="title">Recall</h1><p className="max-w-prose">{nameOf(cert)}. Answer in your head first, then flip and mark yourself honestly. What you miss comes back in hours, what you know in days.</p></div>
+    <div role="group" aria-label="List" className="grid max-w-md grid-cols-2 gap-2">{([[false, "Definitions"], [true, "Situations"]] as const).map(([v, l]) => <button key={l} aria-pressed={situations === v} onClick={() => { play("page"); setMarked({}); setParams(v ? { list: "situations" } : {}, { replace: true }); }} className={`btn ${situations === v ? "on" : ""}`}>{l}</button>)}</div>
+    <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Show">{choices.map(([v, l]) => <button key={v} aria-pressed={show === v} onClick={() => { play("tap"); setPick(v); setN(PAGE); setMarked({}); }} className={`btn btn-small ${show === v ? "on" : ""}`}>{l} <span className="text-muted">{count(v)}</span></button>)}</div>
+    {list.length ? <><Link className="btn btn-primary action" to={`/play?mode=recall&ids=${drill}`}><Icon name="bolt" className="size-5" />Quiz me on {Math.min(8, list.length)}</Link>
+      <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{list.slice(0, n).map(e => <Card key={`${e.id}${situations}`} e={e} situation={situations} k={strength(t.recall[e.id])} done={marked[e.id]} onMark={r => mark(e, r)} />)}</ul>{list.length > n && <button className="btn action" onClick={() => setN(n + PAGE)}>Show more</button>}</>
+      : <div className="card space-y-2 p-5"><p>{show === "due" ? "Nothing is due. That is spacing doing its job." : "No terms in this list yet."}</p><button className="link" onClick={() => setPick("all")}>Show all terms</button></div>}</main>;
+}
+function Card({ e, situation, k, done, onMark }: { e: Entry; situation: boolean; k: Strength; done?: boolean; onMark: (right: boolean) => void }) {
+  const [open, setOpen] = useState(false);
+  return <li className="card flex flex-col gap-3 p-4"><div className="flex items-start justify-between gap-2"><p className="text-sm text-muted">{situation ? "What is going on here?" : "Say what it means"}</p><StrengthBadge k={k} /></div><p className={situation ? "text-lg" : "font-display text-2xl font-bold"}>{situation ? e.seen : e.term}</p>
+    {open ? <div className="motion-reveal mt-auto space-y-3 border-t border-line pt-3">{situation && <p className="font-display text-2xl font-bold">{e.term}</p>}<p>{e.is}</p>{done === undefined ? <div className="grid grid-cols-2 gap-2"><button className="btn px-2" onClick={() => onMark(false)}><Icon name="missed" className="size-5 text-miss" />Not yet</button><button className="btn px-2" onClick={() => onMark(true)}><Icon name="mastered" className="size-5 text-ok" />Knew it</button></div> : <p role="status" className={`badge ${done ? "s-ok" : "s-due"}`}>{done ? "Kept. It comes back later." : "Back in about 6 hours."}</p>}</div>
+      : <button className="btn mt-auto" aria-label={`Flip ${situation ? "this situation" : e.term}`} onClick={() => { play("page"); setOpen(true); }}>Flip</button>}</li>;
+}
