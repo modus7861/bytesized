@@ -56,7 +56,7 @@ export default function Auth() {
   const tab = (m: Mode, l: string) => <button role="tab" type="button" aria-selected={mode === m || (m === "signin" && mode === "link")} onClick={() => switchMode(m)} className={`btn flex-1 px-1 ${mode === m || (m === "signin" && mode === "link") ? "on" : ""}`}>{l}</button>;
   return <main className="page">
     <section><div className="flex items-center gap-4">{mode === "signup" ? <Buddy look={HOSTS.CC.look} size={96} name={HOSTS.CC.name} /> : <Character look={look} size={96} />}<h1 className="title">{mode === "signup" ? "Create your account" : "Welcome back"}</h1></div>
-      <p className="mt-3 max-w-prose">An account carries your campaign, almanac progress and notes to every device. It is free, and practice works without one.</p></section>
+      <p className="mt-3 max-w-prose">An account carries your campaign, Almanac progress and notes to every device. It is free, and practice works without one.</p></section>
     <section className="card p-5 space-y-5">
       <div role="tablist" aria-label="Account" className="flex gap-1">{tab("signin", "Log in")}{tab("signup", "Sign up")}</div>
       <form onSubmit={submit} noValidate className="space-y-3">

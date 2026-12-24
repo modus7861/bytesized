@@ -9,7 +9,7 @@ import { LandingSkeleton, ListSkeleton, PathsSkeleton } from "./components/Skele
 
 // Each page loads on its own, so the front page does not wait for the study material. All of them are cached for offline use.
 const Landing = page(() => import("./pages/Landing")), Paths = page(() => import("./pages/Paths")), Home = page(() => import("./pages/Home")), MapPage = page(() => import("./pages/Map")), Lesson = page(() => import("./pages/Lesson")), Play = page(() => import("./pages/Play")),
-  Almanac = page(() => import("./pages/Almanac")), Recall = page(() => import("./pages/Recall")), Discuss = page(() => import("./pages/Discuss")), Account = page(() => import("./pages/Account")), CharacterPage = page(() => import("./pages/CharacterPage")), Studio = page(() => import("./pages/Studio"));
+  Almanac = page(() => import("./pages/Almanac")), Recall = page(() => import("./pages/Recall")), Discuss = page(() => import("./pages/Discuss")), Account = page(() => import("./pages/Account")), CharacterPage = page(() => import("./pages/CharacterPage")), Squad = page(() => import("./pages/Squad")), Studio = page(() => import("./pages/Studio"));
 
 /** Older links keep working, with their query, email tokens and return address. */
 function Alias({ to }: { to: string }) { const { search, hash, state } = useLocation(); return <Navigate to={{ pathname: to, search, hash }} state={state} replace />; }
@@ -30,6 +30,7 @@ export default function App() {
       <Route path="/lesson/:n" element={<Lesson />} /><Route path="/play" element={<Play />} /><Route path="/drill" element={<Alias to="/home" />} />
       <Route path="/almanac" element={<Almanac />} /><Route path="/guide" element={<Alias to="/almanac" />} /><Route path="/recall" element={<Recall />} />
       <Route path="/character" element={<CharacterPage />} /><Route path="/discuss" element={<Discuss />} /><Route path="/account" element={<Account />} />
+      <Route path="/squad" element={<Squad />} /><Route path="/leaderboard" element={<Alias to="/squad" />} /><Route path="/community" element={<Alias to="/squad" />} />
       <Route path="/admin" element={<RequireAuth><Studio /></RequireAuth>} />
     </Route>
     <Route path="*" element={<Navigate to="/home" replace />} />

@@ -169,7 +169,7 @@ src: rc 2.1
 
 ## CNAME record | concept | P2.1
 is: A DNS entry that points one name to another.
-seen: help.example.com leads to a support vendor's address.
+seen: The address help.example.com leads to a support vendor's address.
 near: MX record; TXT record
 myth: It points to an IP address.
 truth: That is an A entry. This is an alias.

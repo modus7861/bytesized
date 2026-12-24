@@ -3,7 +3,7 @@ import { saveMix, saveTheme, useMix, useSound, useTheme } from "../lib/prefs";
 import { play, type Cue } from "../lib/sound";
 import SoundToggle from "./SoundToggle";
 
-const ROW: Record<Bus, [label: string, sample: Cue]> = { touch: ["Taps and characters", "tap"], answers: ["Right and wrong", "correct"], rewards: ["Levels and checkpoints", "mastered"], alerts: ["Reminders and sync", "ready"] };
+const ROW: Record<Bus, [label: string, sample: Cue]> = { touch: ["Taps and characters", "tap"], answers: ["Right and wrong", "correct"], rewards: ["Levels and Checkpoints", "mastered"], alerts: ["Reminders and sync", "ready"] };
 /** Look and sound. Each slider plays its own kind of sound when you let go. */
 export default function Settings() {
   const theme = useTheme(); const mix = useMix(); const on = useSound();

@@ -55,7 +55,7 @@ A status always has an icon and a word as well as a color, so no hue carries mea
 - **`Buddy`** adds hover, tap (tricks, a voice and a line) and drag (stretches, then springs back). Every fifth tap gets the full show.
 - Characters are decorative and hidden from screen readers. The text beside them must carry the meaning.
 
-An avatar is one short string, such as `v3.owl.cyan.glasses.cap` (`shared/avatar.ts`). The account's metadata can be written by its owner, so always pass it through `decodeAvatar`.
+An avatar is one short string, such as `v3.owl.cyan.glasses.cap` (`shared/avatar.ts`). The account's metadata can be written by its owner, so always pass it through `decodeAvatar`. A fifth part, such as `.ring`, is a frame earned in weekly quests.
 
 ## Sound
 
@@ -80,8 +80,15 @@ IBM Plex Sans Condensed for titles, IBM Plex Sans for everything people read or 
 
 ## Layout
 
-Phones: a five-tab bar, and one action dock above it within thumb reach. During practice only the question shows. Desktop: a left rail, two columns and actions in place. Targets are at least 44px.
+Phones: a six-tab bar, and one action dock above it within thumb reach. During practice only the question shows. Desktop: a left rail, two columns and actions in place. Targets are at least 44px.
 
 ## Words
+
+- Sentence case for everything: headings, buttons, badges, lesson titles, terms and exam domains. No all-caps.
+- Certifications are `ISC2 CC`, `CompTIA Security+`, `CySA+` and `PenTest+`. Use `nameOf`, never the short code.
+- Features keep their capitals in a sentence: ByteSized, Content Studio, Almanac, Retention Exam, Checkpoint, Squad.
+- Acronyms and tools keep their official form. Put a term inside a sentence with `midTerm` from `shared/text.ts`.
+
+`tests/copy.test.ts` checks these on the study material and on the words in the code.
 
 Learners never see code, file paths, error codes or service names. Say what happened and what to do. Anything no human reviewer has signed off on says "Unreviewed draft".

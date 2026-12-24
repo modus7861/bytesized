@@ -99,13 +99,24 @@ function Prop({ mood }: { mood: Mood }) {
   return null;
 }
 
+/** Frames are earned in weekly quests. They sit on the backdrop's edge, behind the character. */
+function Frame({ kind, small }: { kind: Avatar["frame"]; small: boolean }) {
+  if (!kind || kind === "none") return null; const y = small ? 50 : 64, r = small ? 47 : 52; const at = (deg: number, d = r) => [60 + d * Math.cos((deg * Math.PI) / 180), y + d * Math.sin((deg * Math.PI) / 180)] as const;
+  const arc = (a: number, b: number, d = r) => { const [x1, y1] = at(a, d), [x2, y2] = at(b, d); return `M${x1.toFixed(1)} ${y1.toFixed(1)}A${d} ${d} 0 ${b - a > 180 ? 1 : 0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`; };
+  const st = { fill: "none", strokeWidth: small ? 6 : 4, strokeLinecap: "round" } as const;
+  if (kind === "ring") return <circle {...st} cx="60" cy={y} r={r} stroke="#35d0dc" />;
+  if (kind === "circuit") return <g>{[0, 60, 120, 180, 240, 300].map(a => <path key={a} {...st} d={arc(a + 9, a + 51)} stroke="#3fd98a" />)}{[0, 60, 120, 180, 240, 300].map(a => { const [x, z] = at(a); return <circle key={a} cx={x} cy={z} r={small ? 5 : 4} fill="#3fd98a" stroke={O} strokeWidth={1.5} />; })}</g>;
+  if (kind === "crest") return <g><circle {...st} cx="60" cy={y} r={r} stroke="#ffb84d" /><circle {...st} cx="60" cy={y} r={r - 6} strokeWidth={1.8} stroke="#ffe1ae" />{[30, 150, 210, 330].map(a => { const [x, z] = at(a); return <path key={a} transform={`rotate(45 ${x} ${z})`} d={`M${x - 4.5} ${z - 4.5}h9v9h-9z`} fill="#ffb84d" stroke={O} strokeWidth={1.8} />; })}</g>;
+  return <g>{(["#35d0dc", "#6d8dff", "#ff7d70", "#ffb84d", "#3fd98a"] as const).map((c, i) => <path key={c} {...st} strokeWidth={small ? 7 : 5.5} d={arc(i * 72 - 86, i * 72 - 22)} stroke={c} />)}<circle {...st} cx="60" cy={y} r={r - 6} strokeWidth={1.4} strokeDasharray="2 6" stroke="#f4fbff" /></g>;
+}
+
 /** Decorative by default. Pass a label only where the character says something the text does not. */
 export default function Character({ look, mood = "idle", size = 96, label, feat = null, style }: { look: Avatar; mood?: Mood; size?: number; label?: string; feat?: Feat; style?: CSSProperties }) {
   const small = size < 48; const t = TINT[look.tint]; const ref = useGaze(!small); const c = look.tint === "amber" ? TINT.cobalt[0] : TINT.amber[0]; // gear always stands out from the body
   return <span ref={ref} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} data-mood={mood} style={{ width: size, height: size, ...style }} className="relative inline-block shrink-0">
     <svg viewBox={small ? "10 0 100 100" : "0 0 120 120"} width={size} height={size} focusable="false" className={`block overflow-visible ${small ? "" : `rig mood-${mood}`} ${feat ? `feat-${feat}` : ""}`}>
       {/* The backdrop keeps every character legible on every surface, in both themes. */}
-      <circle cx="60" cy={small ? 50 : 64} r={small ? 50 : 52} className="fill-stage" />{!small && <ellipse cx="60" cy="117" rx="28" ry="3" fill={O} opacity={.35} className="spot" />}
+      <circle cx="60" cy={small ? 50 : 64} r={small ? 50 : 52} className="fill-stage" /><Frame kind={look.frame} small={small} />{!small && <ellipse cx="60" cy="117" rx="28" ry="3" fill={O} opacity={.35} className="spot" />}
       <g key={mood} className="who">{(!small || look.kind === "tortoise") && <Behind kind={look.kind} t={t} mood={mood} />}
         <g className="head"><Head kind={look.kind} t={t} /><Face kind={look.kind} mood={mood} lid={look.kind === "tortoise" ? "#93b574" : t[1]} /><Eyewear kind={look.eyewear} on={look.kind} c={c} /><Gear kind={look.gear} on={look.kind} c={c} /></g>
         {look.gear === "badge" && <g className="part hang"><path d="m50 76 10 13 10-13" fill="none" stroke={O} strokeWidth={2.5} /><rect {...ln} strokeWidth={2.5} x="51" y="88" width="18" height="15" rx="3" fill="#fff" /><path d="M55 93h10M55 98h6" stroke={t[1]} strokeWidth={2} strokeLinecap="round" /></g>}{!small && <Prop mood={mood} />}</g>

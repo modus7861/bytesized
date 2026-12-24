@@ -45,7 +45,7 @@ Nobody has reviewed the bundled material yet, and the app says so on every item.
 - **Coverage:** builds every activity of an exam as a learner would get it, lists any outside the rules, and shows terms, questions, takeaways and sources per objective.
 - **Study files:** an exam outline, lessons, or definitions and situations. A published outline rebuilds that exam's levels. Published lessons and terms replace the drafts for the objectives they cover.
 
-The database records who signed off and when. Study files and the five newer question types need migration `0007_expedition.sql`.
+The database records who signed off and when. Study files and the five newer question types need migration `0007_expedition.sql`. Leaderboards, quests, cheers and study circles need `0008_social.sql`. Until it is applied the app says they open later, and finished sessions wait on the device.
 
 ## How a campaign works
 

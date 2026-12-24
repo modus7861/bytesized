@@ -13,14 +13,14 @@ scope: The working baseline. Threats, secure design, daily operations and the pr
 formats: Multiple choice; Performance-based questions
 cadence: About 15 minutes a day, 5 days a week, for 10 weeks
 
-## 1 General Security Concepts | 12%
+## 1 General security concepts | 12%
 practice: integrity-verification, cia-triad
 - 1.1 Comparing security controls | technical, managerial, operational, physical, preventive, detective
 - 1.2 Fundamental concepts | CIA, AAA, zero trust, physical security, deception
 - 1.3 Change management | approvals, impact analysis, backout plans, version control
 - 1.4 Using cryptography well | PKI, encryption, hashing, salting, signatures, certificates
 
-## 2 Threats, Vulnerabilities, and Mitigations | 22%
+## 2 Threats, vulnerabilities, and mitigations | 22%
 practice: injection-attacks, social-engineering
 - 2.1 Threat actors and what drives them | nation-state, insider, organized crime, motives
 - 2.2 Ways in | messages, files, supply chain, open ports, social engineering
@@ -28,13 +28,13 @@ practice: injection-attacks, social-engineering
 - 2.4 Spotting malicious activity | malware, network, password and application attack signs
 - 2.5 Reducing the risk | segmentation, patching, least privilege, hardening
 
-## 3 Security Architecture | 18%
+## 3 Security architecture | 18%
 - 3.1 Comparing architecture models | cloud, on-premises, containers, IoT, ICS
 - 3.2 Securing the infrastructure | zones, device placement, firewalls, VPN, SASE
 - 3.3 Protecting data | data types, classification, states, masking, tokenization
 - 3.4 Resilience and recovery | high availability, backups, sites, testing, power
 
-## 4 Security Operations | 28%
+## 4 Security operations | 28%
 practice: firewall-rules, authn-controls
 - 4.1 Securing computing resources | baselines, hardening, mobile, wireless, application security
 - 4.2 Managing assets | ownership, inventory, disposal, retention
@@ -46,7 +46,7 @@ practice: firewall-rules, authn-controls
 - 4.8 Incident response | preparation to lessons learned, root cause, forensics
 - 4.9 Evidence for an investigation | firewall, endpoint and application logs, packet captures
 
-## 5 Security Program Management and Oversight | 20%
+## 5 Security program management and oversight | 20%
 - 5.1 Governance | policies, standards, procedures, roles
 - 5.2 Risk management | risk register, SLE, ALE, appetite, RTO, RPO
 - 5.3 Third-party risk | vendor assessment, agreement types, monitoring

@@ -80,7 +80,7 @@ src: rc 2.2
 model: Most tester scripts do three things: loop over targets, test something and save what matched.
 flow: Read the target list > Loop over each target > Send a check > Test the answer > Save the result
 trap: Comparison looks different in each language. Bash uses -eq for numbers and = for text. PowerShell uses -eq for both. Python uses ==.
-example: for i in $(seq 1 254); do ping -c1 10.0.0.$i; done checks each address in a range.
+example: The loop for i in $(seq 1 254); do ping -c1 10.0.0.$i; done checks each address in a range.
 point: Find the inputs, the loop, the test and the output.
 point: Check where a script sends data before you run it.
 point: Change one thing at a time when you adapt a script.
@@ -90,7 +90,7 @@ point: Test it against your own lab machine first.
 model: Know what each tool asks and who can see it asking.
 flow: Nmap: probes the target + Shodan: searches past scans + Wireshark: reads captured packets + Amass: finds subdomains + theHarvester: finds emails and names
 trap: -sS is a SYN scan, -sV finds versions, -O guesses the system, and -p- covers all ports.
-example: nmap -sV -p 22,443 10.0.0.5 checks two ports and reports their versions.
+example: Running nmap -sV -p 22,443 10.0.0.5 checks two ports and reports their versions.
 point: -sS is a half-open scan, -sV finds versions, -O guesses the system and -A does several at once.
 point: Masscan is fast and shallow. Nmap is slower and detailed.
 point: Burp Suite and OWASP ZAP sit between you and the web app.
@@ -161,7 +161,7 @@ src: rc 4.3
 model: First access is usually weak access. The work is turning it into more, quietly.
 flow: Get a foothold > Look around: users, services, versions > Find a misconfiguration > Escalate > Collect credentials > Document
 trap: Built-in tools avoid antivirus, but they still leave traces in logs.
-example: sudo -l shows that the web user can run one editor as root. That is enough.
+example: Running sudo -l shows that the web user can run one editor as root. That is enough.
 point: On Windows, check service paths, service rights, tasks and tokens.
 point: On Linux, check SUID files, sudo rules, cron jobs and the kernel version.
 point: Look before you exploit, because many paths need no exploit at all.

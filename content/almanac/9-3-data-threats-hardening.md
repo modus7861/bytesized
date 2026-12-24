@@ -145,7 +145,7 @@ src: secplus 1.4
 
 ## Wildcard certificate | concept | S1.4
 is: One certificate that covers a domain's subdomains.
-seen: shop, mail and help all use the same certificate.
+seen: The shop, mail and help sites all use the same certificate.
 myth: It covers every level below the domain.
 truth: It covers one level, and one stolen key exposes all of them.
 src: secplus 1.4

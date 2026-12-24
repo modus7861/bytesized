@@ -1,7 +1,7 @@
 -- Read-only health check. Every row should say ok = true; rows named info_* are for your information.
-with t(name) as (values ('profiles'),('certifications'),('scenarios'),('content_meta'),('domain_discussions'),('user_progress'),('user_misconceptions'),('user_checkpoints'),('user_notes'),('attempt_events'),('user_tracks'),('study_packs')),
+with t(name) as (values ('profiles'),('certifications'),('scenarios'),('content_meta'),('domain_discussions'),('user_progress'),('user_misconceptions'),('user_checkpoints'),('user_notes'),('attempt_events'),('user_tracks'),('study_packs'),('player_cards'),('practice_sessions'),('quests'),('cheers'),('circle_pins')),
 checks(check_name, expected, actual) as (
- select 'tables_present', '12', (select count(*) from t join pg_tables p on p.schemaname='public' and p.tablename=t.name)::text
+ select 'tables_present', '17', (select count(*) from t join pg_tables p on p.schemaname='public' and p.tablename=t.name)::text
  union all select 'tables_without_rls', '0', (select count(*) from pg_tables where schemaname='public' and not rowsecurity)::text
  union all select 'tables_without_policy', '0', (select count(*) from t where not exists(select 1 from pg_policies p where p.schemaname='public' and p.tablename=t.name))::text
  union all select 'certifications', '4', (select count(*) from public.certifications where code in ('CC','SEC+','CYSA+','PT+'))::text
@@ -14,6 +14,10 @@ checks(check_name, expected, actual) as (
  union all select 'learner_can_sync_progress', 'true', has_table_privilege('authenticated','public.user_progress','select,insert,update')::text
  union all select 'anon_write_grants', '0', (select count(*) from information_schema.role_table_grants where grantee='anon' and table_schema='public' and privilege_type<>'SELECT')::text
  union all select 'learner_can_set_role', 'false', has_column_privilege('authenticated','public.profiles','role','update')::text
+ union all select 'boards_readable_by_guests', 'true', has_function_privilege('anon','public.leaderboard(text,boolean,int)','execute')::text
+ union all select 'internal_scores_closed', 'false', (has_function_privilege('authenticated','public.squad_scores(text,timestamptz)','execute') or has_function_privilege('anon','public.quest_shares(text,date)','execute'))::text
+ union all select 'cards_written_by_function_only', 'false', has_table_privilege('authenticated','public.player_cards','insert,update,delete')::text
+ union all select 'social_triggers', '2', (select count(*) from pg_trigger where tgname in ('trg_check_session','trg_advance_quests'))::text
  union all select 'info_published', null, (select count(*) from public.scenarios where status='published')::text
  union all select 'info_published_unreviewed', null, (select count(*) from public.scenarios where status='published' and reviewed_by is null)::text
  union all select 'info_staff_accounts', null, (select count(*) from public.profiles where role<>'learner')::text)

@@ -1,4 +1,5 @@
 import { termsMet, termStrength } from "../../shared/campaign";
+import { label } from "../../shared/text";
 import { type FormEvent, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { clearUserData, discardFailed, flush, syncAll } from "../lib/bytesizedDb";
@@ -6,26 +7,29 @@ import { sb } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
 import { eraseDevice, repairApp } from "../lib/reset";
 import TelemetryChoice from "../components/TelemetryChoice";
+import ShareProgress from "../components/ShareProgress";
 import SyncPill, { STAGES, useSync } from "../components/SyncPill";
 import { Notice } from "../components/Status";
 import { Link } from "react-router-dom";
 import Character from "../components/Character";
 import Icon, { type IconName } from "../components/Icon";
 import { StatsSkeleton } from "../components/Skeleton";
-import { forgetPrefs, useAvatar } from "../lib/prefs";
+import { forgetPrefs, useAvatar, usePath } from "../lib/prefs";
 import { useStudy } from "../lib/study";
+import { CardForm } from "./Squad";
 import Settings from "../components/Settings";
 
 const fmt = (ms?: number | string | null) => { if (!ms) return "Unknown"; const d = new Date(typeof ms === "number" ? ms : ms); return isNaN(+d) ? "Unknown" : d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }); };
 
+const ROLE = { learner: "Learner", reviewer: "Reviewer", admin: "Admin" } as const;
 export default function Account() {
-  const nav = useNavigate(); const { user, session, profile, refreshProfile } = useAuth(); const sync = useSync(); const st = useStudy(); const look = useAvatar();
+  const nav = useNavigate(); const { user, session, profile, refreshProfile } = useAuth(); const sync = useSync(); const st = useStudy(); const look = useAvatar(); const path = usePath();
   const [name, setName] = useState(profile?.display_name ?? ""); const [msg, setMsg] = useState<{ k: "ok" | "err"; t: string } | null>(null);
   const [pw, setPw] = useState(""); const [pw2, setPw2] = useState(""); const [busy, setBusy] = useState(""); const [confirm, setConfirm] = useState("");
   useEffect(() => { if (profile) setName(profile.display_name ?? ""); }, [profile]); // the profile can arrive after this page opens
   const levels = Object.values(st.tracks).reduce((n, t) => n + t.cleared, 0); const strong = Object.values(st.tracks).reduce((n, t) => n + termsMet(t).filter(id => termStrength(t, id) === "strong").length, 0);
   const stat = (n: number, label: string, icon: IconName, tone: string) => <li className="card p-4"><span className="flex items-center gap-2 font-display text-3xl font-bold"><span className={`grid size-8 shrink-0 place-items-center rounded-lg ${tone}`}><Icon name={icon} className="size-5" /></span>{n}</span><span className="text-sm text-muted">{label}</span></li>;
-  const head = <><div className="flex items-center gap-4"><Character look={look} size={96} /><div className="min-w-0"><h1 className="title">Account</h1><Link className="link" to="/character">Edit your character</Link></div></div>
+  const head = <><div className="flex items-center gap-4"><Character look={look} size={96} /><div className="min-w-0"><h1 className="title">Account</h1><Link className="link" to="/character">Edit your character</Link></div>{path && <ShareProgress cert={path} className="btn btn-small ml-auto max-sm:hidden" />}</div>{path && <ShareProgress cert={path} className="btn action sm:hidden" />}
     <section aria-label="Your progress">{!st.ready ? <StatsSkeleton /> : <ul className="stagger grid grid-cols-3 gap-3">{stat(levels, "Levels cleared", "gate", "bg-signal text-on-fill")}{stat(strong, "Strong terms", "mastered", "bg-phosphor text-on-fill")}{stat(st.days, "Days practiced", "bolt", "bg-amber text-on-fill")}</ul>}</section></>;
   // Guests get the same settings, with an invitation where the account would be.
   if (!user) return <main className="page md:max-w-5xl">{head}<section className="card space-y-3 p-5"><h2 className="heading">Keep your progress</h2><p>You are practicing as a guest, so everything lives on this device. A free account carries it to every device.</p><div className="flex flex-col gap-3 md:flex-row"><Link className="btn btn-primary action" to="/signup">Sign up</Link><Link className="btn action" to="/login" state={{ from: { pathname: "/account" } }}>Log in</Link></div></section>
@@ -49,11 +53,12 @@ export default function Account() {
     {role !== "learner" && <Link className="btn action" to="/admin">Open the Content Studio</Link>}
     {msg && <Notice tone={msg.k === "err" ? "miss" : "ok"} alert={msg.k === "err"}>{msg.t}</Notice>}
     <div className="space-y-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
-    <section className={card}><div className="flex items-center gap-3 flex-wrap"><h2 className="heading flex-1">Profile</h2><span className="text-sm font-bold text-muted">{role}</span></div>
-      <dl>{row("Email", user.email ?? "Unknown")}{row("Email confirmed", user.email_confirmed_at ? fmt(user.email_confirmed_at) : "Not yet")}{row("Sign-in method", String(user.app_metadata?.provider ?? "email"))}{row("Session expires", fmt(session?.expires_at ? session.expires_at * 1000 : null))}{row("Member since", fmt(profile?.created_at ?? user.created_at))}</dl>
-      <form onSubmit={saveName} className="space-y-3"><div><label htmlFor="dn" className="mb-1 block text-sm font-bold">Display name</label>
+    <section className={card}><div className="flex items-center gap-3 flex-wrap"><h2 className="heading flex-1">Profile</h2><span className="text-sm font-bold text-muted">{ROLE[role]}</span></div>
+      <dl>{row("Email", user.email ?? "Unknown")}{row("Email confirmed", user.email_confirmed_at ? fmt(user.email_confirmed_at) : "Not yet")}{row("Sign-in method", label(user.app_metadata?.provider ?? "email"))}{row("Session expires", fmt(session?.expires_at ? session.expires_at * 1000 : null))}{row("Member since", fmt(profile?.created_at ?? user.created_at))}</dl>
+      <form onSubmit={saveName} className="space-y-3"><div><label htmlFor="dn" className="mb-1 block text-sm font-bold">Display name</label><p className="mb-2 text-sm text-muted">Only you see this. Other learners see your handle.</p>
         <input id="dn" className="field" value={name} maxLength={60} onChange={e => setName(e.target.value)} /></div>
         <button disabled={busy === "name"} className="btn btn-primary action">{busy === "name" ? "Saving" : "Save"}</button></form></section>
+    <CardForm tell={r => say(r.ok ? "ok" : "err", r.text)} />
     <section className={card}><h2 className="heading">Sync</h2><div className="flex flex-wrap items-center gap-3"><SyncPill s={sync} /><span role="status" className="text-sm text-muted">{step}</span></div>
       <dl>{row("Waiting to upload", String(sync.pending))}{row("Last sync", fmt(sync.lastSync))}{sync.failed ? row("Could not be saved", String(sync.failed)) : null}</dl>
       {sync.status === "error" && <p className="text-sm text-muted">The last sync did not finish. Everything is saved here and will be sent again.</p>}{!!sync.held && <p className="text-sm text-muted">Campaign progress is saved on this device. It joins your account after the next server update, with nothing for you to do.</p>}
@@ -77,7 +82,7 @@ export default function Account() {
         <li className="space-y-3 p-5"><div className="md:flex md:items-center md:justify-between md:gap-6"><p className="text-sm"><b className="block text-base">Erase this device</b>Removes saved progress, notes and anything not yet uploaded.</p>
           {confirm !== "cache" && <button className="btn btn-danger action mt-3 shrink-0 md:mt-0" onClick={() => setConfirm("cache")}>Erase this device</button>}</div>
           {confirm === "cache" && <Confirm text={`${sync.pending ? `${sync.pending} changes have not synced and will be lost. ` : ""}Erase everything on this device?`} yes="Yes, erase and reload" onYes={eraseDevice} onNo={() => setConfirm("")} />}</li>
-        <li className="space-y-3 p-5"><div className="md:flex md:items-center md:justify-between md:gap-6"><p className="text-sm"><b className="block text-base">Delete account</b>Permanently deletes your account, progress, notes, posts and shared results from the server and this device.</p>
+        <li className="space-y-3 p-5"><div className="md:flex md:items-center md:justify-between md:gap-6"><p className="text-sm"><b className="block text-base">Delete account</b>Permanently deletes your account, progress, notes, posts, handle, cheers and shared results from the server and this device.</p>
           {confirm !== "delete" && <button className="btn btn-danger action mt-3 shrink-0 md:mt-0" onClick={() => setConfirm("delete")}>Delete my account</button>}</div>
           {confirm === "delete" && <Confirm text={`This cannot be undone. Delete ${user.email}?`} yes="Yes, delete my account" busy={busy === "del"} onYes={deleteAccount} onNo={() => setConfirm("")} />}</li></ul></section>
   </main>;

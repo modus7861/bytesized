@@ -96,6 +96,8 @@
   .rail-link { @apply relative flex min-h-12 items-center gap-3 rounded-lg px-3 font-bold text-on-rail; }
   /* Phones: pinned within thumb reach. Desktops: part of the page, right under the answer. */
   .dock { @apply fixed inset-x-0 bottom-0 z-20 border-t border-line pb-[env(safe-area-inset-bottom)] md:static md:rounded-xl md:border md:pb-0; }
+  .share::backdrop { background: rgb(5 9 13 / .72); }
+  .share { max-height: calc(100dvh - 1.5rem); }
   .bubble { @apply relative rounded-xl border border-line bg-raised px-4 py-3 text-ink; animation: pop var(--base) var(--spring) both; transform-origin: 0 70%; }
   .bubble::before { content: ""; @apply absolute -left-[7px] top-6 size-3 rotate-45 border-b border-l border-line bg-raised; }
 }

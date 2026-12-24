@@ -12,7 +12,7 @@ scope: The entry point. Core security ideas, governance, identity, networks and 
 formats: Multiple choice; Advanced item types; Adaptive test, so each answer shapes the next question
 cadence: About 10 minutes a day, 5 days a week, for 6 weeks
 
-## 1 Security Principles | 24%
+## 1 Security principles | 24%
 practice: cia-triad
 - 1.1 Core security concepts | confidentiality, integrity, availability, AAA, non-repudiation, privacy
 - 1.2 Managing risk | risk lifecycle, risk processes
@@ -20,25 +20,25 @@ practice: cia-triad
 - 1.4 Types of control | technical, administrative, physical
 - 1.5 Acting ethically | codes of conduct, due care, due diligence, ISC2 Code of Ethics
 
-## 2 Security Governance | 17.3%
+## 2 Security governance | 17.3%
 practice: social-engineering
 - 2.1 Planning for governance, risk and compliance | purpose, importance, frameworks, tools
 - 2.2 Keeping the business running | business continuity, disaster recovery
 - 2.3 Security awareness | culture, leadership, social engineering, phishing, passwords
 - 2.4 Measuring how well security works | key metrics, risk indicators, dashboards, reports
 
-## 3 Identity and Access Management Concepts | 20%
+## 3 Identity and access management concepts | 20%
 practice: least-privilege, authn-controls
 - 3.1 The identity life cycle | roles, provisioning, reviews, deprovisioning
 - 3.2 Logical access control | least privilege, separation of duties, access models
 
-## 4 Networking and Cloud Security Concepts | 21.3%
+## 4 Networking and cloud security concepts | 21.3%
 practice: firewall-rules
 - 4.1 Network security basics | OSI, TCP/IP, IPv4 and IPv6, VPN, firewalls, wireless, ICS, IoT
 - 4.2 Secure network design | segmentation, VLANs, defense in depth, zero trust
 - 4.3 Cloud security | cloud traits, service models, deployment models, shared responsibility
 
-## 5 Security Operations and Incident Response | 17.3%
+## 5 Security operations and incident response | 17.3%
 practice: auth-log-reading, incident-response, physical-access
 - 5.1 Protecting data | classification, masking, sanitization, encryption, hashing, quantum-resistant cryptography
 - 5.2 Day-to-day operations | logging, triage, threat actors, threat intelligence, threat frameworks

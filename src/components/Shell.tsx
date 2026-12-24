@@ -13,7 +13,7 @@ import SyncPill, { useSync } from "./SyncPill";
 /** Navigation: a thumb-reach bar at the bottom on phones, a rail on the left from 768px. During practice, phones show only the question. */
 export default function Shell({ wait }: { wait: ReactNode }) {
   const { user, profile } = useAuth(); const sync = useSync(); const look = useAvatar(); const { pathname } = useLocation(); const busy = pathname === "/play"; const staff = !!profile && profile.role !== "learner";
-  const items: [string, string, IconName][] = [["/home", "Home", "home"], ["/map", "Map", "map"], ["/recall", "Recall", "cards"], ["/almanac", "Almanac", "book"], ["/account", "Account", "account"]];
+  const items: [string, string, IconName][] = [["/home", "Home", "home"], ["/map", "Map", "map"], ["/recall", "Recall", "cards"], ["/almanac", "Almanac", "book"], ["/squad", "Squad", "squad"], ["/account", "Account", "account"]];
   const waiting = useRef(false); // a quiet tick when work that was waiting reaches the account, never during practice
   useEffect(() => { if (sync.pending) waiting.current = true; else if (waiting.current && sync.status === "idle" && sync.lastSync) { waiting.current = false; if (user && !busy) play("synced"); } }, [sync, user, busy]);
   const logo = <><img src="/icon.svg" alt="" width={32} height={32} /><span>ByteSized</span></>; const active = (to: string) => to === "/map" && pathname.startsWith("/lesson");
@@ -22,7 +22,7 @@ export default function Shell({ wait }: { wait: ReactNode }) {
 
     <aside aria-label="Sidebar" className="rail fixed inset-y-0 left-0 z-20 hidden w-60 flex-col gap-6 overflow-y-auto border-r border-line bg-rail p-4 text-on-rail md:flex">
       <Link to="/home" className="inline-flex min-h-12 items-center gap-2 px-2 font-display text-2xl font-bold">{logo}</Link>
-      <nav aria-label="Main"><ul className="space-y-1">{[...items, ...(staff ? [["/admin", "Studio", "studio"] as [string, string, IconName]] : [])].map(([to, label, icon]) => <li key={to}><NavLink to={to} onClick={() => play("page")} className={({ isActive }) => `rail-link hover:bg-white/10 ${isActive || active(to) ? "bg-white/10" : ""}`}>
+      <nav aria-label="Main"><ul className="space-y-1">{[...items, ...(staff ? [["/admin", "Content Studio", "studio"] as [string, string, IconName]] : [])].map(([to, label, icon]) => <li key={to}><NavLink to={to} onClick={() => play("page")} className={({ isActive }) => `rail-link hover:bg-white/10 ${isActive || active(to) ? "bg-white/10" : ""}`}>
         {({ isActive }) => <>{(isActive || active(to)) && <span aria-hidden className="motion-settle absolute inset-y-2 left-0 w-1 rounded-full bg-signal" />}<Icon name={icon} />{label}</>}</NavLink></li>)}</ul></nav>
       <div className="mt-auto space-y-3"><SoundToggle words className="!justify-start !gap-3 px-3 font-bold" />{!busy && <div className="px-3"><SyncPill s={sync} guest={!user} /></div>}
         <Link to="/character" className="rail-link py-2 hover:bg-white/10"><Character look={look} size={40} /><span className="min-w-0"><span className="block truncate">{profile?.display_name || "Guest"}</span><span className="block text-sm font-normal">Edit character</span></span></Link></div></aside>
@@ -31,8 +31,8 @@ export default function Shell({ wait }: { wait: ReactNode }) {
         <Link to="/home" className="inline-flex min-h-11 min-w-11 items-center gap-2 font-display text-xl font-bold">{logo}</Link><div className="flex items-center gap-1"><SyncPill s={sync} guest={!user} /><SoundToggle /></div></div></header>
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
         <ul className="flex">{items.map(([to, label, icon]) => <li key={to} className="flex-1">
-          <NavLink to={to} onClick={() => play("page")} className={({ isActive }) => `press group flex min-h-16 flex-col items-center justify-center gap-1 text-[13px] ${isActive || active(to) ? "font-bold text-ink" : "text-muted"}`}>
-            {({ isActive }) => <><span className={`rounded-full px-4 py-0.5 ${isActive || active(to) ? "motion-settle bg-tint text-primary" : ""}`}><Icon name={icon} /></span>{label}</>}</NavLink></li>)}</ul></nav></>}
+          <NavLink to={to} onClick={() => play("page")} className={({ isActive }) => `press group flex min-h-16 flex-col items-center justify-center gap-1 text-xs ${isActive || active(to) ? "font-bold text-ink" : "text-muted"}`}>
+            {({ isActive }) => <><span className={`rounded-full px-3 py-0.5 ${isActive || active(to) ? "motion-settle bg-tint text-primary" : ""}`}><Icon name={icon} /></span>{label}</>}</NavLink></li>)}</ul></nav></>}
 
     {!envOk && !busy && <div className="mx-auto max-w-3xl px-4 pt-4 md:px-10"><Notice tone="due" alert>Accounts and sync are off right now. Practice still works on this device.</Notice></div>}
     <div id="content" tabIndex={-1} className="outline-none"><Suspense fallback={wait}><Outlet /></Suspense></div></div>;

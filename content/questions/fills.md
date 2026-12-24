@@ -67,7 +67,7 @@ ask: Complete the DMARC record so receivers refuse mail that fails the checks.
 text: v=DMARC1; p=___; rua=mailto:dmarc@example.com
 accept: reject
 hint: One word
-why: none only monitors, quarantine sends to spam and reject refuses the message.
+why: The value none only monitors, quarantine sends to spam and reject refuses the message.
 refs: RFC 7489
 
 ## cidr-size | fill | C4.2 C4.1 P1.1 P2.2

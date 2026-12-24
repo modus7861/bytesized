@@ -1,6 +1,7 @@
 import { idOf, keyOf, LEG, type Campaign, type Level } from "./campaign";
 import { LETTER, type Entry, type EntryKind, type Lesson } from "./study";
 import { isCorrect, type Answer } from "./grade";
+import { midSentence, midTerm } from "./text";
 import { KINDS, type Cert, type Kind, type ScenarioRow } from "./types";
 
 /** Builds the questions for a sitting from the almanac, the lessons and the authored bank. A new seed gives a new mix of the same material. */
@@ -30,18 +31,17 @@ function others(lib: Library, c: Cert, e: Entry, n: number, r: Rand, near: Entry
   for (const x of [...shuffle(near.filter(ok), r), ...shuffle(sibling, r), ...shuffle(lib.entries.filter(x => ok(x) && inCert(x.at, c)), r)]) { if (out.length === n) break; if (!seen.has(x.id)) { seen.add(x.id); out.push(x); } }
   return out;
 }
-const lower = (s: string) => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
 const plain = (s: string) => s.replace(/\.$/, "");
 
 export const make = {
   map(lib: Library, c: Cert, e: Entry, r: Rand, near: Entry[], from: "situation" | "definition" = r() < 0.5 ? "situation" : "definition") {
     const opts = shuffle([e, ...others(lib, c, e, 3, r, near)], r); const s = from === "situation";
-    return row(c, lib, "map", `${from[0]}-${e.id}`, s ? "Name what is going on" : "Find the incident", [e.id], { prompt: s ? "Which term fits this situation best?" : "Which incident shows this definition?", clue: s ? e.seen : e.is, from, options: opts.map(x => (s ? x.term : x.seen)), answer: opts.indexOf(e), why: opts.map(x => (s ? x.is : `This shows ${lower(x.term)}.`)), scene: true, explanation: `${e.term}: ${e.is}` });
+    return row(c, lib, "map", `${from[0]}-${e.id}`, s ? "Name what is going on" : "Find the incident", [e.id], { prompt: s ? "Which term fits this situation best?" : "Which incident shows this definition?", clue: s ? e.seen : e.is, from, options: opts.map(x => (s ? x.term : x.seen)), answer: opts.indexOf(e), why: opts.map(x => (s ? x.is : `This shows ${midTerm(x.term)}.`)), scene: true, explanation: `${e.term}: ${e.is}` });
   },
   truth(lib: Library, c: Cert, e: Entry, r: Rand, near: Entry[], roll = r()) {
     if (roll < 0.5) return row(c, lib, "truth", `m-${e.id}`, "Myth or reality?", [e.id], { prompt: "Is this claim right?", claim: e.myth, answer: false, explanation: e.truth });
     const x = roll < 0.75 ? e : others(lib, c, e, 1, r, near)[0] ?? e;
-    return row(c, lib, "truth", `${x === e ? "r" : "w"}-${e.id}`, "Myth or reality?", [e.id], { prompt: "Does the example match the term?", scene: true, claim: `This is an example of ${lower(x.term)}: ${e.seen}`, answer: x === e, explanation: x === e ? `${e.term}: ${e.is}` : `This shows ${lower(e.term)}. ${x.term} means: ${x.is}` });
+    return row(c, lib, "truth", `${x === e ? "r" : "w"}-${e.id}`, "Myth or reality?", [e.id], { prompt: "Does the example match the term?", scene: true, claim: `This is an example of ${midTerm(x.term)}: ${e.seen}`, answer: x === e, explanation: x === e ? `${e.term}: ${e.is}` : `This shows ${midTerm(e.term)}. ${x.term} means: ${x.is}` });
   },
   match(lib: Library, c: Cert, set: Entry[], r: Rand) {
     const pick: Entry[] = []; for (const e of shuffle(set, r)) if (pick.length < 4 && pick.every(p => !p.near.includes(e.id) && !e.near.includes(p.id))) pick.push(e);
@@ -50,7 +50,7 @@ export const make = {
   },
   fill(lib: Library, c: Cert, e: Entry) {
     if (e.term.split(/[ -]/).length > 2 || e.term.length > 22) return null; const letters = e.term.replace(/[^A-Za-z0-9]/g, "").length;
-    return row(c, lib, "fill", e.id, "Name it from memory", [e.id], { prompt: "Type the term that fits this definition.", text: `___: ${lower(e.is)}`, accept: [e.term], hint: `Starts with ${e.term[0].toUpperCase()}, ${letters} characters`, explanation: `${e.term}: ${e.is}` });
+    return row(c, lib, "fill", e.id, "Name it from memory", [e.id], { prompt: "Type the term that fits this definition.", text: `___: ${midSentence(e.is)}`, accept: [e.term], hint: `Starts with ${e.term[0].toUpperCase()}, ${letters} characters`, explanation: `${e.term}: ${e.is}` });
   },
   sequence(lib: Library, c: Cert, l: Lesson | undefined) {
     if (!l?.ordered || l.flow.length < 4) return null;
@@ -60,7 +60,7 @@ export const make = {
   log(lib: Library, c: Cert, set: Entry[], r: Rand) {
     const e = shuffle(set, r)[0]; if (!e) return null; const hunt = shuffle(set.filter(x => x.kind === "attack"), r).slice(0, 2); const calm = shuffle(lib.entries.filter(x => x.kind === "control" && inCert(x.at, c)), r).slice(0, 5 - hunt.length); const spot = hunt.length > 0 && calm.length >= 3 && r() < 0.6;
     const yes = spot ? hunt : [e]; const lines = shuffle([...yes, ...(spot ? calm : others(lib, c, e, 4, r, set))], r); const answers = lines.flatMap((x, i) => (yes.includes(x) ? [i] : []));
-    return row(c, lib, "log", `${spot ? "a" : "t"}-${yes.map(x => x.id).sort().join("-")}`, "Read the shift notes", yes.map(x => x.id), { scene: true, prompt: spot ? "Mark every note that shows an attack at work." : `Mark the note that shows ${lower(e.term)}.`, lines: lines.map(x => x.seen), answers, why: lines.map(x => `${x.term}: ${x.is}`), explanation: yes.map(x => `${x.term}: ${x.is}`).join(" ") });
+    return row(c, lib, "log", `${spot ? "a" : "t"}-${yes.map(x => x.id).sort().join("-")}`, "Read the shift notes", yes.map(x => x.id), { scene: true, prompt: spot ? "Mark every note that shows an attack at work." : `Mark the note that shows ${midTerm(e.term)}.`, lines: lines.map(x => x.seen), answers, why: lines.map(x => `${x.term}: ${x.is}`), explanation: yes.map(x => `${x.term}: ${x.is}`).join(" ") });
   },
   policy(lib: Library, c: Cert, set: Entry[], r: Rand) {
     const NAME: Partial<Record<EntryKind, string>> = { attack: "attacks or attacker methods", control: "controls that protect", process: "processes people follow", tool: "tools", framework: "frameworks or models", protocol: "protocols" };

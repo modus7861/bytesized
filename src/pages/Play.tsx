@@ -8,9 +8,11 @@ import Buddy from "../components/Buddy";
 import Icon from "../components/Icon";
 import Player, { type Result } from "../components/Player";
 import { DrillSkeleton } from "../components/Skeleton";
+import ShareProgress from "../components/ShareProgress";
 import SoundToggle from "../components/SoundToggle";
 import { Arc, Burst } from "../components/Status";
 import { HOSTS, type Mood } from "../components/Character";
+import { saveSession } from "../lib/bytesizedDb";
 import { usePath } from "../lib/prefs";
 import { play } from "../lib/sound";
 import { change, nextIncident, trackOf, useStudy } from "../lib/study";
@@ -42,7 +44,7 @@ function Session({ cert }: { cert: Cert }) {
   if (end || results.length >= q.length) return <Summary cert={cert} mode={mode} n={n} results={results} end={end} total={k.total} />;
   const i = results.length; let streak = 0; for (let j = i - 1; j >= 0 && results[j].ok; j--) streak++;
   const next = (r: Result) => { const all = [...results, r]; window.scrollTo(0, 0);
-    if (all.length === q.length) { saveRun(null); const right = all.filter(x => x.ok).length; const before = trackOf(cert);
+    if (all.length === q.length) { saveRun(null); const right = all.filter(x => x.ok).length; void saveSession({ cert_code: cert, mode, level: mode === "level" || mode === "checkpoint" ? n : null, right_count: right, total: q.length }).catch(() => {}); const before = trackOf(cert);
       if (mode === "level" || mode === "checkpoint") { const after = change(cert, t => finishLevel(t, n, right, q.length)); const pass = passed(mode, right, q.length); setEnd({ before, after, pass }); play(pass ? (mode === "checkpoint" ? "checkpoint" : "mastered") : "page"); }
       else if (mode === "retention") { let kept = false; const after = change(cert, t => { const x = finishRetention(t, right, q.length); kept = x.kept; return x.track; }); setEnd({ before, after, pass: kept }); play(kept ? "checkpoint" : "decay"); }
       else play("mastered"); }
@@ -64,12 +66,12 @@ export function refresher(st: ReturnType<typeof useStudy>, cert: Cert, t: Track,
 function Summary({ cert, mode, n, results, end, total }: { cert: Cert; mode: Mode; n: number; results: Result[]; end: { before: Track; after: Track; pass: boolean } | null; total: number }) {
   const { terms } = useStudy(); const guide = HOSTS[cert]; const right = results.filter(r => r.ok).length; const of = results.length; const good = end ? end.pass : right >= of / 2; const missed = [...new Set(results.flatMap(r => r.missed))].flatMap(id => terms.get(id) ?? []).slice(0, 6);
   const { before, after } = end ?? { before: newTrack(), after: newTrack() }; const skipped = after.cleared - before.cleared - 1; const done = after.cleared >= total; const again = `/play?mode=${mode === "checkpoint" ? "level" : mode}${n ? `&n=${n}` : ""}`;
-  const [title, text, mood]: [string, string, Mood] = mode === "retention" ? (good ? ["You kept every level", `${right} of ${of}. All ${after.cleared} levels stay cleared and the clock starts over.`, "relieved"] : [`Back to level ${after.cleared}`, `${right} of ${of}, and 7 was the line. You go back one checkpoint, from level ${before.cleared}. Your best scores and almanac progress stay, and the next checkpoint can bring the levels back in one go.`, "encouraging"])
+  const [title, text, mood]: [string, string, Mood] = mode === "retention" ? (good ? ["You kept every level", `${right} of ${of}. All ${after.cleared} levels stay cleared and the clock starts over.`, "relieved"] : [`Back to level ${after.cleared}`, `${right} of ${of}, and 7 was the line. You go back one Checkpoint, from level ${before.cleared}. Your best scores and Almanac progress stay, and the next Checkpoint can bring the levels back in one go.`, "encouraging"])
     : mode === "checkpoint" ? (good ? [done ? "Expedition complete" : "Checkpoint passed", `${right} of ${of}.${skipped > 0 ? ` Levels ${before.cleared + 1} to ${n - 1} are credited. Replay any of them from the map.` : ""}${done ? " Every level is cleared. Keep it fresh with refreshers until exam day." : ""}`, "hyped"] : ["Not this time", `${right} of ${of}, and 7 passes. Nothing is lost. The terms below are the ones to look at.`, "encouraging"])
     : mode === "level" ? (good ? [`Level ${n} cleared`, `${right} of ${of} right.`, right === of ? "hyped" : "proud"] : ["So close", `${right} of ${of}, and 5 clears the level. The lesson has what you need.`, "encouraging"]) : [good ? "Nicely refreshed" : "Good to know now", `${right} of ${of} right. ${mode === "incident" ? "It comes back when it is due." : "Misses come back sooner, hits come back later."}`, good ? "proud" : "encouraging"];
   const [to, cta] = end && !good && mode !== "retention" ? [again, "Try again"] : mode === "retention" || done ? ["/map", "Open the map"] : end ? [`/lesson/${Math.min(total, after.cleared + 1)}`, `Next: level ${Math.min(total, after.cleared + 1)}`] : ["/home", "Back to Home"];
   return <main className="page max-md:pb-56 md:pt-20"><section className="flex flex-col items-center gap-5 text-center"><div className="relative">{good && <Burst />}<Arc value={right / of} size={196} tone={good ? "stroke-phosphor" : "stroke-amber"}><Buddy look={guide.look} mood={mood} size={140} name={guide.name} /></Arc></div>
-      <div className="stagger space-y-2"><h1 className="title" tabIndex={-1}>{title}</h1><p role="status" className="mx-auto max-w-prose text-lg">{text}</p></div></section>
+      <div className="stagger space-y-2"><h1 className="title" tabIndex={-1}>{title}</h1><p role="status" className="mx-auto max-w-prose text-lg">{text}</p></div>{end && good && <ShareProgress cert={cert} className="btn btn-small" />}</section>
     {!!missed.length && <section className="motion-reveal space-y-3"><h2 className="heading">Worth another look</h2><ul className="flex flex-wrap gap-2">{missed.map(e => <li key={e.id}><Link className="btn btn-small" to={`/almanac?term=${e.id}`}><Icon name="book" className="size-4 text-primary" />{e.term}</Link></li>)}</ul>{mode !== "recall" && <Link className="btn action" to={`/play?mode=recall&ids=${missed.flatMap(e => [`s:${e.id}`]).join(",")}`}><Icon name="cards" className="size-5" />Refresh these now</Link>}</section>}
     <div className="dock bg-surface md:!border-0 md:!bg-transparent"><div className="flex flex-col gap-2 p-4 md:flex-row md:justify-center md:p-0"><Link className="btn btn-primary action" to={to}>{cta}</Link>{mode === "level" && !good && <Link className="btn action" to={`/lesson/${n}`}>Reread the lesson</Link>}{mode !== "level" || good ? <Link className="btn action" to="/home">Home</Link> : null}</div></div></main>;
 }

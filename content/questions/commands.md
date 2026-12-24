@@ -22,7 +22,7 @@ parts: dig ~ axfr ~ example.com ~ @ns1.example.com
 or: dig ~ @ns1.example.com ~ example.com ~ axfr
 or: dig ~ @ns1.example.com ~ axfr ~ example.com
 extra: mx :: It asks only for mail servers. ~ +short :: It only shortens the output.
-why: axfr asks for a full copy of the zone. A well-configured server refuses strangers.
+why: The word axfr asks for a full copy of the zone. A well-configured server refuses strangers.
 refs: MITRE ATT&CK T1590.002
 
 ## tcpdump-host | command | Y1.3 S4.9 P2.4
@@ -184,7 +184,7 @@ extra: Backout: hope for the best :: Without a way back, a failure becomes an ou
 why: Approvers need the change, the impact, proof that it was tested and a way back.
 
 ## build-test-line | command | C5.5 S5.5 P1.1 P1.2
-title: Rules of engagement
+title: Agree on the test rules
 ask: Build one clear line for the rules of engagement.
 topic: rules-of-engagement
 parts: Test 10.10.5.0/24 ~ from 01:00 to 05:00 ~ without denial of service ~ and call the duty phone if anything fails
@@ -341,7 +341,7 @@ ask: Build the command that extracts the files hidden in a firmware image.
 topic: binwalk
 parts: binwalk ~ -e ~ router.bin
 extra: ping :: It only checks whether a host answers. ~ -h :: That shows the help page.
-why: binwalk finds known file types in the image, and -e extracts them.
+why: Binwalk finds known file types in the image, and -e extracts them.
 
 ## pack-data | command | P5.3 P5.2
 title: Stage the test files
@@ -349,7 +349,7 @@ ask: Build the command that packs the folder loot into one compressed file.
 topic: data-staging
 parts: tar ~ -czf ~ loot.tgz ~ loot/
 extra: -xzf :: The x extracts instead of creating. ~ -tzf :: The t only lists the contents.
-why: c creates, z compresses and f names the file.
+why: The letter c creates, z compresses and f names the file.
 
 ## remove-task | command | P5.4 P5.1 P4.4
 title: Remove what you added

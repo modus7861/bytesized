@@ -22,6 +22,23 @@ Inside a track, `recall` holds one clock per key: a term id for its definition, 
 
 Leave `user_id` out of every write. The database fills it in from the session.
 
+## Squad
+
+Learners pick a public handle that is never taken from their name or email, and start off the boards. Other learners are only ever reached through these functions, which return handles and totals, never ids or emails.
+
+| Function | Who | What |
+| --- | --- | --- |
+| `leaderboard(p_cert, p_weekly, p_limit)` | everyone | The board for one certification. Your own row comes back without a `place` while you are off the board |
+| `quest_status()` | everyone | This week's goals and totals |
+| `my_squad()` | signed in | Your card, cheers from the last two weeks, who you cheered today, pins and finished quests |
+| `save_player_card(p_handle, p_avatar, p_show, p_cheers)` | signed in | `ok`, `format`, `reserved`, `private` or `taken` |
+| `my_circle(p_cert)`, `pin_friend(p_key)`, `unpin_friend(p_handle)`, `reset_invite_code()` | signed in | The study circle, by public handle or private invite code |
+| `send_cheer(p_handle, p_phrase)`, `see_cheers()` | signed in | Preset phrases only, listed in `shared/social.ts` |
+
+Upload each finished session once to `practice_sessions` with an id made on the device, and ignore duplicates. The server decides whether it passed. Moderators hide a card by setting `player_cards.hidden`.
+
+For progress images inside an app, install the Capacitor Filesystem and Share plugins. `src/lib/shareCard.ts` finds them by itself. Without them the image is shown to save by hand.
+
 ## Sync rules
 1. Compare `content_meta.content_version` with the saved one. Download scenarios and study packs only when it changed, and hide bundled slugs returned by the `withdrawn_slugs()` function.
 2. Upload the queue before downloading.

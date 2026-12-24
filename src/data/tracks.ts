@@ -3,7 +3,7 @@ import type { IconName } from "../components/Icon";
 
 export const TRACKS: { code: Cert; name: string; blurb: string }[] = [
   { code: "CC", name: "ISC2 CC", blurb: "The entry point: core ideas, access, networks and response." },
-  { code: "SEC+", name: "Security+", blurb: "Threats, architecture, operations and program management." },
+  { code: "SEC+", name: "CompTIA Security+", blurb: "Threats, architecture, operations and program management." },
   { code: "CYSA+", name: "CySA+", blurb: "Read logs, rank findings, respond and report." },
   { code: "PT+", name: "PenTest+", blurb: "Scope, recon, attack and write it up, all with permission." },
 ];

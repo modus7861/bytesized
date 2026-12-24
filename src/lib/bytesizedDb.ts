@@ -58,7 +58,7 @@ const USER_STORES = ["progress", "misc", "checkpoints", "outbox", "events", "not
 /** Wipes per-user local data, including unsynced changes. The downloaded scenario pack is kept. */
 export async function clearUserData() {
   const d = await db; const tx = d.transaction(USER_STORES, "readwrite");
-  await Promise.all([...USER_STORES.map(s => tx.objectStore(s).clear()), tx.done]);
+  await Promise.all([...USER_STORES.map(s => tx.objectStore(s).clear()), tx.done]); await d.delete("meta", "squad");
   set({ pending: 0, failed: 0, held: 0, signedOut: false, error: undefined, status: resting() }); wiped.forEach(f => f());
 }
 const wiped = new Set<() => void>();
@@ -105,7 +105,7 @@ async function send(it: OutboxItem): Promise<{ code?: string; status?: number; m
   }
   const q = it.op === "delete"
     ? it.onConflict.split(",").filter(c => c !== "user_id").reduce((b, c) => b.eq(c, it.row[c] as string), sb.from(it.table).delete())
-    : sb.from(it.table).upsert(it.row, { onConflict: it.onConflict });
+    : sb.from(it.table).upsert(it.row, { onConflict: it.onConflict, ignoreDuplicates: it.table === "practice_sessions" }); // a finished session never changes
   const { error, status } = await q;
   return error ? { code: error.code, status, message: `${it.table}: ${error.message}` } : null;
 }
@@ -273,6 +273,13 @@ export async function saveTrack(cert_code: string, data: Track) {
   const row = { cert_code, data, updated_at: now() }; await (await db).put("tracks", row);
   await queue("user_tracks", row, "user_id,cert_code");
 }
+
+/** One line per finished session. It feeds quests and the learner's own XP. Guests' sessions wait here until they sign in. */
+export type SessionRow = { cert_code: string; mode: string; level: number | null; right_count: number; total: number };
+export const saveSession = (s: SessionRow) => queue("practice_sessions", { id: crypto.randomUUID(), ...s, finished_at: now() }, "id");
+/** The last community data seen, for offline use. Removed with the rest of the learner's data. */
+export const getSquad = async () => (await db).get("meta", "squad");
+export const putSquad = async (v: unknown) => { await (await db).put("meta", v, "squad"); };
 
 // ---------- telemetry ----------
 /** Attempt data always stays on the device, and is uploaded only after the learner opts in. */
