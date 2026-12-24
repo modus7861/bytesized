@@ -22,7 +22,7 @@ test("acronyms, certifications and tools keep their official spelling", () => { 
 test("sentences and labels start with a capital", () => { expect([...prose, ...labels].filter(([, s]) => /^[a-z]/.test(s) && !TOOLS.test(s)).map(([id, s]) => `${id}: ${s.slice(0, 50)}`)).toEqual([]); });
 test("nothing shouts", () => { expect([...prose, ...labels].filter(([, s]) => /\b[A-Z]{4,} [A-Z]{4,}\b/.test(s) && !s.includes("OWASP MASVS") && !literal(s)).map(([id, s]) => `${id}: ${s.slice(0, 60)}`)).toEqual([]); });
 test("titles use sentence case", () => {
-  const proper = /^(Wi-Fi|Windows|Linux|Bash|PowerShell|Python|Code|Ethics|Cybersecurity|Framework|Things|Kill|Chain|Model|Top|Bluetooth|Risk|Management|Controls|Connect|Platform|Module|Policy|Suite|Ripper|Debug|Bridge|Toolkit|NetFlow|Trojan|Certified)$/;
+  const proper = /^(Wi-Fi|Windows|Linux|Bash|PowerShell|Python|Code|Ethics|Cybersecurity|Framework|Things|Kill|Chain|Model|Top|Bluetooth|Risk|Management|Controls|Connect|Platform|Module|Policy|Suite|Ripper|Debug|Bridge|Toolkit|NetFlow|Trojan|Certified|Light|Protocol|Pain|Navigator|Privacy|Act)$/;
   expect(labels.filter(([, s]) => s.split(/[\s,?]+/).slice(1).some(w => /^[A-Z][a-z]+$/.test(w) && !proper.test(w))).map(([id, s]) => `${id}: ${s}`)).toEqual([]);
 });
 test("a term keeps its name in the middle of a sentence", () => {

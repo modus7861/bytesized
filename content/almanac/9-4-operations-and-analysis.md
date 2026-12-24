@@ -65,23 +65,23 @@ truth: It tests the running program.
 up: NIST CSF 2.0: Identify
 src: secplus 4.3
 
-## Bug bounty | process | S4.3
+## Bug bounty | process | S4.3 Y2.4
 is: Pays outside researchers who report flaws.
 seen: A company rewards a student for finding a login bypass.
 near: Responsible disclosure; Penetration testing
 myth: Anyone may attack the company in any way.
 truth: There are rules on scope and conduct.
 up: NIST CSF 2.0: Identify
-src: secplus 4.3
+src: secplus 4.3; cysa 2.4
 
-## Responsible disclosure | process | S4.3 P5.4
+## Responsible disclosure | process | S4.3 P5.4 Y2.4
 is: Reports a flaw privately so it can be fixed before it is made public.
 seen: A researcher emails the vendor and agrees to wait 90 days.
 near: Bug bounty
 myth: It means never publishing.
 truth: Details usually come out after a fix or a deadline.
 up: NIST CSF 2.0: Identify
-src: secplus 4.3
+src: secplus 4.3; cysa 2.4
 
 ## Threat feed | tool | S4.3 Y1.4 Y1.3
 is: A stream of fresh data about current threats.
@@ -108,22 +108,22 @@ myth: Everything there is illegal.
 truth: Much is, but it is also a source for spotting leaks.
 src: secplus 4.3; cysa 1.4
 
-## CWE | framework | S4.3
+## CWE | framework | S4.3 Y2.2
 is: A catalog of types of weaknesses.
 seen: A report groups twelve findings under one kind of coding error.
 near: CVE
 myth: It lists specific flaws in specific products.
 truth: That is CVE. This names the kind of mistake.
 up: NIST CSF 2.0: Identify
-src: secplus 4.3
+src: secplus 4.3; cysa 2.2
 
-## SCAP | framework | S4.4
+## SCAP | framework | S4.4 Y2.1
 is: A set of standards that lets tools check systems in the same way.
 seen: Two different scanners read the same policy file and agree.
 near: Security benchmark
 myth: It is a single scanner.
 truth: It is a shared language for scanners and policies.
-src: secplus 4.4
+src: secplus 4.4; cysa 2.1
 
 ## Security benchmark | concept | S4.4 S4.1 C5.4
 is: A published guide to secure settings for a product.
@@ -140,7 +140,7 @@ near: Credentialed scan
 myth: It sees more than installed software.
 truth: It misses laptops that are offline during the scan.
 up: NIST CSF 2.0: Identify
-src: secplus 2.2
+src: secplus 2.2; cysa 2.1
 
 ## SPF | protocol | S4.5 Y1.2 Y1.3
 is: Lists which servers may send mail for a domain.
@@ -241,7 +241,7 @@ near: Order of volatility; Chain of custody
 myth: Copying the files is enough.
 truth: Use a bit-for-bit image, and take short-lived data first.
 up: NIST CSF 2.0: Respond
-src: secplus 4.8
+src: secplus 4.8; cysa 3.3
 
 ## Memorandum of understanding | concept | S5.3
 is: A document that states what parties intend to do together.
@@ -387,7 +387,7 @@ up: MITRE ATT&CK: Command and Control
 src: cysa 1.2
 
 ## Domain generation algorithm | attack | Y1.2
-is: Creates many random domain names so that malware can find its controller.
+is: Creates random-looking domain names in high volume, so malware can find its controller.
 seen: A PC tries 300 nonsense names a day, and nearly all fail.
 near: DNS tunneling; Command and control
 myth: Blocking one name stops it.
@@ -404,19 +404,20 @@ truth: Staff plug things in too. It still needs to go.
 src: cysa 1.2
 
 ## Process anomaly | concept | Y1.2
-is: A program that behaves or starts in an unusual way.
+is: An unknown program, one with an unexpected parent, or one running from a temp folder.
 seen: A spreadsheet app launches PowerShell from a temp folder.
 near: Indicator of attack; Living off the land; Persistence
 myth: The antivirus would have caught it.
 truth: Each part is legitimate. The combination is not.
+src: cysa 1.2
 
 ## Defense evasion | attack | Y1.2 Y3.1
-is: Turns off or avoids security tools.
+is: Disabled antivirus or EDR, cleared logs or tampered security settings.
 seen: The endpoint agent stops minutes before files start changing.
 near: Missing logs; Artifact cleanup
 myth: A stopped agent is only a glitch.
-truth: Treat it as a lead until it is explained.
-up: MITRE ATT&CK: Defense Evasion
+truth: Treat it as a lead until it is explained. In 2026, ATT&CK split this tactic into Stealth and Defense Impairment.
+up: MITRE ATT&CK: Stealth; Defense Impairment
 src: cysa 1.2
 
 ## Cloud audit log | tool | Y1.1 S4.9
@@ -428,7 +429,7 @@ truth: It records actions on the account, not the data itself.
 src: cysa 1.1
 
 ## Zeek | tool | Y1.3
-is: Turns network traffic into detailed, searchable records.
+is: A network analysis framework that produces rich logs of network activity.
 seen: An analyst looks up every certificate a host saw last week.
 near: Suricata; Wireshark; NetFlow
 myth: It blocks attacks.
@@ -437,7 +438,7 @@ up: NIST CSF 2.0: Detect
 src: cysa 1.3
 
 ## Suricata | tool | Y1.3
-is: A signature-based engine that detects or blocks attacks on the network, like Snort.
+is: A signature-based IDS/IPS engine for network traffic, like Snort.
 seen: A rule fires when traffic matches a known exploit.
 near: Zeek; Intrusion detection system; Intrusion prevention system
 myth: It finds brand-new attacks best.
@@ -454,7 +455,7 @@ truth: That is Wireshark, which can open its files.
 src: cysa 1.3
 
 ## Threat intelligence platform | tool | Y1.3 Y1.4
-is: Collects feeds and matches them against your environment.
+is: Aggregates and enriches threat feeds, then matches the indicators against your environment.
 seen: A dashboard shows that a listed address appeared in your logs yesterday.
 near: Threat feed; SIEM
 myth: It is a news site.
@@ -480,7 +481,7 @@ up: NIST CSF 2.0: Detect
 src: cc 5.2; secplus 4.5; cysa 1.3
 
 ## Network detection and response | tool | Y1.3
-is: Watches network traffic for threats that endpoints miss.
+is: Analyzes network traffic to detect threats that bypass the endpoint.
 seen: A printer with no agent is caught talking to a strange server.
 near: EDR; Intrusion detection system
 myth: It needs software on every device.
@@ -546,14 +547,14 @@ truth: Leaders need the strategic view.
 src: cc 5.2; cysa 1.4
 
 ## Confidence level | concept | Y1.4
-is: How sure you are about a source and its claims.
+is: How reliable and credible an intelligence source and its claims are.
 seen: A report says an actor was involved, with moderate certainty.
 myth: A published claim is a fact.
 truth: Rate the source and the evidence before acting.
 src: cysa 1.4
 
 ## Attack surface management | process | Y1.4 Y2.1
-is: Keeps finding and checking everything an attacker could reach.
+is: Continuously discovering and assessing exposed assets, including shadow IT, that attackers could reach.
 seen: A scan finds a forgotten test site from an old campaign.
 near: Asset inventory; Vulnerability scan
 myth: It is done once a year.
@@ -562,7 +563,7 @@ up: NIST CSF 2.0: Identify
 src: cysa 1.4
 
 ## Hunt hypothesis | concept | Y1.4
-is: An educated guess that a threat hunt sets out to test.
+is: An educated guess, such as "an attacker uses this technique here", that is tested against data.
 seen: An analyst asks: if someone used remote tools here, what would the logs show?
 near: Threat hunting
 myth: A hunt begins with an alert.
@@ -577,10 +578,10 @@ near: Runbook; Incident response plan
 myth: It is the same as a runbook.
 truth: A runbook gives detailed steps for one task inside the plan.
 up: NIST CSF 2.0: Respond
-src: secplus 5.1; cysa 1.5
+src: secplus 5.1; cysa 1.5; cysa 3.2
 
 ## Single pane of glass | concept | Y1.5
-is: One screen that brings many tools together.
+is: One consolidated view of data from multiple tools.
 seen: An analyst stops switching between six consoles.
 near: Security dashboard
 myth: It replaces the tools.
@@ -604,7 +605,7 @@ truth: It happens in training. Prompt injection happens in use.
 src: cysa 1.6
 
 ## Adversarial evasion | attack | Y1.6
-is: Shapes input so that an AI gets it wrong.
+is: Inputs designed to make a model classify malicious activity as benign.
 seen: A few extra bytes make malware look harmless to a detector.
 near: Model poisoning; AI prompt injection
 myth: It changes the model.
@@ -627,7 +628,7 @@ truth: Call back on a known number.
 src: cysa 1.6
 
 ## Automation bias | concept | Y1.6
-is: Trusting a tool's answer without checking it.
+is: Trusting AI output without verification, which slowly weakens an analyst's own judgment.
 seen: An analyst closes a case because the summary said it was harmless.
 near: AI hallucination
 myth: Machines are neutral, so checking wastes time.
@@ -635,7 +636,7 @@ truth: Verify against the logs before acting.
 src: cysa 1.6
 
 ## Explainability | concept | Y1.6
-is: Being able to say why an AI made a decision.
+is: Being able to explain why an AI system made a decision, which matters for audits and trust.
 seen: An auditor asks why an account was blocked, and the team can show it.
 myth: A high accuracy score is enough.
 truth: Audits and appeals need reasons.

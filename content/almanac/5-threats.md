@@ -1,33 +1,33 @@
-## Nation-state actor | concept | S2.1 C5.2
+## Nation-state actor | concept | S2.1 C5.2 Y1.4
 is: An attacker backed by a government, usually patient and well funded.
 seen: Intruders stay hidden for a year in an energy firm and take only design documents.
 near: Advanced persistent threat
 myth: Nation-state actors only attack other governments.
 truth: They also target companies, suppliers and research groups that hold something useful.
-src: secplus 2.1
+src: secplus 2.1; cysa 1.4
 
-## Organized crime | concept | S2.1 C5.2
+## Organized crime | concept | S2.1 C5.2 Y1.4
 is: Attackers who run cybercrime as a business, for money.
 seen: A gang offers a help desk to victims who are paying to unlock files.
 myth: Criminal groups are mostly lone teenagers.
 truth: Many are structured businesses with roles, suppliers and customer support.
-src: secplus 2.1
+src: secplus 2.1; cysa 1.4
 
-## Hacktivist | concept | S2.1 C5.2
+## Hacktivist | concept | S2.1 C5.2 Y1.4
 is: An attacker driven by a political or social cause.
 seen: A company's home page is replaced with a protest message about its policies.
 myth: Hacktivists are mainly after money.
 truth: Attention for a cause is the goal, so defacement and leaks are common.
-src: cc 5.2; secplus 2.1
+src: cc 5.2; secplus 2.1; cysa 1.4
 
-## Shadow IT | concept | S2.1 S4.2
+## Shadow IT | concept | S2.1 S4.2 Y1.4
 is: Technology that staff use without the organization's approval.
 seen: A team keeps client files in a personal cloud account because it is easier.
 myth: Shadow IT is always malicious.
 truth: It usually comes from people trying to get work done. It is still a blind spot.
-src: secplus 2.1
+src: secplus 2.1; cysa 1.4
 
-## Phishing | attack | S2.2 C2.3 P4.8 S5.6
+## Phishing | attack | S2.2 C2.3 P4.8 S5.6 Y1.2
 is: Fraudulent messages that trick people into giving information or running something.
 seen: An email about a missed delivery links to a fake sign-in page.
 near: Spear phishing; Vishing; Smishing; Business email compromise
@@ -94,44 +94,44 @@ truth: The vendor itself can be compromised, so updates and components still nee
 up: MITRE ATT&CK: Initial Access
 src: secplus 2.2
 
-## Zero-day | concept | S2.3 P4.1
+## Zero-day | concept | S2.3 P4.1 Y2.2
 is: A flaw exploited before the vendor has a fix.
 seen: Attacks begin on Monday and the vendor's patch arrives on Friday.
 myth: Fast patching protects you from zero-days.
 truth: There is no patch yet. Segmentation, monitoring and least privilege limit the damage.
-src: secplus 2.3
+src: secplus 2.3; cysa 2.2
 
-## SQL injection | attack | S2.3 S2.4 P4.5 Y1.2
+## SQL injection | attack | S2.3 S2.4 P4.5 Y1.2 Y2.2
 is: Sending input that a database runs as part of its query.
 seen: Typing ' OR 1=1 -- into a sign-in form lets a stranger in.
 near: Command injection; Cross-site scripting
 myth: Hiding error messages fixes SQL injection.
 truth: It only makes it quieter. Parameterized queries fix the cause.
 up: OWASP Top 10: Injection
-src: secplus 2.4; cysa 1.2; rc 3.2
+src: secplus 2.4; cysa 1.2; rc 3.2; cysa 2.2
 
-## Cross-site scripting | attack | S2.3 P4.5
+## Cross-site scripting | attack | S2.3 P4.5 Y2.2
 is: Planting script in a page so it runs in other visitors' browsers.
 seen: A comment on a forum sends every reader's session cookie to a stranger.
 near: SQL injection; Command injection; CSRF
 myth: Cross-site scripting attacks the web server's database.
 truth: It runs in the victim's browser. Encoding output is the main defense.
 up: OWASP Top 10: Injection
-src: secplus 2.3; rc 3.2
+src: secplus 2.3; rc 3.2; cysa 2.2
 
-## Buffer overflow | attack | S2.3
+## Buffer overflow | attack | S2.3 Y2.2
 is: Writing more data than memory was set aside for, so it spills into other memory.
 seen: A very long file name crashes a program and then runs the attacker's code.
 myth: Buffer overflows can happen equally in every programming language.
 truth: Languages that check memory bounds prevent most of them. C and C++ leave it to the programmer.
-src: secplus 2.3
+src: secplus 2.3; cysa 2.2
 
-## Race condition | concept | S2.3
+## Race condition | concept | S2.3 Y2.2
 is: A flaw where the result depends on which of two actions finishes first.
 seen: Two withdrawals sent at the same instant both pass the balance check.
 myth: A check just before use is always enough.
 truth: The value can change between the check and the use, known as TOCTOU.
-src: secplus 2.3
+src: secplus 2.3; cysa 2.2
 
 ## Ransomware | attack | S2.4 C5.3 Y3.2
 is: Malware that locks or steals data and demands payment.
@@ -158,15 +158,16 @@ truth: Each account sees only a try or two, so the lockout never triggers.
 up: MITRE ATT&CK: Credential Access
 src: cysa 1.2
 
-## Credential stuffing | attack | S2.4 P4.3
+## Credential stuffing | attack | S2.4 P4.3 Y1.2
 is: Trying usernames and passwords leaked from one site on another.
 seen: After another company's breach, your site sees many correct passwords on the first try.
 near: Password spraying; Brute force
 myth: Credential stuffing works by guessing weak passwords.
 truth: It reuses real leaked pairs, so even a strong password fails if it is reused.
 up: MITRE ATT&CK: Credential Access
+src: cysa 1.2
 
-## Brute force | attack | S2.4 C5.2
+## Brute force | attack | S2.4 C5.2 Y1.2
 is: Trying many passwords against an account until one works.
 seen: One account has 900 failed sign-ins from the same address in five minutes.
 near: Password spraying; Credential stuffing
@@ -199,7 +200,7 @@ seen: Fixes go to ten test machines first, then everywhere by Friday.
 myth: Patches should go to every system the moment they are released.
 truth: Test first and rank by risk. Actively exploited flaws jump the queue.
 up: NIST CSF 2.0: Protect
-src: secplus 2.5; pentest 1.5
+src: secplus 2.5; pentest 1.5; cysa 2.3
 
 ## Application allow list | control | S2.5 S4.1
 is: Only approved programs can run, and everything else is blocked.
@@ -209,14 +210,14 @@ truth: A block list misses anything new. An allow list stops the unknown by defa
 up: NIST CSF 2.0: Protect
 src: secplus 2.5
 
-## Hardening | process | S2.5 S4.1
+## Hardening | process | S2.5 S4.1 Y2.3
 is: Reducing what can be attacked by removing or locking down what is not needed.
 seen: On a new server, unused services are switched off and default passwords replaced.
 near: Configuration baseline
 myth: Default settings are chosen for the best security.
 truth: Defaults are often chosen for easy setup.
 up: NIST CSF 2.0: Protect
-src: secplus 2.5
+src: secplus 2.5; cysa 2.3
 
 ## Threat intelligence | concept | C5.2 Y1.4 Y2.3
 is: Evidence about attackers and their methods that helps you decide what to do.
@@ -224,7 +225,7 @@ seen: A report says a group is targeting hospitals through one VPN product you u
 myth: A long list of bad IP addresses is good threat intelligence.
 truth: Without context it is only data. Intelligence tells you what matters to you and why.
 up: NIST CSF 2.0: Identify
-src: cc 5.2; secplus 4.3; cysa 1.4
+src: cc 5.2; secplus 4.3; cysa 1.4; cysa 2.3
 
 ## Advanced persistent threat | concept | C5.2 Y1.4
 is: A skilled group that gets in quietly and stays for a long time.
@@ -243,30 +244,30 @@ truth: The commands run on the server's operating system, with the application's
 up: MITRE ATT&CK: Execution
 src: rc 3.2
 
-## SSRF | attack | P4.5 P4.6
+## SSRF | attack | P4.5 P4.6 Y2.2
 is: Tricking a server into fetching addresses that the attacker picks, often ones only it can reach.
 seen: An image-by-URL feature is given an internal address and returns cloud credentials.
 near: CSRF
 myth: SSRF makes the victim's browser send the request.
 truth: That is CSRF. In SSRF the server itself makes the request.
-src: rc 3.2
+src: rc 3.2; cysa 2.2
 
-## CSRF | attack | P4.5
+## CSRF | attack | P4.5 Y2.2
 is: Tricking a signed-in user's browser into sending a request they did not intend.
 seen: Visiting a prize page silently changes your email address on another site.
 near: SSRF; Cross-site scripting
 myth: CSRF needs the attacker to steal the session cookie.
 truth: The browser attaches the cookie by itself. Anti-CSRF tokens and SameSite cookies help.
 up: OWASP Top 10: Broken access control
-src: rc 3.2
+src: rc 3.2; cysa 2.2
 
-## IDOR | attack | P4.5
+## IDOR | attack | P4.5 Y2.2
 is: Reaching someone else's record by changing an identifier, because access is not checked.
 seen: Changing invoice=1041 to 1042 in the address shows another customer's invoice.
 myth: Using long random identifiers fixes IDOR.
 truth: They make guessing harder. The fix is checking access on every request.
 up: OWASP Top 10: Broken access control
-src: rc 3.2
+src: rc 3.2; cysa 2.2
 
 ## JWT tampering | attack | P4.5
 is: Altering a signed web token that the server does not verify properly.

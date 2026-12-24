@@ -39,7 +39,7 @@ near: Packet capture
 myth: NetFlow records show what was inside the files that were sent.
 truth: They hold only the facts of the connection. Content needs a packet capture.
 up: NIST CSF 2.0: Detect
-src: secplus 4.4
+src: secplus 4.4; cysa 1.1
 
 ## Packet capture | tool | S4.9 Y1.3 P2.4
 is: A recording of actual network traffic, including its content.
@@ -56,7 +56,7 @@ seen: The laptop's own records show Word starting PowerShell at 9:14.
 near: Log aggregation
 myth: Firewall logs show which program on a laptop made a connection.
 truth: They usually show addresses and ports. The device's own records name the program.
-src: secplus 4.9
+src: secplus 4.9; cysa 1.1
 
 ## Metadata | concept | S4.9
 is: Data about data, such as author, time, place or device.
@@ -65,14 +65,14 @@ myth: Removing the visible text from a file removes all sensitive information.
 truth: Hidden properties can still show the author, location or edit history.
 src: secplus 4.9
 
-## Intrusion prevention system | control | S4.5
+## Intrusion prevention system | control | S4.5 Y1.1
 is: A tool placed in the traffic path that blocks attacks it recognizes.
 seen: A known exploit is dropped in transit before it reaches the server.
 near: Firewall; Web application firewall; Intrusion detection system
 myth: An IDS blocks attacks just like an IPS.
 truth: An IDS only alerts. An IPS is in the path and can block.
 up: NIST CSF 2.0: Protect
-src: secplus 3.2
+src: secplus 3.2; cysa 1.1
 
 ## Intrusion detection system | control | S4.5 Y1.3
 is: A tool that watches traffic or hosts and raises an alert, without blocking.
@@ -92,13 +92,13 @@ truth: It watches behavior over time and lets a team investigate and respond.
 up: NIST CSF 2.0: Detect
 src: cc 5.2; secplus 4.5; cysa 1.3
 
-## DMARC | protocol | S4.5
+## DMARC | protocol | S4.5 Y1.3
 is: An email rule telling receivers what to do when SPF and DKIM checks fail.
 seen: Fake mail using your company's domain is rejected by other providers.
 myth: DMARC stops every phishing email.
 truth: It protects against forged use of your exact domain, not look-alike domains.
 up: NIST CSF 2.0: Protect
-src: secplus 4.5
+src: secplus 4.5; cysa 1.3
 
 ## Mobile device management | control | S4.1
 is: Central control over phones and tablets, including settings and remote wipe.
@@ -115,7 +115,7 @@ near: Penetration testing
 myth: A clean scan proves a system is secure.
 truth: It covers only what the tool knows and can reach. New and logic flaws are missed.
 up: NIST CSF 2.0: Identify
-src: cc 5.5; secplus 4.3
+src: cc 5.5; secplus 4.3; cysa 2.1
 
 ## Credentialed scan | process | Y2.1 S4.3 P3.1
 is: A scan that signs in to the target, so it can see installed software and settings.
@@ -124,14 +124,16 @@ near: Vulnerability scan
 myth: A scan without credentials gives a more complete picture.
 truth: It shows the outsider's view. Signing in finds more, with fewer false alarms.
 up: NIST CSF 2.0: Identify
+src: cysa 2.1
 
 ## Passive scan | process | Y2.1
-is: Learning about systems by listening to traffic instead of probing them.
+is: Only listens to traffic, which is safer for fragile systems but sees less.
 seen: In a factory, a tool lists devices just by watching what they send.
 near: Vulnerability scan; Credentialed scan
 myth: Passive discovery finds every device at once.
 truth: It sees only devices that talk while it listens.
 up: NIST CSF 2.0: Identify
+src: cysa 2.1
 
 ## CVSS | framework | S4.3 Y2.3 Y2.2 P4.1
 is: A 0 to 10 score for how severe a vulnerability is.
@@ -140,7 +142,7 @@ near: EPSS; CVE
 myth: Always fix the highest CVSS score first.
 truth: Severity is not risk. Exposure, active use and the value of the system matter too.
 up: NIST CSF 2.0: Identify
-src: secplus 4.3
+src: secplus 4.3; cysa 2.3
 
 ## EPSS | framework | Y2.3 P4.1
 is: An estimate of how likely a vulnerability is to be exploited in the next 30 days.
@@ -149,6 +151,7 @@ near: CVSS; CVE
 myth: EPSS measures how much damage a flaw would do.
 truth: It estimates likelihood. CVSS describes severity.
 up: NIST CSF 2.0: Identify
+src: cysa 2.3
 
 ## CVE | framework | S4.3 Y2.2 P4.1
 is: A public identifier for one specific known vulnerability.
@@ -157,44 +160,46 @@ near: CVSS; EPSS
 myth: Every weakness in your systems has a CVE number.
 truth: Misconfigurations and flaws in your own software usually do not.
 up: NIST CSF 2.0: Identify
-src: secplus 4.3
+src: secplus 4.3; cysa 2.2
 
-## False positive | concept | Y2.2 S4.3 P3.2
+## False positive | concept | Y2.2 S4.3 P3.2 Y1.3
 is: An alert or finding that turns out not to be real.
 seen: A tool reports an old version, but the vendor had already fixed it without changing the number.
 near: False negative
 myth: False positives are harmless.
 truth: They waste time and teach people to ignore alerts.
-src: secplus 4.3; rc 3.3
+src: secplus 4.3; rc 3.3; cysa 1.3; cysa 2.2
 
-## False negative | concept | Y2.2 P3.2
+## False negative | concept | Y2.2 P3.2 Y1.3
 is: A real problem that the tool failed to report.
 seen: The report was clean, yet a tester found the flaw by hand.
 near: False positive
 myth: False negatives are less serious than false positives.
 truth: They are often worse, because nobody knows there is a problem.
-src: secplus 4.3
+src: secplus 4.3; cysa 1.3; cysa 2.2
 
 ## Remediation validation | process | S4.3 Y2.3 P3.2
 is: Checking that a fix worked, usually by testing again.
 seen: After the patch, the same check is run and the finding is gone.
 myth: A closed ticket means a vulnerability is fixed.
 truth: Only a new test shows it. Patches fail or miss machines.
+src: cysa 2.3
 
-## Exception | process | Y2.4 S4.3
+## Exception | process | Y2.4 S4.3 Y4.1
 is: Documented approval to leave a finding unfixed for a set time.
 seen: A medical device cannot be updated until March, so the owner signs off with an end date.
 near: Risk acceptance; Compensating control
 myth: An approved exception is permanent.
 truth: It should have an owner, an end date and a safeguard meanwhile.
-src: secplus 4.3
+src: secplus 4.3; cysa 4.1; cysa 2.3
 
 ## Service level objective for patching | process | Y2.4 Y4.1
-is: A target time for fixing findings, set by severity.
+is: Target timeframes to fix each severity level, such as critical issues within days.
 seen: Critical findings must be closed in 7 days and medium ones in 60.
 near: Service level agreement
 myth: All findings should share the same deadline.
 truth: Deadlines by severity put effort where the risk is.
+src: cysa 2.3
 
 ## Orchestration | process | S4.7 Y1.5
 is: Connecting several tools and automated steps into one workflow.
@@ -235,10 +240,10 @@ seen: At 3 a.m. a new analyst follows a page titled "Suspicious sign-in".
 myth: Experienced teams do not need runbooks.
 truth: Under stress, people skip steps. Written steps keep the response consistent.
 up: NIST CSF 2.0: Respond
-src: cysa 1.5
+src: cysa 1.5; cysa 3.2
 
 ## Threat hunting | process | Y1.4
-is: Actively searching for intruders that no alert has caught.
+is: A proactive, human-led search for threats that no alert has caught, assuming a breach may already exist.
 seen: With no alarm raised, an analyst tests the idea that someone is abusing remote tools.
 near: Threat intelligence
 myth: Threat hunting starts when an alert fires.
@@ -281,10 +286,11 @@ up: MITRE ATT&CK: Reconnaissance
 src: cysa 1.3
 
 ## Sandbox | tool | Y1.3
-is: An isolated environment where a suspicious file can be run safely.
+is: An isolated environment used to safely run and observe suspicious files or code.
 seen: An attachment is opened in a throwaway machine, which records what it does.
 myth: A file that does nothing in a sandbox is safe.
 truth: Some malware detects the sandbox or waits before acting.
+src: cysa 1.1; cysa 1.3
 
 ## Time synchronization | control | Y1.1 S4.9 S4.4
 is: Keeping clocks on all systems in agreement, usually with NTP.
@@ -294,7 +300,7 @@ truth: Attack steps can be seconds apart. A wrong order gives a wrong story.
 src: secplus 4.4; cysa 1.1
 
 ## AI hallucination | concept | Y1.6
-is: A confident but false answer from an AI system.
+is: Confident but incorrect or invented output from an AI system.
 seen: An assistant cites a vulnerability number that does not exist.
 near: AI prompt injection
 myth: AI summaries of alerts can be sent on without checking.
@@ -302,7 +308,7 @@ truth: They can invent details. A person should check the evidence.
 src: cysa 1.6
 
 ## AI data exposure | concept | Y1.6
-is: Sensitive information leaking through what people put into AI tools.
+is: Sensitive logs or data entered into external AI services, where they may be stored or leak.
 seen: An analyst pastes customer logs into a public chatbot.
 near: Data loss prevention
 myth: Text typed into a public AI tool stays private.
@@ -315,3 +321,4 @@ seen: Two thousand alerts are grouped into 12 cases, with likely ones on top.
 near: SOAR; Alert tuning
 myth: A model trained once keeps working well.
 truth: Attackers and networks change. Models drift and need checking.
+src: cysa 1.6

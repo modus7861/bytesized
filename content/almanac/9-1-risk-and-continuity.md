@@ -38,30 +38,30 @@ myth: Every weakness comes with one.
 truth: Many weaknesses never get a working one, which is why ranking matters.
 src: cc 1.2; secplus 2.3
 
-## Inherent risk | concept | C1.2 S5.2
+## Inherent risk | concept | C1.2 S5.2 Y2.4
 is: The exposure that exists before any controls are in place.
 seen: A team scores a new payment site before adding a firewall, logging or backups.
 near: Residual risk
 myth: It is what is left at the end.
 truth: It is the starting point. What is left after controls has its own name.
-src: cc 1.2
+src: cc 1.2; cysa 2.4
 
-## Residual risk | concept | C1.2 S5.2
+## Residual risk | concept | C1.2 S5.2 Y2.4
 is: The exposure that remains after controls are working.
 seen: After patching and MFA, the team records that a small chance of account theft remains.
 near: Inherent risk; Risk acceptance
 myth: Good controls bring it to zero.
 truth: It never reaches zero. Leadership decides whether what remains is acceptable.
-src: cc 1.2
+src: cc 1.2; cysa 2.4
 
-## Risk tolerance | concept | C1.2 S5.2
+## Risk tolerance | concept | C1.2 S5.2 Y2.4
 is: How far a result may drift from the target before someone must act.
 seen: Leadership accepts up to 2 hours of downtime a month for the portal, and no more.
 near: Risk appetite
 myth: It means the same as risk appetite.
 truth: Appetite is the total risk a company will take on. This sets the limit around one target.
 up: NIST CSF 2.0: Govern
-src: cc 1.2; secplus 5.2
+src: cc 1.2; secplus 5.2; cysa 2.4
 
 ## Qualitative risk assessment | process | C1.2 S5.2
 is: Ranks risks with words or scales, such as low, medium and high.
@@ -89,21 +89,21 @@ myth: It is how often the incident happens.
 truth: Frequency is the annualized rate of occurrence. This one is a percentage of value.
 src: cc 1.2; secplus 4.3
 
-## Single loss expectancy | concept | C1.2 S5.2
+## Single loss expectancy | concept | C1.2 S5.2 Y2.4
 is: The money lost each time an incident happens: asset value times exposure factor.
 seen: One server room fire would cost 50,000 of a 200,000 room.
 near: Annualized loss expectancy; Exposure factor
 myth: It already covers a whole year.
 truth: It covers one event. Multiply by the yearly rate to get the annual figure.
-src: cc 1.2; secplus 5.2
+src: cc 1.2; secplus 5.2; cysa 2.4
 
-## Annualized rate of occurrence | concept | C1.2 S5.2
+## Annualized rate of occurrence | concept | C1.2 S5.2 Y2.4
 is: How many times an incident is expected to happen in a year.
 seen: Records show the branch loses power about once every two years, so the figure is 0.5.
 near: Exposure factor; Annualized loss expectancy
 myth: It must be a whole number.
 truth: Rare events give fractions. Once in ten years is 0.1.
-src: cc 1.2; secplus 5.2
+src: cc 1.2; secplus 5.2; cysa 2.4
 
 ## Guideline | concept | C1.3 S5.1
 is: Recommended advice that leaves room for judgment.
@@ -123,29 +123,29 @@ truth: It covers systems, accounts, devices and data.
 up: NIST CSF 2.0: Govern
 src: cc 1.3; secplus 5.1; cysa 1.6
 
-## GDPR | framework | C1.3 S5.4 P1.1
+## GDPR | framework | C1.3 S5.4 P1.1 Y2.4
 is: The European law that protects personal data and gives people rights over it.
 seen: A company in Manila must answer when a customer in Spain asks for a copy of their data.
 near: HIPAA; Regulation
 myth: It only applies to companies based in Europe.
 truth: It follows the people. Handling EU residents' data can bring a foreign company into scope.
-src: cc 1.3; secplus 5.4; pentest 1.1; rc 7.2
+src: cc 1.3; secplus 5.4; pentest 1.1; rc 7.2; cysa 2.4
 
-## HIPAA | framework | C1.3 S5.4 P1.1
+## HIPAA | framework | C1.3 S5.4 P1.1 Y2.4
 is: The US law that protects patient health information.
 seen: An American clinic must limit who can open patient charts.
 near: GDPR; Protected health information; Regulation
 myth: It covers all personal data in the US.
 truth: It covers health information held by certain organizations and their partners.
-src: cc 1.3; pentest 1.1; rc 7.2
+src: cc 1.3; pentest 1.1; rc 7.2; cysa 2.4
 
-## PCI DSS | framework | C1.3 S5.4 P1.1
+## PCI DSS | framework | C1.3 S5.4 P1.1 Y2.4
 is: The contract-based standard for anyone who handles payment card data.
 seen: An online shop must get a yearly penetration test because it processes cards.
 near: Regulation
 myth: It is a government law.
 truth: It is an industry requirement, enforced through contracts with banks and card brands.
-src: cc 1.3; pentest 1.1; rc 7.2
+src: cc 1.3; pentest 1.1; rc 7.2; cysa 2.4
 
 ## ISO/IEC 27001 | framework | C1.3 C2.1 S5.1 P1.1
 is: The certifiable international standard for running a security management system.
@@ -163,13 +163,13 @@ myth: It is another name for the CSF.
 truth: The CSF describes outcomes. This one is a step-by-step process for a system.
 src: cc 1.3
 
-## CIS Controls | framework | C1.3 S4.1
+## CIS Controls | framework | C1.3 S4.1 Y2.4
 is: A ranked list of 18 practical safeguards, grouped by how mature an organization is.
 seen: A small office starts with the first group: know your devices, software and accounts.
 near: Security benchmark
 myth: Every company must do all of them at once.
 truth: Implementation groups let a small team begin with the essentials.
-src: cc 1.3
+src: cc 1.3; cysa 2.4
 
 ## COBIT | framework | C2.1 S5.1
 is: A framework that separates governing IT from managing it.
@@ -180,29 +180,29 @@ truth: It is about oversight and goals, not settings.
 up: NIST CSF 2.0: Govern
 src: cc 2.1
 
-## Deterrent control | control | C1.4 S1.1
+## Deterrent control | control | C1.4 S1.1 Y2.4
 is: Discourages someone from trying in the first place.
 seen: A sign at the gate warns that the area is under camera surveillance.
 near: Preventive control; Directive control
 myth: It physically stops an intruder.
 truth: It only changes their mind. Stopping them is the preventive control's job.
-src: secplus 1.1
+src: secplus 1.1; cysa 2.4
 
-## Corrective control | control | C1.4 S1.1
+## Corrective control | control | C1.4 S1.1 Y2.4
 is: Fixes damage and removes the cause after an incident.
 seen: A team wipes an infected laptop and closes the hole that let the malware in.
 near: Recovery control
 myth: It works before the attack.
 truth: It acts afterward. Preventive controls act before.
-src: secplus 1.1
+src: secplus 1.1; cysa 2.4
 
-## Directive control | control | C1.4 S1.1
+## Directive control | control | C1.4 S1.1 Y2.4
 is: Tells people what they must do.
 seen: A posted procedure says visitors must be escorted at all times.
 near: Deterrent control; Policy; Administrative control
 myth: It enforces itself.
 truth: It relies on people following it, so it needs other controls beside it.
-src: secplus 1.1
+src: secplus 1.1; cysa 2.4
 
 ## Recovery control | control | C1.4
 is: Brings operations back after a severe disruption.
@@ -374,13 +374,13 @@ truth: A fully synced copy is a hot site.
 up: NIST CSF 2.0: Recover
 src: cc 2.2
 
-## Snapshot | concept | S3.4
+## Snapshot | concept | S3.4 Y3.3
 is: A picture of a system or its data at one moment.
 seen: Before a risky update, an admin saves the state of the virtual machine.
 near: Replication
 myth: It replaces backups.
 truth: It often sits on the same storage, so one failure can take both.
-src: secplus 3.4
+src: secplus 3.4; cysa 3.3
 
 ## Replication | process | S3.4 C2.2
 is: Keeps copying data to another system so that it stays current.

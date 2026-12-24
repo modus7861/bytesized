@@ -77,12 +77,12 @@ myth: A signed secrecy agreement comes first.
 truth: The law overrides the contract.
 src: pentest 1.2
 
-## Secure report delivery | process | P1.2 P1.4
+## Secure report delivery | process | P1.2 P1.4 Y4.1
 is: Sends a test report only through protected channels.
 seen: A report goes to a client portal that requires MFA.
 myth: Plain email to the right person is fine.
 truth: The report is a map for attackers.
-src: pentest 1.2
+src: pentest 1.2; cysa 4.1
 
 ## Goal reprioritization | process | P1.2
 is: Changes the aim of a test partway through, with agreement.
@@ -213,7 +213,7 @@ seen: A report lists 60 missing patches across 20 servers.
 near: Nikto; Metasploit
 myth: It proves that each flaw can be exploited.
 truth: It reports likely flaws. Someone must confirm them.
-src: secplus 4.4; rc 3.1
+src: secplus 4.4; rc 3.1; cysa 2.1
 
 ## Local file inclusion | attack | P4.5
 is: Makes a site load a file from its own server.
@@ -523,10 +523,10 @@ myth: It works without permission rules.
 truth: It needs the same written approval as any other attack.
 src: rc 8.1
 
-## Public storage bucket | concept | P4.6 Y1.2
+## Public storage bucket | concept | P4.6 Y1.2 Y2.2
 is: Cloud storage that anyone on the internet can open.
 seen: A web address lists thousands of scanned IDs with no login.
 near: Overly permissive IAM role
 myth: A hard-to-guess name protects it.
 truth: Names are guessed by tools all day.
-src: rc 6.2
+src: rc 6.2; cysa 2.2; cysa 1.2

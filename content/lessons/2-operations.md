@@ -141,7 +141,7 @@ point: Passkeys resist phishing because they work only on the real site.
 point: Vaults hold privileged passwords and change them after use.
 src: secplus 4.6
 
-## Letting software do the work | S4.7 Y1.5
+## Letting software do the work | S4.7
 model: Automate what is frequent, clear and easy to reverse. Keep people on what is rare, unclear or destructive.
 flow: Pick a repeated task > Write the steps down > Automate with limits > Watch the results > Widen it slowly
 trap: Automation is one task. Orchestration links many tasks across tools.
@@ -150,9 +150,9 @@ point: Automation saves time, but one failed platform can stop many processes.
 point: A playbook is the plan for an incident. A runbook has the detailed steps for a task.
 point: Undocumented scripts become technical debt.
 point: Enrichment adds context so that people decide faster.
-src: secplus 4.7; cysa 1.5
+src: secplus 4.7
 
-## Handling an incident | S4.8 Y3.2
+## Handling an incident | S4.8
 model: Stop the spread, remove the cause, restore service, then learn. Skipping ahead lets the attacker back in.
 flow: Preparation > Detection > Analysis > Containment > Eradication > Recovery > Lessons learned
 trap: Isolate a machine from the network, but leave it on. Memory holds evidence.

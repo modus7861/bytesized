@@ -73,7 +73,7 @@ truth: Use the recipient's public key. Your private key is for signing.
 up: NIST CSF 2.0: Protect
 src: cc 5.1; secplus 1.4
 
-## Hashing | concept | C5.1 S1.4
+## Hashing | concept | C5.1 S1.4 Y1.3
 is: Turning data into a fixed-length fingerprint that cannot be reversed.
 seen: A downloaded file's SHA-256 value is compared with the one on the publisher's page.
 myth: Hashing is a kind of encryption you can decrypt with a key.
@@ -141,14 +141,14 @@ seen: When a flaw is announced, the team knows in minutes which 14 machines are 
 myth: An inventory is only needed by accounting.
 truth: You cannot patch, watch or protect something you do not know you have.
 up: NIST CSF 2.0: Identify
-src: cc 5.4
+src: cc 5.4; cysa 2.1
 
-## End of life | concept | C5.4 S4.2 S2.3
+## End of life | concept | C5.4 S4.2 S2.3 Y2.2
 is: The point when a vendor stops supporting a product, so no more fixes arrive.
 seen: A flaw is found in an old operating system and no patch will ever come.
 myth: Unsupported software is safe if it still works well.
 truth: New flaws keep being found, and they stay open for good.
-src: cc 5.4; secplus 2.3
+src: cc 5.4; secplus 2.3; cysa 2.2
 
 ## Configuration baseline | control | C5.4 S4.1 Y2.4
 is: An approved, documented secure setup that systems are compared against.

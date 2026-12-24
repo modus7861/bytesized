@@ -67,3 +67,5 @@ Between `ask` and `why`, by type:
 - Every level, checkpoint and Retention Exam holds 5 to 10 questions, uses all eight formats, and uses none more than twice.
 
 Write in our own words. Never copy real exam questions or the publishers' documents.
+
+CySA+ is the one exception, at the project owner's request. Its definitions, lessons and takeaways may keep about half of the wording of the project's own CySA+ study notes (`cysa`). The other exams stay paraphrased, so do not put that wording into a definition that lists another exam.

@@ -38,13 +38,13 @@ truth: Permissions are attached to roles. Users are placed in roles.
 up: NIST CSF 2.0: Protect
 src: cc 3.2; secplus 1.2; pentest 1.5
 
-## Least privilege | concept | C3.2 S2.5
+## Least privilege | concept | C3.2 S2.5 Y2.4
 is: Giving only the access needed for the job, and no more.
 seen: An intern who writes one report can read one folder.
 myth: Trusted senior staff should have full access to save time.
 truth: Any account can be stolen. Its rights decide how bad that is.
 up: NIST CSF 2.0: Protect
-src: cc 3.2; secplus 2.5
+src: cc 3.2; secplus 2.5; cysa 2.4
 
 ## Separation of duties | control | C3.2
 is: Splitting a sensitive task so no single person can complete it alone.
@@ -107,7 +107,7 @@ truth: The partner verifies its own users and sends a signed statement. No passw
 up: NIST CSF 2.0: Protect
 src: secplus 4.6; cysa 1.1
 
-## Privileged access management | control | S4.6
+## Privileged access management | control | S4.6 Y1.1
 is: Tight control over powerful accounts, such as vaulting and time limits.
 seen: An engineer checks out an admin password for 30 minutes while the session is recorded.
 myth: Administrators should use their admin account for email too.
@@ -140,7 +140,7 @@ truth: Silence can mean open or filtered. A closed port often answers with an IC
 up: OSI model: Layer 4, Transport
 src: cc 4.1
 
-## VPN | control | C4.1 S3.2
+## VPN | control | C4.1 S3.2 Y1.1
 is: An encrypted tunnel across a network you do not trust.
 seen: An employee in a cafe reaches the office network through a protected link.
 myth: A VPN makes a user safe from malware and phishing.
@@ -170,7 +170,7 @@ myth: Industrial systems should be patched the day a fix comes out.
 truth: Safety and uptime come first. Changes are tested and scheduled, and isolation covers the gap.
 src: cc 4.1; secplus 3.1
 
-## Network segmentation | control | C4.2 S2.5 S3.2
+## Network segmentation | control | C4.2 S2.5 S3.2 Y1.1
 is: Dividing a network so trouble in one part cannot easily spread.
 seen: Card terminals sit on their own network, away from guest Wi-Fi.
 near: VLAN
@@ -188,19 +188,19 @@ truth: Traffic between VLANs must pass a router or firewall, where it can be fil
 up: OSI model: Layer 2, Data link
 src: cc 4.2
 
-## DMZ | control | C4.2 S3.2
+## DMZ | control | C4.2 S3.2 Y1.1
 is: A buffer network for public servers, kept apart from the internal one.
 seen: The public website is reachable from outside, but it cannot open the staff database.
 myth: Servers in a DMZ are trusted like internal ones.
 truth: They face the internet, so the internal network should treat them with suspicion.
-src: cc 4.2; secplus 3.2
+src: cc 4.2; secplus 3.2; cysa 1.1
 
-## Shared responsibility model | concept | C4.3 S3.1 P4.6
+## Shared responsibility model | concept | C4.3 S3.1 P4.6 Y1.1
 is: The split of security duties between a cloud provider and its customer.
 seen: The provider guards the building, but a customer left its storage open to everyone.
 myth: Moving to the cloud makes security the provider's job.
 truth: The customer always keeps some duties, such as its data and who can access it.
-src: cc 4.3; secplus 3.1
+src: cc 4.3; secplus 3.1; cysa 1.1
 
 ## IaaS | concept | C4.3
 is: Renting servers, storage and networks, and running your own operating systems on them.
@@ -233,12 +233,12 @@ myth: Hybrid cloud means using two public providers.
 truth: That is multicloud. Hybrid joins private and public environments.
 src: cc 4.3; secplus 3.1
 
-## Container | tool | S3.1 P4.6
+## Container | tool | S3.1 P4.6 Y1.1
 is: A packaged application that shares the host's operating system kernel.
 seen: A developer ships an app with its libraries, and it starts in a second on any host.
 myth: A container isolates as strongly as a virtual machine.
 truth: Containers share the host's kernel, so a kernel flaw can affect them all.
-src: secplus 3.1
+src: secplus 3.1; cysa 1.1
 
 ## Internet of Things | concept | S3.1 C4.1 P4.9
 is: Everyday devices with network connections, often with weak or fixed settings.
@@ -248,7 +248,7 @@ myth: Small smart devices are not worth attacking.
 truth: They can be a foothold into the network or part of a botnet.
 src: cc 4.1; secplus 3.1
 
-## SASE | concept | S3.2
+## SASE | concept | S3.2 Y1.1
 is: Networking and security delivered together from the cloud, close to each user.
 seen: Remote staff connect to a nearby cloud service that filters and routes all their traffic.
 near: VPN
@@ -256,18 +256,18 @@ myth: SASE is a stronger kind of office firewall box.
 truth: It is a cloud-delivered service that combines wide-area networking with security checks.
 src: secplus 3.2; cysa 1.1
 
-## Jump server | control | S3.2 S4.6
+## Jump server | control | S3.2 S4.6 Y1.1
 is: A hardened host that administrators must pass through to reach sensitive systems.
 seen: Nobody can reach the database servers without first signing in to one watched machine.
 myth: A jump server is a spare used when the main one fails.
 truth: That is a standby. A jump server is a controlled gateway for administration.
 src: secplus 3.2; cysa 1.1
 
-## Web application firewall | control | S3.2 P1.5 S4.5
+## Web application firewall | control | S3.2 P1.5 S4.5 Y1.1
 is: A filter for web requests that blocks attacks such as SQL injection.
 seen: A form entry containing database commands is stopped before the site sees it.
 near: Firewall; Intrusion prevention system
 myth: With a WAF in place, developers need not fix injection flaws.
 truth: It is an extra layer that can be bypassed. The code still needs the fix.
 up: NIST CSF 2.0: Protect
-src: secplus 3.2; pentest 1.5
+src: secplus 3.2; pentest 1.5; cysa 1.1

@@ -135,13 +135,13 @@ myth: It includes your private key.
 truth: The private key never leaves you.
 src: secplus 1.4
 
-## Self-signed certificate | concept | S1.4
+## Self-signed certificate | concept | S1.4 Y2.2
 is: A certificate signed by its own owner instead of a trusted authority.
 seen: A test server makes the browser warn that the issuer is unknown.
 near: Root of trust; Certificate authority
 myth: It does not encrypt.
 truth: It encrypts, but nobody vouches for who is on the other end.
-src: secplus 1.4
+src: secplus 1.4; cysa 2.2
 
 ## Wildcard certificate | concept | S1.4
 is: One certificate that covers a domain's subdomains.
@@ -284,21 +284,21 @@ myth: It is only for beginners.
 truth: It keeps experts consistent too, above all under pressure.
 src: secplus 1.3
 
-## Legacy application | concept | S1.3 S2.3 C5.4
+## Legacy application | concept | S1.3 S2.3 C5.4 Y2.3
 is: Old software still in use that is hard to update.
 seen: A payroll program runs only on an operating system from 2009.
 near: End of life
 myth: Old and working means safe.
 truth: If fixes no longer come, isolate it and plan to replace it.
-src: secplus 1.3
+src: secplus 1.3; cysa 2.3
 
-## Unskilled attacker | concept | S2.1 C5.2
+## Unskilled attacker | concept | S2.1 C5.2 Y1.4
 is: Someone who attacks with ready-made tools and little know-how.
 seen: A teenager runs a downloaded script against random websites.
 near: Hacktivist
 myth: They are harmless.
 truth: Public tools work well against unpatched systems.
-src: secplus 2.1
+src: secplus 2.1; cysa 1.4
 
 ## Cyber espionage | concept | S2.1 C5.2
 is: Secretly stealing information for a government or a competitor.
@@ -493,14 +493,14 @@ myth: The attacker must know the password.
 truth: They only need to repeat what was captured. One-time values stop it.
 src: secplus 2.4
 
-## Directory traversal | attack | S2.4 P4.5 Y1.2
+## Directory traversal | attack | S2.4 P4.5 Y1.2 Y2.2
 is: Uses paths such as ../ to read files outside the web folder.
 seen: A log shows a request for ../../etc/passwd.
 near: Local file inclusion; Command injection
 myth: It needs a login.
 truth: A badly checked file name is enough.
 up: OWASP Top 10: Broken access control
-src: secplus 2.4
+src: secplus 2.4; cysa 2.2
 
 ## Account lockout | concept | S2.4 Y1.2
 is: An account blocked after too many failed logins.

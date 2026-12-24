@@ -68,33 +68,33 @@ myth: A vulnerability always means the system has been attacked.
 truth: It is only a weakness. Nothing has happened until a threat uses it.
 src: cc 1.2; secplus 2.3
 
-## Risk mitigation | process | C1.2 S5.2 P1.5
+## Risk mitigation | process | C1.2 S5.2 P1.5 Y2.4
 is: Adding controls to make a risk less likely or less harmful.
 seen: After repeated account takeovers, a company turns on multifactor sign-in.
 myth: Mitigation removes a risk completely.
 truth: Controls reduce risk. What is left over is called residual risk.
-src: cc 1.2
+src: cc 1.2; cysa 2.4
 
-## Risk transfer | process | C1.2 S5.2
+## Risk transfer | process | C1.2 S5.2 Y2.4
 is: Shifting the financial impact of a risk to another party.
 seen: A company buys insurance that pays out after a data breach.
 myth: Transferring a risk also hands over the responsibility for it.
 truth: An insurer may pay some of the cost, but the organization stays accountable.
-src: cc 1.2; secplus 5.2
+src: cc 1.2; secplus 5.2; cysa 2.4
 
-## Risk acceptance | process | C1.2 S5.2 Y2.4
+## Risk acceptance | process | C1.2 S5.2 Y2.4 Y2.3
 is: Choosing to live with a risk because treating it costs more than it is worth.
 seen: An owner signs a note agreeing to run an old printer that handles nothing sensitive.
 myth: Ignoring a risk counts as accepting it.
 truth: Acceptance is a recorded decision by someone with the authority to make it.
-src: cc 1.2
+src: cc 1.2; cysa 2.3; cysa 4.1
 
-## Risk avoidance | process | C1.2 S5.2
+## Risk avoidance | process | C1.2 S5.2 Y2.4
 is: Stopping the activity that creates a risk.
 seen: A firm cancels a plan to store card numbers, so there is nothing to steal.
 myth: Avoidance means adding a firewall in front of the risky system.
 truth: That is mitigation. Avoidance means not doing the risky thing at all.
-src: cc 1.2
+src: cc 1.2; cysa 2.4
 
 ## Policy | concept | C1.3 S5.1
 is: A high-level statement from leadership of what must be done.
@@ -148,26 +148,26 @@ myth: A camera is a technical control because it uses electronics.
 truth: Cameras protect a physical space, so they are normally classed as physical controls.
 src: cc 1.4; pentest 1.5
 
-## Preventive control | control | C1.4 S1.1
+## Preventive control | control | C1.4 S1.1 Y2.4
 is: Stops an unwanted event before it happens.
 seen: A door stays locked unless a valid badge is presented.
 myth: An alarm is a preventive control because it scares intruders.
 truth: An alarm mainly detects. It tells you something is happening rather than blocking it.
-src: secplus 1.1
+src: secplus 1.1; cysa 2.4
 
-## Detective control | control | C1.4 S1.1
+## Detective control | control | C1.4 S1.1 Y2.4
 is: Finds and reports an unwanted event during or after it happens.
 seen: A nightly report lists every failed sign-in for someone to check.
 myth: Reading logs prevents attacks.
 truth: Logs help you notice an attack. Something else has to stop it.
-src: secplus 1.1
+src: secplus 1.1; cysa 2.4
 
-## Compensating control | control | S1.1 Y2.4 P1.5
+## Compensating control | control | S1.1 Y2.4 P1.5 Y2.3
 is: An alternative safeguard used when the preferred one is not possible.
 seen: A machine that cannot be patched is moved to its own isolated network.
 myth: A compensating control means the original requirement can be forgotten.
 truth: It stands in for the requirement and must give similar protection, usually with a review date.
-src: secplus 4.3
+src: secplus 4.3; cysa 2.3
 
 ## Due care | concept | C1.5 C1.3
 is: Acting as a reasonable person would to protect others.
@@ -208,12 +208,12 @@ myth: Zero trust means nobody is ever given access.
 truth: Access is given, but only after checking each request, and only for what is needed.
 src: cc 4.2; secplus 1.2; cysa 1.1
 
-## Defense in depth | concept | C4.2 S3.2
+## Defense in depth | concept | C4.2 S3.2 Y2.4
 is: Several layers of protection, so one failure does not expose everything.
 seen: An attacker gets past the firewall but is stopped by sign-in checks, then by encryption.
 myth: Two firewalls of the same make in a row are the best form of layered defense.
 truth: The same flaw could defeat both. Layers work best when they are different kinds of control.
-src: cc 4.2
+src: cc 4.2; cysa 2.4
 
 ## Honeypot | tool | S1.2 Y1.4
 is: A decoy system built to attract attackers and study them.
@@ -238,12 +238,12 @@ myth: Impact analysis is done after a change to see what broke.
 truth: It happens before approval, so the decision is made with the consequences in view.
 src: secplus 1.3
 
-## Backout plan | process | S1.3
+## Backout plan | process | S1.3 Y2.3
 is: Prepared steps for returning to the previous state if a change fails.
 seen: An update breaks printing, and the team restores the old version in ten minutes.
 myth: A tested change does not need a way back.
 truth: Tests miss things. A way back limits the damage when they do.
-src: secplus 1.3
+src: secplus 1.3; cysa 2.3
 
 ## Version control | tool | S1.3
 is: Keeping a history of changes so any earlier state can be seen or restored.
@@ -252,9 +252,9 @@ myth: Version control is only for program code.
 truth: It also suits configurations, documents and diagrams.
 src: cc 5.4; secplus 1.3
 
-## Maintenance window | process | S1.3
+## Maintenance window | process | S1.3 Y2.3
 is: An agreed time for changes, when disruption does the least harm.
 seen: The router upgrade is booked for 2 a.m. on Sunday.
 myth: Changes made in a maintenance window do not need approval.
 truth: The window sets when a change happens. Approval decides whether it happens.
-src: secplus 1.3
+src: secplus 1.3; cysa 2.3

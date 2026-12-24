@@ -46,14 +46,14 @@ truth: Plain traffic is readable. LDAPS on port 636 adds TLS.
 up: OSI model: Layer 7, Application
 src: cc 3.1; secplus 4.6; cysa 1.1
 
-## Passkey | control | C2.3 C3.1 S4.6
+## Passkey | control | C2.3 C3.1 S4.6 Y1.1
 is: A sign-in key kept on your device that works only on the real site.
 seen: A fake login page asks for the credential, and the phone offers nothing.
 near: Passphrase; Multifactor authentication
 myth: It is a longer password.
 truth: There is no secret to type, so there is nothing to phish.
 up: NIST CSF 2.0: Protect
-src: cc 2.3; secplus 4.6
+src: cc 2.3; secplus 4.6; cysa 1.1
 
 ## Just-in-time access | control | C3.2 S4.6 Y1.1
 is: Gives high-level rights only when needed and removes them afterward.
@@ -64,13 +64,13 @@ truth: The point is that nobody keeps standing admin rights.
 up: NIST CSF 2.0: Protect
 src: cysa 1.1
 
-## Need to know | concept | C3.2
+## Need to know | concept | C3.2 Y4.2
 is: Limits records to people whose current work requires them.
 seen: Two agents hold the same clearance, but only one can open the case file.
 near: Least privilege; Mandatory access control
 myth: A high enough rank opens everything.
 truth: Clearance is not enough. The task must require it.
-src: cc 3.2
+src: cc 3.2; cysa 4.2
 
 ## Implicit deny | concept | C3.2 S4.5 C4.1
 is: Blocks anything that no rule allows.
@@ -105,7 +105,7 @@ near: Privileged access management; Secrets management
 myth: It is a browser's saved password list.
 truth: It adds approval, rotation and a record of who used what.
 up: NIST CSF 2.0: Protect
-src: secplus 4.6
+src: secplus 4.6; cysa 1.1
 
 ## Ephemeral credential | concept | S4.6
 is: A credential that expires on its own soon after it is issued.
@@ -120,7 +120,7 @@ is: An identity used by software instead of a person.
 seen: A backup tool signs in every night with an account nobody has reviewed in years.
 myth: It is safe because no human uses it.
 truth: These accounts often hold too many rights and are rarely checked.
-src: cc 3.1
+src: cc 3.1; cysa 1.1
 
 ## Conditional access | control | Y1.1 S4.6
 is: Decides each sign-in by context, such as device health, place and risk.
@@ -129,6 +129,7 @@ near: Attribute-based access control; Multifactor authentication
 myth: It runs once, when the account is made.
 truth: It checks every sign-in, and conditions can change the answer.
 up: NIST CSF 2.0: Protect
+src: cysa 1.1
 
 ## Biometrics | concept | C1.1 S4.6
 is: Proof of identity from a body trait or behavior.

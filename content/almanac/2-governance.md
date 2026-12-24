@@ -29,23 +29,23 @@ myth: The NIST Cybersecurity Framework is a law that every company must follow.
 truth: It is voluntary for most organizations, though some contracts and agencies require it.
 src: cc 2.1
 
-## Business continuity plan | process | C2.2 S3.4 S5.1
+## Business continuity plan | process | C2.2 S3.4 S5.1 Y3.2
 is: How the business keeps its key work going during a disruption.
 seen: With the office flooded, staff take orders by phone from another site.
 near: Disaster recovery plan
 myth: Business continuity is about restoring servers.
 truth: Restoring technology is disaster recovery. Continuity keeps the business working meanwhile.
 up: NIST CSF 2.0: Recover
-src: cc 2.2
+src: cc 2.2; cysa 3.2
 
-## Disaster recovery plan | process | C2.2 S3.4 S5.1
+## Disaster recovery plan | process | C2.2 S3.4 S5.1 Y3.2
 is: How IT systems and data are restored after a major disruption.
 seen: Engineers rebuild the failed data center from last night's copies.
 near: Business continuity plan
 myth: A recovery plan works as long as it is written down.
 truth: Plans that are never tested often fail. Testing finds the gaps.
 up: NIST CSF 2.0: Recover
-src: secplus 5.1
+src: secplus 5.1; cysa 3.2
 
 ## Business impact analysis | process | C2.2 S5.2
 is: Finding which activities matter most and what losing them would cost over time.
@@ -55,23 +55,23 @@ truth: It measures the effect of losing an activity, whatever the cause.
 up: NIST CSF 2.0: Identify
 src: cc 2.2; secplus 5.2; pentest 1.2
 
-## RTO | concept | C2.2 S5.2 S3.4
+## RTO | concept | C2.2 S5.2 S3.4 Y3.2
 is: Recovery time objective: how quickly a system must be working again.
 seen: The booking system must be back within four hours of failing.
 near: RPO
 myth: RTO says how much data you can afford to lose.
 truth: That is RPO. RTO is about time until the service is back.
 up: NIST CSF 2.0: Recover
-src: cc 2.2; secplus 3.4
+src: cc 2.2; secplus 3.4; cysa 3.2
 
-## RPO | concept | C2.2 S5.2 S3.4
+## RPO | concept | C2.2 S5.2 S3.4 Y3.2
 is: Recovery point objective: how much recent data you can afford to lose, measured in time.
 seen: Copies are taken every hour because losing more than an hour of orders is unacceptable.
 near: RTO
 myth: A shorter RPO needs fewer backups.
 truth: It needs more frequent ones, because less data may be lost between them.
 up: NIST CSF 2.0: Recover
-src: cc 2.2; secplus 3.4
+src: cc 2.2; secplus 3.4; cysa 3.2
 
 ## Security awareness training | control | C2.3 S5.6 P4.8
 is: Teaching people to notice and report threats in their daily work.
@@ -127,37 +127,37 @@ is: A live summary of key measures for a particular audience.
 seen: Executives open one screen with five numbers and a trend for each.
 myth: Every audience should see the same dashboard.
 truth: Leaders need trends and business impact. Analysts need detail they can act on.
-src: cc 2.4
+src: cc 2.4; cysa 4.1
 
 ## Trend analysis | process | C2.4 Y4.1
 is: Comparing measures over time to see their direction.
 seen: This quarter's click rate is set beside the last four quarters.
 myth: One month's number is enough to judge a program.
 truth: A single figure can be noise. Direction over time is more meaningful.
-src: cc 2.4
+src: cc 2.4; cysa 4.1
 
-## Risk register | tool | S5.2 C2.4 C1.2
+## Risk register | tool | S5.2 C2.4 C1.2 Y2.4
 is: A list of known risks with their owner, rating and treatment.
 seen: Each line of a shared list names a threat, a score and a responsible person.
 myth: Once a risk is on the register it has been dealt with.
 truth: Listing it only records it. The owner still has to act and review.
 up: NIST CSF 2.0: Identify
-src: cc 1.2; secplus 5.2
+src: cc 1.2; secplus 5.2; cysa 2.4
 
-## Annualized loss expectancy | concept | S5.2
+## Annualized loss expectancy | concept | S5.2 Y2.4
 is: Expected yearly cost of a risk: the loss from one event times how often it happens a year.
 seen: A $10,000 outage expected twice a year is budgeted at $20,000.
 myth: ALE is the cost of a single incident.
 truth: That is single loss expectancy, SLE. ALE multiplies it by the yearly rate, ARO.
-src: secplus 5.2
+src: secplus 5.2; cysa 2.4
 
-## Risk appetite | concept | S5.2
+## Risk appetite | concept | S5.2 Y2.4
 is: How much risk an organization is willing to take to reach its goals.
 seen: A startup's leaders agree to move fast and accept some outages.
 myth: Every organization should aim for zero risk.
 truth: Zero risk is not achievable. Leaders choose a level that suits their goals.
 up: NIST CSF 2.0: Govern
-src: cc 1.2; secplus 5.2
+src: cc 1.2; secplus 5.2; cysa 2.4
 
 ## Data owner | concept | S5.1 S3.3 S4.2
 is: The senior person accountable for a set of data and its classification.
@@ -235,13 +235,13 @@ truth: Internal reviews find problems earlier and keep controls working in betwe
 up: NIST CSF 2.0: Govern
 src: secplus 5.5
 
-## Penetration testing | process | S5.5 C5.5
+## Penetration testing | process | S5.5 C5.5 Y2.1
 is: An authorized, simulated attack that shows what a real attacker could achieve.
 seen: With written permission, a hired team breaks in and reports how.
 myth: A vulnerability scan and a penetration test are the same.
 truth: A scan lists possible weaknesses. A test exploits them, within agreed limits, to show impact.
 up: NIST CSF 2.0: Identify
-src: cc 5.5; secplus 5.5
+src: cc 5.5; secplus 5.5; cysa 2.1
 
 ## Data privacy officer | concept | S5.4
 is: The role that oversees how an organization follows data protection law.
@@ -249,9 +249,9 @@ seen: A named person answers a customer who asks what is stored about them.
 myth: Privacy is entirely the IT team's job.
 truth: It spans the whole organization. This role advises and monitors.
 
-## Insider threat | attack | S2.1 S5.6
+## Insider threat | attack | S2.1 S5.6 Y1.4
 is: Harm caused by someone with legitimate access, on purpose or by accident.
 seen: An employee who has resigned downloads the client list at midnight.
 myth: Insider threats are always malicious.
 truth: Many are careless mistakes, such as sending a file to the wrong person.
-src: cc 5.2; secplus 2.1
+src: cc 5.2; secplus 2.1; cysa 1.4
