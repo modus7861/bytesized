@@ -1,0 +1,12 @@
+Confirm your email
+
+Thanks for signing up. Tap the button and you are signed in. You will not need to type your password.
+
+Confirm and sign in:
+{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email
+
+This link works once, for one hour. After that, ask for a new one from the log-in page.
+
+You are getting this because someone signed up for ByteSized with this address. If that was not you, ignore this email and no account will be opened.
+
+ByteSized, study sessions for cybersecurity exams

@@ -12,6 +12,8 @@
     "test": "vitest run",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "moves": "node scripts/moves.mjs",
+    "emails": "node scripts/emails.mjs",
     "db:bundle": "node scripts/build-sql.mjs",
     "parity": "node scripts/parity.mjs",
     "parity:accept": "node scripts/parity.mjs accept",

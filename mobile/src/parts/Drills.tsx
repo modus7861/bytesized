@@ -1,4 +1,5 @@
 import { createContext, type ReactNode, useContext, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { tick } from "~/ui/touch";
 import { type LayoutChangeEvent, View } from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, { type SharedValue, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
@@ -6,7 +7,6 @@ import { scheduleOnRN } from "react-native-worklets";
 import { seeded, shuffle } from "@bytesized/shared/compose";
 import { isCorrect, type Answer } from "@bytesized/shared/grade";
 import type { CommandP, FillP, LogP, MatchP, ScenarioRow, SequenceP } from "@bytesized/shared/types";
-import { tick } from "~/platform";
 import { Btn, Field, Grid, Icon, type IconName, Link, Press, Reveal, Row, type Seat, T, V } from "~/ui/kit";
 import { Badge } from "./Status";
 

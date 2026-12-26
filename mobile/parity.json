@@ -5,15 +5,15 @@
       "mobile/src/app/(tabs)/_layout.tsx",
       "mobile/src/parts/Alias.tsx"
     ],
-    "web": "261ed272e3711e8e",
-    "phone": "357658172a4be013"
+    "web": "84eba59b3f3e62de",
+    "phone": "7ad3ed5f0c8359bf"
   },
   "src/components/Buddy.tsx": {
     "native": [
       "mobile/src/parts/Buddy.tsx"
     ],
-    "web": "3aff7dfde644faa7",
-    "phone": "efdb23209ef0deda"
+    "web": "d15fae4cb7de32a7",
+    "phone": "58f0c9147d074c69"
   },
   "src/components/CertTabs.tsx": {
     "native": [
@@ -26,8 +26,8 @@
     "native": [
       "mobile/src/parts/Character.tsx"
     ],
-    "web": "571919d2806da0f7",
-    "phone": "bada82c4913161e2"
+    "web": "4d31e9a49c5ea21f",
+    "phone": "bf9ba2ee46909918"
   },
   "src/components/Decay.tsx": {
     "native": [
@@ -75,8 +75,8 @@
     "native": [
       "mobile/src/parts/Player.tsx"
     ],
-    "web": "d91f9e9d18648a17",
-    "phone": "a5c2f65cc1166dc9"
+    "web": "fd4b56d81ed364a5",
+    "phone": "6c0cab9e55223a37"
   },
   "src/components/PublicShell.tsx": {
     "native": [
@@ -105,8 +105,8 @@
     "native": [
       "mobile/src/parts/Settings.tsx"
     ],
-    "web": "60b78da95bde44ac",
-    "phone": "2bba293704c4930a"
+    "web": "b8fd2aea1e9e4a8c",
+    "phone": "90ea65d1f0c61483"
   },
   "src/components/ShareDialog.tsx": {
     "native": [
@@ -206,8 +206,8 @@
       "mobile/src/ui/tw.ts",
       "mobile/src/ui/motion.ts"
     ],
-    "web": "ba05357e1306343f",
-    "phone": "d096737f285ba203"
+    "web": "d9028ff7bc9211ac",
+    "phone": "c473ac864470a6d3"
   },
   "src/lib/light.ts": {
     "native": [
@@ -232,7 +232,8 @@
     "native": [
       "mobile/src/parts/ShareDialog.tsx"
     ],
-    "web": "412577bafb4965e0",
+    "note": "Wider crop on the web only; the phone's picture already has a margin",
+    "web": "36d53394cda63253",
     "phone": "acb9118e27a2690d"
   },
   "src/lib/sound.ts": {
@@ -248,8 +249,16 @@
       "mobile/src/app/_layout.tsx",
       "mobile/src/platform/start.ts"
     ],
-    "web": "303377c257f2fd45",
-    "phone": "72f5e34390a75830"
+    "web": "b26e8dd59c0c03cd",
+    "phone": "8f6d26c98b17441f"
+  },
+  "src/moves.css": {
+    "native": [
+      "mobile/src/ui/motion.ts"
+    ],
+    "note": "Written from packages/shared/art/moves.ts, which the phone reads directly.",
+    "web": "3ff9dd02bb25253a",
+    "phone": "38fb1cfe9f68c876"
   },
   "src/pages/Account.tsx": {
     "native": [
@@ -276,8 +285,16 @@
     "native": [
       "mobile/src/pages/CharacterPage.tsx"
     ],
-    "web": "c746633f52541c0f",
-    "phone": "875192a3e836d6a3"
+    "web": "2bb6ac319d345dd6",
+    "phone": "5ab0d080597ea980"
+  },
+  "src/pages/Confirm.tsx": {
+    "native": [
+      "mobile/src/app/auth/confirm.tsx",
+      "mobile/src/platform/link.ts"
+    ],
+    "web": "5cc1cbcb9fab1e18",
+    "phone": "72c770157b51ba58"
   },
   "src/pages/Discuss.tsx": {
     "native": [
@@ -326,8 +343,8 @@
     "native": [
       "mobile/src/pages/Play.tsx"
     ],
-    "web": "e250af2356353093",
-    "phone": "46275c965ac5ecb2"
+    "web": "785cea8b4c1288d0",
+    "phone": "a84a39419a40e655"
   },
   "src/pages/Recall.tsx": {
     "native": [
@@ -363,8 +380,8 @@
       "mobile/src/platform/index.ts",
       "mobile/src/platform/device.ts"
     ],
-    "web": "81ea0596f4e5e3d6",
-    "phone": "451ae9e04b214d27"
+    "web": "0ae08ffcbe8468bd",
+    "phone": "6ee5d0c693237e78"
   },
   "tailwind.config.js": {
     "native": [

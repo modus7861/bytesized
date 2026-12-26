@@ -1,8 +1,9 @@
+import { useEffect } from "react";
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { whereAt, type Mode, type Result } from "@bytesized/shared/draft";
 import type { Cert } from "@bytesized/shared/types";
 import { useRuns } from "@bytesized/shared/app/drafts";
-import { usePath } from "@bytesized/shared/app/prefs";
+import { useAvatar, usePath } from "@bytesized/shared/app/prefs";
 import { canEnter, resumeLink, resumeText, RUN_NAME, summary, useSession, type End } from "@bytesized/shared/app/session";
 import { useStudy } from "@bytesized/shared/app/study";
 import Buddy from "../components/Buddy";
@@ -13,7 +14,7 @@ import ShareProgress from "../components/ShareProgress";
 import { DrillSkeleton } from "../components/Skeleton";
 import SoundToggle from "../components/SoundToggle";
 import { Arc, Burst } from "../components/Status";
-import { play } from "../lib/sound";
+import { play, voice } from "../lib/sound";
 
 /** A new link means a new session, even when the route stays the same. */
 export default function Play() { const { key } = useLocation(); const path = usePath(); return path ? <Session key={key} cert={path} /> : <Navigate to="/paths" replace />; }
@@ -41,8 +42,9 @@ export function Resume({ cert }: { cert: Cert }) {
   return <Link to={resumeLink(d)} onClick={() => play("page")} className="card press lift motion-reveal flex min-h-20 items-center gap-4 border-primary p-4"><Icon name="bolt" className="size-8 text-primary" /><span className="min-w-0 flex-1"><b className="block font-display text-lg leading-tight">Resume where you left off</b><span className="text-sm text-muted">{resumeText(d)}</span></span><Icon name="next" className="size-5 text-muted" /></Link>;
 }
 function Summary({ cert, mode, n, results, end, total }: { cert: Cert; mode: Mode; n: number; results: Result[]; end: End | null; total: number }) {
-  const { terms } = useStudy(cert); const guide = HOSTS[cert]; const { right, of, good, title, text, mood, to, cta, missed: ids } = summary(mode, n, results, end, total); const missed = ids.flatMap(id => terms.get(id) ?? []).slice(0, 6);
-  return <main className="page max-md:pb-56 md:pt-20"><section className="flex flex-col items-center gap-5 text-center"><div className="relative">{good && <Burst />}<Arc value={right / of} size={196} tone={good ? "stroke-phosphor" : "stroke-amber"}><Buddy look={guide.look} mood={mood} size={140} name={guide.name} /></Arc></div>
+  const { terms } = useStudy(cert); const mine = useAvatar(); const { right, of, good, title, text, mood, act, to, cta, missed: ids } = summary(mode, n, results, end, total); const missed = ids.flatMap(id => terms.get(id) ?? []).slice(0, 6); useEffect(() => { if (!good) return; const t = setTimeout(() => voice(mine.kind), 1300); return () => clearTimeout(t); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once, after the fanfare
+ 
+  return <main className="page max-md:pb-56 md:pt-20"><section className="flex flex-col items-center gap-5 text-center"><div className="relative">{good && <Burst />}<Arc value={right / of} size={196} tone={good ? "stroke-phosphor" : "stroke-amber"}><Buddy look={mine} mood={mood} act={act} size={140} name="your character" /></Arc></div>
       <div className="stagger space-y-2"><h1 className="title" tabIndex={-1}>{title}</h1><p role="status" className="mx-auto max-w-prose text-lg">{text}</p></div>{end && good && <ShareProgress cert={cert} className="btn btn-small" />}</section>
     {!!missed.length && <section className="motion-reveal space-y-3"><h2 className="heading">Worth another look</h2><ul className="flex flex-wrap gap-2">{missed.map(e => <li key={e.id}><Link className="btn btn-small" to={`/almanac?cert=${encodeURIComponent(cert)}&term=${e.id}`}><Icon name="book" className="size-4 text-primary" />{e.term}</Link></li>)}</ul>{mode !== "recall" && <Link className="btn action" to={`/play?mode=recall&ids=${missed.flatMap(e => [`s:${e.id}`]).join(",")}`}><Icon name="cards" className="size-5" />Refresh these now</Link>}</section>}
     <div className="dock bg-surface md:!border-0 md:!bg-transparent"><div className="flex flex-col gap-2 p-4 md:flex-row md:justify-center md:p-0"><Link className="btn btn-primary action" to={to}>{cta}</Link>{mode === "level" && !good && <Link className="btn action" to={`/lesson/${n}`}>Reread the lesson</Link>}{mode !== "level" || good ? <Link className="btn action" to="/home">Home</Link> : null}</div></div></main>;

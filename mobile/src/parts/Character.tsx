@@ -2,14 +2,14 @@ import { createContext, Fragment, isValidElement, memo, type ReactElement, type 
 import { View, type StyleProp, type ViewStyle } from "react-native";
 import Animated, { cancelAnimation, Easing, type SharedValue, useAnimatedStyle, useFrameCallback, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from "react-native-reanimated";
 import Svg, { Circle, Ellipse, G, Path, Rect, Text as SvgText } from "react-native-svg";
-import { Behind, Eyewear, Face, Frame, Gear, Head, ln, O, Prop, Scene, TINT, type Act, type Feat, type Mood } from "@bytesized/shared/art/character";
+import { Figure, type Act, type Feat, type Mood } from "@bytesized/shared/art/character";
 import type { Avatar } from "@bytesized/shared/avatar";
 import { useCalm } from "~/platform";
 import { boundsOf } from "~/ui/bounds";
 import { type Seat, useColor } from "~/ui/kit";
 import { frameAt, motionOf, type Motion, type Setting } from "~/ui/motion";
 import { useMoving } from "~/ui/rest";
-export { HOSTS, type Act, type Feat, type Mood } from "@bytesized/shared/art/character";
+export { CREW, HOSTS, type Act, type Feat, type Mood } from "@bytesized/shared/art/character";
 
 /**
  * Draws the shared characters with native layers. The drawing is the web app's own, element for element. Android repaints a whole picture when anything
@@ -20,15 +20,15 @@ const Clock = createContext<{ clock: SharedValue<number>; gx: SharedValue<number
 const FILL: ViewStyle = { position: "absolute", left: 0, top: 0, right: 0, bottom: 0 };
 /** Turn, move and stretch around a pivot, in the order CSS applies them. */
 function Part({ m, box, children }: { m: Motion; box: readonly number[]; children: ReactNode }) {
-  const { clock, u } = useContext(Clock)!; const fades = m.frames.some(f => f.o !== undefined); const origin = [(box[0] + (box[2] - box[0]) * m.ox + EDGE) * u, (box[1] + (box[3] - box[1]) * m.oy + EDGE) * u, 0];
-  const style = useAnimatedStyle(() => { const f = frameAt(m, clock.value); const transform = [{ rotate: `${f[0]}deg` }, { translateX: f[1] * u }, { translateY: f[2] * u }, { scaleX: f[3] }, { scaleY: f[4] }]; return fades ? { transform, opacity: f[5] } : { transform }; });
+  const { clock, u } = useContext(Clock)!; const lift = m.lift; const fades = m.frames.some(f => f.o !== undefined); const origin = [(box[0] + (box[2] - box[0]) * m.ox + EDGE) * u, (box[1] + (box[3] - box[1]) * m.oy + EDGE) * u, 0];
+  const style = useAnimatedStyle(() => { const f = frameAt(m, clock.value); const turn = { rotate: `${f[0]}deg` }, x = { translateX: f[1] * u }, y = { translateY: f[2] * u }, w = { scaleX: f[3] }, h = { scaleY: f[4] }; const transform = lift ? [x, y, turn, w, h] : [turn, x, y, w, h]; return fades ? { transform, opacity: f[5] } : { transform }; });
   return <Animated.View style={[FILL, { transformOrigin: origin }, style]}>{children}</Animated.View>;
 }
 /** Eyes that follow the last touch. */
 function Gaze({ children }: { children: ReactNode }) { const { gx, gy, u } = useContext(Clock)!; const style = useAnimatedStyle(() => ({ transform: [{ translateX: gx.value * u }, { translateY: gy.value * u }] })); return <Animated.View style={[FILL, style]}>{children}</Animated.View>; }
 
 const TAGS: Record<string, any> = { g: G, path: Path, circle: Circle, ellipse: Ellipse, rect: Rect, text: SvgText };
-const LIVE = /\b(who|head|look|blink|sway|hang|glow|scan|float|spot|burst-lines|foot|tick|dash|thought|beat)\b/;
+const LIVE = /\b(who|head|look|blink|sway|hang|drape|glow|scan|float|spot|burst-lines|foot|tick|dash|thought|beat|fx|topper)\b/;
 type Paint = { stage: string; edge: string }; type How = { set: Setting; paint: Paint; hangs: { n: number } };
 const open = (props: P, paint: Paint) => { const { className = "", style, children, paintOrder, fontFamily, fontWeight, ...rest } = props; if (className.includes("fill-stage")) rest.fill = paint.stage; if (className.includes("stroke-edge")) rest.stroke = paint.edge; return { names: className as string, style, children, rest }; };
 /** Turns the shared elements into native ones, looking through components, lists and fragments. */
@@ -70,17 +70,12 @@ export const lookAt = (x: number, y: number) => lookers.forEach(f => f(x, y));
 type Props = { act?: Act; /** Which of its two dances a character does. */ turn?: number; look: Avatar; mood?: Mood; size?: number; label?: string; feat?: Feat; /** A still picture, for lists and shared images. */ still?: boolean; /** The disc behind it, where the page has its own colors. */ disc?: string; style?: StyleProp<ViewStyle> };
 /** Decorative by default. Pass a label only where the character says something the text does not. */
 export default memo(function Character({ look, mood = "idle", size = 96, label, feat = null, act, turn = 0, still, disc, style }: Props) {
-  const calm = useCalm(); const small = size < 48; const live = !small && !calm && !still; const color = useColor(); const stage = disc ?? color("stage"), edge = color("edge"); const t = TINT[look.tint]; const c = look.tint === "amber" ? TINT.cobalt[0] : TINT.amber[0]; // gear always stands out from the body
+  const calm = useCalm(); const small = size < 48; const live = !small && !calm && !still; const color = useColor(); const stage = disc ?? color("stage"), edge = color("edge");
   const clock = useSharedValue(0), late = useSharedValue(0), gx = useSharedValue(0), gy = useSharedValue(0); const wide = size * 1.2, view = small ? "0 -10 120 120" : `${-EDGE} ${-EDGE} ${SPAN} ${SPAN}`; const values = useMemo(() => ({ clock, gx, gy, u: wide / SPAN }), [clock, gx, gy, wide]); const seat = useRef<Seat>(null); const awake = useRef(false);
   const step = act || mood === "hyped" || mood === "surprised" ? 14 : 30; // slow breathing looks the same at 30 pictures a second and costs a third of it on a 90 Hz screen
   const run = useFrameCallback(f => { late.value += Math.min(100, f.timeSincePreviousFrame ?? 0); if (late.value >= step) { clock.value += late.value; late.value = 0; } }, false); useEffect(() => { clock.value = 0; }, [mood, act, clock]); useMoving(live, on => { awake.current = on; run.setActive(on); });
   useEffect(() => { if (!live) return; const f = (x: number, y: number) => { if (awake.current) seat.current?.measureInWindow((l, top, w, h) => { const dx = x - l - w / 2, dy = y - top - h * 0.42; const d = Math.hypot(dx, dy) || 1; const k = Math.min(1, d / 160); gx.value = withTiming((dx / d) * 3.4 * k, { duration: 140 }); gy.value = withTiming((dy / d) * 2.8 * k, { duration: 140 }); }); }; lookers.add(f); return () => { lookers.delete(f); }; }, [live, gx, gy]);
-  const art = useMemo(() => { const all = <>
-    <circle cx="60" cy={small ? 50 : 64} r={small ? 50 : 52} className="fill-stage" /><Frame kind={look.frame} small={small} />{!small && <ellipse cx="60" cy="117" rx="28" ry="3" fill={O} opacity={0.35} className="spot" />}
-    {act && live && <Scene act={act} />}<g className="who">{(!small || look.kind === "tortoise") && <Behind kind={look.kind} t={t} mood={mood} />}
-      <g className="head"><Head kind={look.kind} t={t} /><Face kind={look.kind} mood={mood} lid={look.kind === "tortoise" ? "#93b574" : t[1]} /><Eyewear kind={look.eyewear} on={look.kind} c={c} /><Gear kind={look.gear} on={look.kind} c={c} /></g>
-      {look.gear === "badge" && <g className="part hang"><path d="m50 76 10 13 10-13" fill="none" stroke={O} strokeWidth={2.5} /><rect {...ln} strokeWidth={2.5} x="51" y="88" width="18" height="15" rx="3" fill="#fff" /><path d="M55 93h10M55 98h6" stroke={t[1]} strokeWidth={2} strokeLinecap="round" /></g>}{!small && !act && <Prop mood={mood} />}</g>
-  </>; const paint = { stage, edge }; return show(live ? cut(all, { set: { mood, act, kind: look.kind, alt: turn % 2 === 1 }, paint, hangs: { n: 0 } }) : [{ art: [draw(all, paint)], boxes: [] }], wide, view); }, [wide, view, look, mood, act, turn, small, live, stage, edge, t, c]);
+  const art = useMemo(() => { const all = <Figure look={look} mood={mood} act={act} small={small} still={!live} />; const paint = { stage, edge }; return show(live ? cut(all, { set: { mood, act, kind: look.kind, alt: turn % 2 === 1 }, paint, hangs: { n: 0 } }) : [{ art: [draw(all, paint)], boxes: [] }], wide, view); }, [wide, view, look, mood, act, turn, small, live, stage, edge]);
   const y = useSharedValue(0), r = useSharedValue(0), sy = useSharedValue(1);
   useEffect(() => { if (!feat || calm) return; const ease = (d: number) => ({ duration: d, easing: Easing.out(Easing.quad) });
     if (feat === "hop") { y.value = withRepeat(withSequence(withTiming(-size * 0.11, ease(235)), withTiming(0, ease(285))), 2); } else if (feat === "spin") r.value = withSequence(withTiming(360, ease(640)), withTiming(0, { duration: 0 }));

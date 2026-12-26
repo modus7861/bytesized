@@ -14,6 +14,7 @@ export const platform: Platform = {
   visible: () => doc?.visibilityState !== "hidden", onVisible: f => hear(doc, ["visibilitychange"], () => { if (document.visibilityState === "visible") f(); }),
   onLeave(f) { const offs = [hear(doc, ["visibilitychange"], () => { if (document.visibilityState === "hidden") f(); }), hear(win, ["pagehide", "beforeunload"], f), hear(doc, ["freeze"], f)]; return () => offs.forEach(off => off()); }, // "freeze": a tab put to sleep
   calm: () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches,
+  quiet: () => platform.calm(),
   exclusive: async (name, run) => { const locks = typeof navigator !== "undefined" ? navigator.locks : undefined; if (locks) await locks.request(name, run); else await run(); },
   uuid: () => crypto.randomUUID(), buzz: kind => { navigator.vibrate?.(kind === "right" ? 12 : [10, 40, 10]); },
   theme: () => (doc?.documentElement.dataset.theme === "light" ? "light" : "dark"),

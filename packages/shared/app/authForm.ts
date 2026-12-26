@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { platform } from "@bytesized/platform";
 import { envOk } from "./env";
 import { sb } from "./supabase";
@@ -28,9 +28,12 @@ export function useAuthForm(mode: Mode, cameWith: string) {
       else if (mode === "signup") {
         const { data, error } = await sb.auth.signUp({ email: email.trim(), password: pw, options: { emailRedirectTo: redirectTo, data: { display_name: name.trim(), onboarding_completed: false } } }); if (error) throw error;
         if (data.user && data.user.identities?.length === 0) setNote({ kind: "err", text: "An account with this email already exists. Log in instead." });
-        else if (!data.session) { setSentTo("signup"); setCool(30); setNote({ kind: "ok", text: `Confirmation email sent to ${email.trim()}. Open the link to finish, and we will show you around. It can take a minute, so check spam too.` }); }
+        else if (!data.session) { setSentTo("signup"); setCool(30); setNote({ kind: "ok", text: `Confirmation email sent to ${email.trim()}. Tap the button in it and you are signed in. It can take a minute, so check spam too.` }); }
       } else await sendLink();
     } catch (e: any) { if (/not confirmed/i.test(e?.message ?? "")) setSentTo("signup"); setNote({ kind: "err", text: friendly(e?.message ?? "Something went wrong.") }); } finally { setBusy(false); } };
+  /** The link may have been opened somewhere else: another browser, a laptop. Coming back to this page then signs in with what was typed here, so nobody types it twice. */
+  const waiting = useRef({ email, pw, on: false }); waiting.current = { email: email.trim(), pw, on: sentTo === "signup" && mode === "signup" && !!pw };
+  useEffect(() => platform.onVisible(() => { const w = waiting.current; if (!w.on || !envOk || !platform.online()) return; void sb.auth.getSession().then(({ data }) => { if (!data.session && waiting.current.on) return sb.auth.signInWithPassword({ email: w.email, password: w.pw }); }).catch(() => {}); }), []);
   const resend = async () => { if (cool > 0 || !guard()) return; setBusy(true); try {
       if (sentTo === "signup") { const { error } = await sb.auth.resend({ type: "signup", email: email.trim(), options: { emailRedirectTo: redirectTo } }); if (error) throw error; setCool(30); setNote({ kind: "ok", text: "Email sent again." }); } else await sendLink();
     } catch (e: any) { setNote({ kind: "err", text: friendly(e?.message ?? "Could not resend.") }); } finally { setBusy(false); } };

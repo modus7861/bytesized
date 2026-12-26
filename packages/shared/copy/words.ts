@@ -1,6 +1,6 @@
 import { DECAY, fallback, health, isOpen, LEG, nextCheckpoint, type Campaign, type Health, type Level, type Strength, type Track } from "../campaign";
 import type { Avatar } from "../avatar";
-import type { Mood } from "../art/character";
+import type { Act, Mood } from "../art/character";
 import type { Cue } from "../art/cues";
 import type { IconName } from "../art/icons";
 import type { Bus } from "../prefs";
@@ -24,13 +24,18 @@ export const SHORT: [IconName, string, string, string][] = [["log", "3 minutes",
 export const DEAL: [IconName, string, string][] = [["book", "60 to 90 levels per exam", "Every level opens with a short lesson: the mental model, how it flows, the usual trap and one worked example. Two minutes, then you practice."], ["bolt", "Eight kinds of question", "Mark log lines, build commands, order steps, match pairs, fill in values, and more."], ["gate", "Checkpoints you can skip to", "Every fifth level is a Checkpoint. Pass it early and the levels before it are credited."], ["clock", "Memory that stays honest", "Leave a path too long and a short Retention Exam checks what stuck. You can lose one Checkpoint, never everything."]];
 /** The character builder. */
 export const GROUPS: { [K in keyof Avatar]-?: { title: string; names: Record<NonNullable<Avatar[K]>, string> } } = {
-  kind: { title: "Companion", names: { bot: "Terminal bot", tortoise: "Tortoise", owl: "Owl", octopus: "Octopus" } },
+  kind: { title: "Companion", names: { bot: "Terminal bot", tortoise: "Tortoise", owl: "Owl", octopus: "Octopus", capybara: "Capybara", shihtzu: "Shih tzu", whale: "Whale" } },
   tint: { title: "Color", names: { cyan: "Cyan", cobalt: "Cobalt", phosphor: "Phosphor", amber: "Amber", coral: "Coral" } },
-  eyewear: { title: "Eyewear", names: { none: "None", glasses: "Glasses", visor: "Visor" } },
-  gear: { title: "Gear", names: { none: "None", headset: "Headset", badge: "Access badge", cap: "Cap" } },
+  eyewear: { title: "Eyewear", names: { none: "None", glasses: "Glasses", visor: "Visor", terminal: "Terminal glasses", shades: "Shades", monocle: "HUD monocle" } },
+  gear: { title: "Headwear", names: { none: "None", headset: "Headset", cap: "Analyst cap", beanie: "Beanie", hoodie: "Hoodie", laurel: "Laurel" } },
+  neck: { title: "Neck", names: { none: "None", badge: "Lanyard badge", scarf: "Scarf" } },
+  held: { title: "In hand", names: { none: "None", mug: "Coffee mug", key: "Packet key", console: "Mini terminal" } },
+  aura: { title: "Aura", names: { none: "None", firewall: "Firewall", signal: "Signal" } },
   frame: { title: "Frame", names: { none: "None", ring: "Signal ring", circuit: "Circuit", crest: "Crest", aurora: "Aurora" } },
 };
 export const MOODS: [Mood, string][] = [["idle", "Calm"], ["curious", "Curious"], ["focused", "Focused"], ["hyped", "Hyped"], ["skeptical", "Skeptical"], ["relieved", "Relieved"]];
+/** Celebrations to try out in the builder. */
+export const SHOWS: [Act, string][] = [["cheer", "Right answer"], ["win", "Level clear"], ["perfect", "Perfect level"]];
 /** Where a level stands on the map. */
 export type LevelState = "done" | "skipped" | "next" | "gate" | "locked";
 export const stateOf = (t: Track, l: Level, blocked: boolean): LevelState => l.n <= t.cleared ? (t.skipped.includes(l.n) ? "skipped" : "done") : blocked || !isOpen(t, l.n) ? "locked" : l.n === t.cleared + 1 ? "next" : "gate";

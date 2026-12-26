@@ -8,6 +8,7 @@ import { AccessibilityInfo, AppState } from "react-native";
 import type { Off, Platform, Store } from "@bytesized/shared/app/platform";
 import type { Theme } from "@bytesized/shared/app/prefs";
 import { store } from "./device";
+import { vault } from "./vault";
 
 /** The phone's answers to packages/shared/app/platform.ts. The browser's are in src/platform.ts. */
 const extra = (Constants.expoConfig?.extra ?? {}) as { supabaseUrl: string; supabaseKey: string; accountRequired: boolean; packsUrl: string };
@@ -27,15 +28,13 @@ const buzzes = { right: Haptics.NotificationFeedbackType.Success, wrong: Haptics
 
 export const platform: Platform = {
   supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL || extra.supabaseUrl || "", supabaseKey: process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY || extra.supabaseKey || "", accountRequired: extra.accountRequired !== false, version: Constants.expoConfig?.version ?? "",
-  store, session, online: () => connected, onOnline: up.on, onOffline: down.on, visible: () => seen, onVisible: shown.on, onLeave: hidden.on, calm: () => still,
+  store, session, online: () => connected, onOnline: up.on, onOffline: down.on, visible: () => seen, onVisible: shown.on, onLeave: hidden.on, calm: () => still, quiet: () => false,
   exclusive(_name, run) { const mine = line.then(run); line = mine.catch(() => {}); return mine; },
   uuid: () => Crypto.randomUUID(), buzz: kind => { void Haptics.notificationAsync(buzzes[kind]).catch(() => {}); },
   theme: () => theme, applyTheme(t) { theme = t; themed.tell(); },
-  arrivedOn: () => Linking.getLinkingURL() ?? "", returnTo: path => Linking.createURL(path),
-  auth: { storage: store, detectSessionInUrl: false, flowType: "pkce", persistSession: true, autoRefreshToken: true }, // PKCE: a link caught by another app is useless without the code kept here
+  arrivedOn: () => Linking.getLinkingURL() ?? "", returnTo: path => Linking.createURL(path), forget: k => vault.removeItem(k),
+  auth: { storage: vault, detectSessionInUrl: false, flowType: "pkce", persistSession: true, autoRefreshToken: true }, // PKCE: a link caught by another app is useless without the code kept here
 };
-/** A light tick under the finger for taps, steps and drops. */
-export const tick = () => { void Haptics.selectionAsync().catch(() => {}); };
 export const useThemeName = () => useSyncExternalStore(themed.on, platform.theme, platform.theme);
 export const useCalm = () => useSyncExternalStore(stillness.on, () => still, () => still);
 export const useOnline = () => useSyncExternalStore(f => { const a = up.on(f), b = down.on(f); return () => { a(); b(); }; }, () => connected, () => connected);

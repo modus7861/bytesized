@@ -1,4 +1,5 @@
 import type { Act, Mood } from "@bytesized/shared/art/character";
+import { LAND, partyMove, TOSS, type Ease, type Frame, type Track } from "@bytesized/shared/art/moves";
 import type { Avatar } from "@bytesized/shared/avatar";
 
 /**
@@ -6,9 +7,7 @@ import type { Avatar } from "@bytesized/shared/avatar";
  * tests/ui.test.ts reads the style sheet and fails when a keyframe or a class there has no counterpart here.
  */
 /** Turn, then move, then stretch, as CSS applies them. */
-export type Frame = { at: number; r?: number; x?: number; y?: number; sx?: number; sy?: number; o?: number };
-export type Ease = "linear" | "inOut" | "out" | "spring" | "step";
-export type Motion = { frames: Frame[]; ms: number; delay: number; times: number; ease: Ease; back?: boolean; reverse?: boolean; /** Pivot inside the part's own box. */ ox: number; oy: number };
+export type Motion = { frames: Frame[]; ms: number; delay: number; times: number; ease: Ease; back?: boolean; reverse?: boolean; /** Moves before it turns. */ lift?: boolean; /** Pivot inside the part's own box. */ ox: number; oy: number };
 const k = (...frames: Frame[]) => frames; const both = (f: Omit<Frame, "at">, mid: Omit<Frame, "at">, at = 0.5) => k({ at: 0, ...f }, { at, ...mid }, { at: 1, ...f });
 export const KEYFRAMES = {
   breathe: both({}, { sx: 1.014, sy: 1.026 }), tilt: k({ at: 0 }, { at: 0.38 }, { at: 0.48, r: 4 }, { at: 0.62, r: 4 }, { at: 0.74, r: -3 }, { at: 0.88, r: -3 }, { at: 1 }), sway: both({ r: -5 }, { r: 6 }), scan: both({ y: -5, o: 0.2 }, { y: 6, o: 0.7 }), peer: both({ r: -3 }, { r: 8, y: -2 }),
@@ -22,10 +21,15 @@ export const KEYFRAMES = {
 type Name = keyof typeof KEYFRAMES; const INF = Infinity;
 export type Setting = { mood: Mood; act?: Act; kind: Avatar["kind"]; alt: boolean };
 
+/** A celebration plays a set number of times and then rests. A limb keeps time with the body. */
+const danced = (t: Track, times: number, pivot: { ox: number; oy: number }, whole = t.ms, delay = 0): Motion => ({ frames: t.f, ms: t.ms, ease: t.ease ?? "inOut", times: times === INF ? INF : Math.round((times * whole) / t.ms), delay, ox: t.ox ?? pivot.ox, oy: t.oy ?? pivot.oy, lift: t.lift });
 /** Which movement a part has, from its class names. Later lines win, in the order of the style sheet. */
 export function motionOf(names: string, { mood, act, kind, alt }: Setting, delay = 0): Motion | null {
   const has = (c: string) => names.split(" ").includes(c); let m: (Omit<Motion, "frames"> & { name: Name }) | null = null; const up = mood === "hyped" || mood === "proud";
   const set = (name: Name, ms: number, ease: Ease = "inOut", p: Partial<Motion> = {}) => { m = { ox: m?.ox ?? 0.5, oy: m?.oy ?? 0.5, delay: m?.delay ?? 0, times: INF, reverse: false, back: false, ...p, name, ms, ease }; }; const tune = (p: Partial<Motion>) => { if (m) m = { ...m, ...p }; };
+  if (has("fx")) return danced(TOSS, 3, { ox: 0.5, oy: 0.5 }, TOSS.ms, delay); if (has("topper")) return danced(LAND, 1, { ox: 0.5, oy: 0.5 });
+  const p = partyMove(alt && act === "dance" ? undefined : act, kind); const late = has("sway-b") || has("second");
+  if (p) { const { who, head, limb, foot } = p.move; const whole = who?.ms; if (has("who") && who) return danced(who, p.times, { ox: 0.5, oy: 1 }); if (has("head") && head) return danced(head, p.times, { ox: 0.5, oy: 0.9 }); if (has("foot") && foot) return danced(foot, p.times, { ox: 0.5, oy: 0.5 }, whole); if ((has("sway") || has("hang")) && limb) return danced(limb, p.times, has("raise") ? { ox: has("raise-b") ? 0 : 1, oy: 1 } : { ox: 0.5, oy: has("sway") ? 1 : 0 }, whole, late ? -limb.ms / 2 : 0); }
   if (has("who")) {
     set("breathe", mood === "offline" ? 6000 : 3800, "inOut", { ox: 0.5, oy: 1 }); if (mood === "hyped") set("hop", 540, "out", { times: 4 }); if (mood === "relieved") set("sigh", 3400); if (mood === "surprised") set("startle", 460, "spring", { times: 1 });
     if (act === "run") set("jog", 380); if (act === "dance") { set("groove", kind === "tortoise" ? 2400 : 1200); if (kind === "bot") set("robot", 2400, "step"); if (alt) set("bounce", 1200); }
@@ -35,9 +39,10 @@ export function motionOf(names: string, { mood, act, kind, alt }: Setting, delay
   } else if (has("look")) { if (mood === "focused") set("read", 3000); if (act === "think") set("scan-eyes", 2400); }
   else if (has("blink")) set("blink", 4900, "linear");
   else if (has("sway") || has("hang")) {
-    const b = has("sway-b"); if (has("sway")) { set("sway", b ? 4100 : 3200, "inOut", { oy: 1, delay: b ? -1300 : 0 }); if (up) tune({ ms: 600 }); if (mood === "offline" && !act) return null; } else set("sway", 3700, "inOut", { oy: 0, reverse: true });
+    const b = has("sway-b"); if (has("sway")) { set("sway", b ? 4100 : 3200, "inOut", { oy: 1, delay: b ? -1300 : 0 }); if (up) tune({ ms: 600 }); if (mood === "offline" && !act) return null; } else set("sway", 3700, "inOut", { ox: has("raise") ? (has("raise-b") ? 0 : 1) : 0.5, oy: has("raise") ? 1 : 0, reverse: true });
     if (act === "run") set("pump", 760, "inOut", { delay: b || has("second") ? -380 : 0 }); if (act === "dance") { tune({ ms: 1200 }); if (kind === "octopus" && has("sway")) set("wave", 1200, "inOut", { delay: b ? -600 : 0 }); }
-  } else if (has("glow")) set("blip", 2200); else if (has("scan")) set("scan", 2600); else if (has("float")) set("float", 5000);
+  } else if (has("drape")) set("sway", 3700, "inOut", { oy: 0, reverse: true });
+  else if (has("glow")) set("blip", 2200); else if (has("scan")) set("scan", 2600); else if (has("float")) set("float", 5000);
   else if (has("spot")) { if (mood === "hyped") set("spot", 540, "out", { times: 4 }); if (act === "run") set("spot", 380); }
   else if (has("burst-lines")) set("burst", 700, "spring", { oy: 0.6, times: 1 });
   else if (has("foot")) { if (act === "run") set("stride", 760, "linear", { delay: has("foot-b") ? -380 : 0 }); }

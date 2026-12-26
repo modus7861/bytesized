@@ -1,8 +1,8 @@
 import { Redirect, type Href, useLocalSearchParams } from "expo-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { View } from "react-native";
 import { getRun, useRuns } from "@bytesized/shared/app/drafts";
-import { usePath } from "@bytesized/shared/app/prefs";
+import { useAvatar, usePath } from "@bytesized/shared/app/prefs";
 import { modeOf, RUN_NAME, summary, useSession, type Asked, type End } from "@bytesized/shared/app/session";
 import { useStudy } from "@bytesized/shared/app/study";
 import { newTrack } from "@bytesized/shared/campaign";
@@ -17,7 +17,7 @@ import ShareProgress from "~/parts/ShareProgress";
 import { DrillSkeleton } from "~/parts/Skeleton";
 import { Arc, Badge, Burst } from "~/parts/Status";
 import { Btn, go, H1, H2, Icon, Page, Press, Reveal, Row, T, V } from "~/ui/kit";
-import { play } from "~/ui/sound";
+import { play, voice } from "~/ui/sound";
 
 /** A new link means a new session, even when the page stays the same. */
 export default function Play() { const p = useLocalSearchParams<{ mode?: string; n?: string; ids?: string; resume?: string; at?: string }>(); const path = usePath(); const asked: Asked = { mode: p.mode ?? null, n: Number(p.n ?? 0), ids: p.ids ?? "", resume: !!p.resume }; return <Screen at="/play">{path ? <Gate key={`${path}${JSON.stringify(p)}`} cert={path} asked={asked} /> : <Redirect href="/paths" />}</Screen>; }
@@ -44,8 +44,9 @@ function Session({ cert, asked }: { cert: Cert; asked: Asked }) {
     <View key={`${d.id}-${i}`} style={{ flex: 1 }}><Player s={q[i]} seed={d.seed} mode={mode} streak={streak} last={i + 1 === q.length} cur={d.cur} onCur={(c, soon) => keep(d.id, i, c, soon)} onNext={next} /></View></>;
 }
 function Summary({ cert, mode, n, results, end, total }: { cert: Cert; mode: Mode; n: number; results: Result[]; end: End | null; total: number }) {
-  const { terms } = useStudy(cert); const guide = HOSTS[cert]; const { right, of, good, title, text, mood, to, cta, missed: ids } = summary(mode, n, results, end, total); const missed = ids.flatMap(id => terms.get(id) ?? []).slice(0, 6); const open = (where: string) => { play("page"); leave(where); };
-  return <><Page><V c="items-center gap-5 pt-6"><View>{good && <Burst />}<Arc value={right / of} size={196} tone={good ? "phosphor" : "amber"}><Buddy look={guide.look} mood={mood} size={140} name={guide.name} /></Arc></View><Reveal c="items-center gap-2"><H1 c="text-center">{title}</H1><T accessibilityLiveRegion="polite" c="text-center text-lg">{text}</T></Reveal>{end && good && <ShareProgress cert={cert} c="btn-small" />}</V>
+  const { terms } = useStudy(cert); const mine = useAvatar(); const { right, of, good, title, text, mood, act, to, cta, missed: ids } = summary(mode, n, results, end, total); const missed = ids.flatMap(id => terms.get(id) ?? []).slice(0, 6); useEffect(() => { if (!good) return; const t = setTimeout(() => voice(mine.kind), 1300); return () => clearTimeout(t); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once, after the fanfare
+  const open = (where: string) => { play("page"); leave(where); };
+  return <><Page><V c="items-center gap-5 pt-6"><View>{good && <Burst />}<Arc value={right / of} size={196} tone={good ? "phosphor" : "amber"}><Buddy look={mine} mood={mood} act={act} size={140} name="your character" /></Arc></View><Reveal c="items-center gap-2"><H1 c="text-center">{title}</H1><T accessibilityLiveRegion="polite" c="text-center text-lg">{text}</T></Reveal>{end && good && <ShareProgress cert={cert} c="btn-small" />}</V>
     {!!missed.length && <Reveal i={2} c="gap-3"><H2>Worth another look</H2><V c="flex-row flex-wrap gap-2">{missed.map(e => <Btn key={e.id} c="btn-small" onPress={() => { play("page"); go(`/almanac?cert=${encodeURIComponent(cert)}&term=${e.id}`); }}><Icon name="book" c="size-4 text-primary" /><T style={{ flexShrink: 1 }}>{e.term}</T></Btn>)}</V>{mode !== "recall" && <Btn c="action" onPress={() => open(`/play?mode=recall&ids=${missed.map(e => `s:${e.id}`).join(",")}`)}><Icon name="cards" c="size-5" />Refresh these now</Btn>}</Reveal>}</Page>
     <Dock><Btn c="btn-primary" onPress={() => open(to)}>{cta}</Btn>{mode === "level" && !good && <Btn onPress={() => open(`/lesson/${n}`)}>Reread the lesson</Btn>}{(mode !== "level" || good) && <Btn onPress={() => open("/home")}>Home</Btn>}</Dock></>;
 }

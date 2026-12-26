@@ -34,13 +34,20 @@ const offlinePacks = (): Plugin => ({ name: "bytesized-offline-packs",
   generateBundle() { const { files, manifest } = packFiles(json("./package.json").version); for (const [name, source] of files) this.emitFile({ type: "asset", fileName: `packs/${name}`, source }); console.log(`Offline packs ${manifest.version}: ${files.size} files`); },
   configureServer(server) { let files: Map<string, string> | undefined; server.middlewares.use("/packs", (req, res, next) => { files ??= packFiles(json("./package.json").version).files; const text = files.get((req.url ?? "").split("?")[0].slice(1)); if (!text) return next(); res.setHeader("content-type", "application/json"); res.end(text); }); } });
 
+/** Tells Android and iPhone that the app may open this site's sign-in links. A phone checks these files when the app is installed. */
+const appLinks = (): Plugin => ({ name: "bytesized-app-links", generateBundle() {
+  const { appId, appleTeamId, androidCerts } = json("./config/public.json"); const emit = (name: string, body: unknown) => this.emitFile({ type: "asset", fileName: `.well-known/${name}`, source: JSON.stringify(body, null, 2) });
+  emit("assetlinks.json", [{ relation: ["delegate_permission/common.handle_all_urls"], target: { namespace: "android_app", package_name: appId, sha256_cert_fingerprints: Object.values(androidCerts) } }]);
+  if (appleTeamId) emit("apple-app-site-association", { applinks: { details: [{ appIDs: [`${appleTeamId}.${appId}`], components: [{ "/": "/auth/confirm" }] }] } });
+} });
+
 export default defineConfig(({ mode, command }) => {
   if (mode !== "test") publicSettings(mode, command === "build");
   return {
     // What the shared code asks of the web app. See packages/shared/app/platform.ts.
     resolve: { alias: { "@bytesized/platform": at("./src/platform.ts"), "@bytesized/material": at("./src/data/material.ts") }, dedupe: ["react", "react-dom"] },
     define: { __ACCOUNT_REQUIRED__: JSON.stringify(process.env.ACCOUNT_REQUIRED ? process.env.ACCOUNT_REQUIRED === "1" : json("./config/public.json").accountRequired === true), __APP_VERSION__: JSON.stringify(json("./package.json").version) },
-    plugins: [sealedMaterial(), offlinePacks(), react(), VitePWA({
+    plugins: [sealedMaterial(), offlinePacks(), appLinks(), react(), VitePWA({
       registerType: "autoUpdate", includeAssets: ["icon.svg", "apple-touch-icon.png"],
       workbox: { globPatterns: ["**/*.{js,css,html,svg,png,woff2}"], cleanupOutdatedCaches: true, skipWaiting: true, clientsClaim: true, navigateFallback: "/index.html" },
       manifest: {

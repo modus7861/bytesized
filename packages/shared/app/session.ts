@@ -5,7 +5,7 @@ import type { Cue } from "../art/cues";
 import { checkpointQuestions, levelQuestions, recallQuestions, retentionQuestions, SIZE } from "../compose";
 import { newRun, runKey, whereAt, type Cur, type Mode, type Result, type RunDraft } from "../draft";
 import { isDue } from "../srs";
-import type { Mood } from "../art/character";
+import type { Act, Mood } from "../art/character";
 import type { Cert, ScenarioRow } from "../types";
 import { saveSession } from "./bytesizedDb";
 import { endRun, getRun, saveRun } from "./drafts";
@@ -54,7 +54,7 @@ export function useSession(cert: Cert, st: Study, asked: Asked, does: { play: (c
   const keep = (id: string, i: number, cur: Cur, soon?: boolean) => { const d = run.current; if (!d || d.id !== id || d.results.length !== i) return; saveRun(run.current = { ...d, cur }, soon); }; // a question that is already passed has nothing left to say
   const finish = (d: RunDraft) => {
     const all = d.results; const right = all.filter(x => x.ok).length; const of = d.questions.length; const before = trackOf(cert); setOver(true);
-    if (mode === "level" || mode === "checkpoint") { const after = change(cert, t => finishLevel(t, n, right, of)); const pass = passed(mode, right, of); setEnd({ before, after, pass }); does.play(pass ? (mode === "checkpoint" ? "checkpoint" : "mastered") : "page"); }
+    if (mode === "level" || mode === "checkpoint") { const after = change(cert, t => finishLevel(t, n, right, of)); const pass = passed(mode, right, of); setEnd({ before, after, pass }); does.play(pass ? (right === of ? "perfect" : mode === "checkpoint" ? "checkpoint" : "mastered") : "page"); }
     else if (mode === "retention") { let kept = false; const after = change(cert, t => { const x = finishRetention(t, right, of); kept = x.kept; return x.track; }); setEnd({ before, after, pass: kept }); does.play(kept ? "checkpoint" : "decay"); }
     else does.play("mastered");
     void saveSession(d.id, { cert_code: cert, mode, level: mode === "level" || mode === "checkpoint" ? n : null, right_count: right, total: of }).catch(() => {}).then(() => endRun(d)); // the draft goes only once the result is stored
@@ -71,7 +71,9 @@ export function summary(mode: Mode, n: number, results: Result[], end: End | nul
   const { before, after } = end ?? { before: newTrack(), after: newTrack() }; const skipped = after.cleared - before.cleared - 1; const done = after.cleared >= total; const again = `/play?mode=${mode === "checkpoint" ? "level" : mode}${n ? `&n=${n}` : ""}`;
   const [title, text, mood]: [string, string, Mood] = mode === "retention" ? (good ? ["You kept every level", `${right} of ${of}. All ${after.cleared} levels stay cleared and the clock starts over.`, "relieved"] : [`Back to level ${after.cleared}`, `${right} of ${of}, and 7 was the line. You go back one Checkpoint, from level ${before.cleared}. Your best scores and Almanac progress stay, and the next Checkpoint can bring the levels back in one go.`, "encouraging"])
     : mode === "checkpoint" ? (good ? [done ? "Expedition complete" : "Checkpoint passed", `${right} of ${of}.${skipped > 0 ? ` Levels ${before.cleared + 1} to ${n - 1} are credited. Replay any of them from the map.` : ""}${done ? " Every level is cleared. Keep it fresh with refreshers until exam day." : ""}`, "hyped"] : ["Not this time", `${right} of ${of}, and 7 passes. Nothing is lost. The terms below are the ones to look at.`, "encouraging"])
-    : mode === "level" ? (good ? [`Level ${n} cleared`, `${right} of ${of} right.`, right === of ? "hyped" : "proud"] : ["So close", `${right} of ${of}, and 5 clears the level. The lesson has what you need.`, "encouraging"]) : [good ? "Nicely refreshed" : "Good to know now", `${right} of ${of} right. ${mode === "incident" ? "It comes back when it is due." : "Misses come back sooner, hits come back later."}`, good ? "proud" : "encouraging"];
+    : mode === "level" ? (good ? [right === of ? `Level ${n}: perfect` : `Level ${n} cleared`, `${right} of ${of} right.`, right === of ? "hyped" : "proud"] : ["So close", `${right} of ${of}, and 5 clears the level. The lesson has what you need.`, "encouraging"]) : [good ? "Nicely refreshed" : "Good to know now", `${right} of ${of} right. ${mode === "incident" ? "It comes back when it is due." : "Misses come back sooner, hits come back later."}`, good ? "proud" : "encouraging"];
+  /** How the learner's character celebrates. Only a level, a Checkpoint or an exam can be perfect. */
+  const act: Act | undefined = !good ? undefined : end && of > 0 && right === of ? "perfect" : "win";
   const [to, cta] = end && !good && mode !== "retention" ? [again, "Try again"] : mode === "retention" || done ? ["/map", "Open the map"] : end ? [`/lesson/${Math.min(total, after.cleared + 1)}`, `Next: level ${Math.min(total, after.cleared + 1)}`] : ["/home", "Back to Home"];
-  return { right, of, good, missed, title, text, mood, to, cta };
+  return { right, of, good, missed, title, text, mood, act, to, cta };
 }

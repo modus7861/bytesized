@@ -1,4 +1,5 @@
 import { router, type Href } from "expo-router";
+import { tick } from "~/ui/touch";
 import { Children, type ComponentRef, createContext, createElement, memo, type ReactNode, type Ref, useContext, useEffect, useMemo } from "react";
 import { Pressable, ScrollView, Text, TextInput, useWindowDimensions, View, type AccessibilityProps, type LayoutChangeEvent, type ScrollViewProps, type StyleProp, type TextInputProps, type TextStyle, type ViewProps, type ViewStyle } from "react-native";
 import Animated, { FadeIn, FadeInDown, useAnimatedStyle, useSharedValue, withTiming, ZoomIn } from "react-native-reanimated";
@@ -7,7 +8,7 @@ import Svg, { Path } from "react-native-svg";
 import { PATHS, type IconName } from "@bytesized/shared/art/icons";
 import type { Token } from "@bytesized/shared/copy/tokens";
 import { DARK, LIGHT } from "@bytesized/shared/copy/tokens";
-import { tick, useCalm, useThemeName } from "~/platform";
+import { useCalm, useThemeName } from "~/platform";
 import { scrollRest } from "./rest";
 import { textStyle, tw, type Env } from "./tw";
 

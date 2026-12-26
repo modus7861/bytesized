@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useAvatar } from "@bytesized/shared/app/prefs";
 import { SURE, useQuestion } from "@bytesized/shared/app/question";
 import { KIND } from "@bytesized/shared/copy/tracks";
 import type { Cur, Result } from "@bytesized/shared/draft";
@@ -24,7 +25,7 @@ export default function Player({ s, seed, mode, streak, last, cur, onCur, onNext
   const { answer, ok, locked, ready, missed, lock, event, saveErr, memory, mood, after, topic, again, others, inPlace, shown, change, lockIn, forward, rate } = useQuestion({ s, seed, mode, streak, cur, onCur, onNext, play }); const next = useRef<HTMLButtonElement>(null);
   useEffect(() => { if (ok === null) return; const desk = matchMedia("(min-width: 768px)").matches; if (!desk) window.scrollTo({ top: 0 }); next.current?.focus({ preventScroll: !desk }); }, [ok]);
 
-  const guide = HOSTS[s.cert_code]; const box = useRef<HTMLElement>(null); const [keys, storeKeys] = useState(shortcutsOn); const close = useRef(onClose); close.current = onClose;
+  const guide = HOSTS[s.cert_code]; const mine = useAvatar(); const box = useRef<HTMLElement>(null); const [keys, storeKeys] = useState(shortcutsOn); const close = useRef(onClose); close.current = onClose;
   const setKeys = (v: boolean) => { storeKeys(v); try { localStorage.setItem("bs:keys", v ? "on" : "off"); } catch { /* storage blocked */ } };
   useEffect(() => {
     if (!keys) return;
@@ -45,7 +46,7 @@ export default function Player({ s, seed, mode, streak, last, cur, onCur, onNext
         <p className="text-lg">{s.payload.prompt}</p></div>
       <div className={ok === false ? "shake" : ""}><DrillMemory.Provider value={memory}><Drill s={s} value={answer} locked={locked} onChange={change} /></DrillMemory.Provider></div></section>
     <div aria-live="polite" className={`dock ${!locked ? "bg-surface" : ok ? "s-ok" : "s-miss"}`}><div className="mx-auto max-w-2xl p-4 md:max-w-none md:p-5">
-      {locked ? <div className="motion-reveal flex flex-col gap-3 md:flex-row md:items-center md:justify-between"><div className="flex items-center gap-3"><div className={ok ? "pulse size-16" : "size-16"}><Character look={guide.look} mood={mood} size={64} /></div>
+      {locked ? <div className="motion-reveal flex flex-col gap-3 md:flex-row md:items-center md:justify-between"><div className="flex items-center gap-3"><div className={ok ? "pulse size-16" : "size-16"}><Character look={mine} mood={mood} act={ok ? "cheer" : undefined} size={64} /></div>
           <div className="min-w-0"><p className="flex items-center gap-1.5 font-display text-xl font-bold leading-tight"><Icon name={ok ? "mastered" : "missed"} className="size-5" />{ok ? "Correct" : "Not quite"}</p><p>{after}</p></div></div>
           <button ref={next} className="btn btn-primary action" onClick={forward}>{last ? "Finish" : "Continue"}</button></div>
         : <div className="space-y-3 md:flex md:flex-wrap md:items-center md:justify-between md:gap-4 md:space-y-0"><p className="text-center md:text-left">{ready ? <><b>How sure are you?</b> This locks in your answer.</> : KIND[s.kind].hint}</p>

@@ -2,7 +2,7 @@
 
 `mobile/` is a standalone app for Android and iOS, in React Native, Expo Router and EAS. It is not a web view. App name ByteSized, identifier `app.bytesized.exam` on both systems, link scheme `bytesized://`.
 
-It has not run on a phone yet. It was checked by its tests, by bundling for both systems, and by using every screen in a browser build.
+Test builds run on a Samsung Galaxy A14 5G. In this repository it is checked by its tests, by bundling for both systems, and by using every screen in a browser build.
 
 ## What each part does
 
@@ -36,6 +36,18 @@ Development mode is much slower than a real build. Judge speed on an APK, or sta
 - A page listens to one fact, with `useSyncWith` or `useDownloadsWith`, and not to a whole store.
 - Timings are written to the console in development, or in a build made with `EXPO_PUBLIC_TRACE=1`. They hold names and milliseconds only.
 - Leave Reanimated's `ANDROID_SYNCHRONOUSLY_UPDATE_UI_PROPS` off. Its documentation says a `Pressable` inside an animated view can then lose taps, and every button here is one.
+
+## Sound and touch
+
+- The cues are recordings made from the web app's own recipes by `npm run sounds` in `mobile/`. They are compiled into the app and never downloaded.
+- `startSound` runs once as the app opens. On Android it lets sounds play while the phone is on vibrate. `expo-audio` otherwise refuses every sound then, without an error, which is why 1.0.1 was silent. The switch in the header, the sliders in Account and the volume keys still decide. On iPhone the silent switch wins.
+- `ui/pool.ts` keeps at most 14 players, because Android limits audio tracks. They are given back when the app is left and loaded again when it returns.
+- `ui/touch.ts` pairs a cue with a vibration. Account has its own switch for it.
+
+## Characters
+
+- `packages/shared/art/character.tsx` draws all seven and everything they wear. `packages/shared/art/moves.ts` holds each one's reaction to a right answer and its two dances. The phone reads those numbers directly. The web reads `src/moves.css`, written from them by `npm run moves`.
+- A new item goes at the end of its list in `packages/shared/avatar.ts`. The database accepts lowercase letters only, so the shih tzu is saved as `shihtzu`, and what a character wears is packed into one word. No database update was needed.
 
 ## Build it
 
@@ -132,7 +144,7 @@ Upload each finished session once to `practice_sessions` with an id made on the 
 4. Clear local learner data when a different account signs in.
 
 ## Accounts
-- Email links open `bytesized://`. Add `bytesized://**` to the Supabase redirect URLs, or the links end on the website.
-- The session sits in the app's private database, and Android backups are switched off so it never leaves the phone. Moving it to the Keychain or Keystore is still open.
+- Email links open the app and sign in by themselves. The settings that needs are in [email-and-sign-in.md](email-and-sign-in.md).
+- The session sits in Android Keystore or the iPhone Keychain, and Android backups are switched off. A sign-in from an older version moves over by itself.
 - Both app stores require account deletion inside the app: call the `delete_my_account()` function.
 - A new account has `onboarding_completed: false` in its sign-in metadata. Show a welcome, then set it to `true`. Accounts without the mark are older and need none.

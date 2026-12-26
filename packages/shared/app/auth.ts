@@ -49,6 +49,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const leave = useCallback(async () => {
     try { await sb.auth.signOut({ scope: "local" }); } catch { /* cleared below */ }
     try { for (const k of platform.store.keys()) if (/^sb-.+-auth-token/.test(k)) platform.store.removeItem(k); } catch { /* storage blocked */ }
+    if (envOk && platform.forget) { const key = `sb-${new URL(platform.supabaseUrl).hostname.split(".")[0]}-auth-token`; for (const k of [key, `${key}-code-verifier`, `${key}-user`]) await platform.forget(k).catch(() => {}); }
     endPrefsSession(); endOnboardingSession(); know(null); setSession(null); setProfile(null);
   }, [know]);
   const value = useMemo(() => ({ ready, member: !!session || !!known, id: session?.user.id ?? known?.id ?? null, name: profile?.display_name || known?.name || "", session, user: session?.user ?? null, profile, refreshProfile, leave }), [ready, known, session, profile, refreshProfile, leave]);

@@ -17,6 +17,7 @@ import { platform, useCalm, useOnline } from "~/platform";
 import { checkForUpdates, keepAtHand, loadPacks } from "~/platform/material";
 import { mark, timed, watchStalls } from "~/platform/trace";
 import { InkRoot, useColor, useEnv } from "~/ui/kit";
+import { startSound } from "~/ui/sound";
 export { default as ErrorBoundary } from "~/parts/Crash";
 
 export const unstable_settings = { anchor: "(tabs)" };
@@ -38,6 +39,6 @@ function Pages() {
 }
 export default function Root() {
   const [fonts, failed] = useFonts(FONTS); const [stocked, setStocked] = useState(false); useEffect(() => { void timed("opening the packs", loadPacks).finally(() => setStocked(true)); }, []); const ready = (fonts || !!failed) && stocked;
-  useEffect(watchStalls, []); useEffect(() => { if (ready) requestAnimationFrame(() => { mark("first page"); void SplashScreen.hideAsync().catch(() => {}); }); }, [ready]); if (!ready) return null;
+  useEffect(watchStalls, []); useEffect(startSound, []); useEffect(() => { if (ready) requestAnimationFrame(() => { mark("first page"); void SplashScreen.hideAsync().catch(() => {}); }); }, [ready]); if (!ready) return null;
   return <GestureHandlerRootView style={{ flex: 1 }}><SafeAreaProvider><InkRoot><AuthProvider><Pages /></AuthProvider></InkRoot></SafeAreaProvider></GestureHandlerRootView>;
 }

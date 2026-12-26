@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Keyboard } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useAvatar } from "@bytesized/shared/app/prefs";
 import { SURE, useQuestion } from "@bytesized/shared/app/question";
 import { KIND } from "@bytesized/shared/copy/tracks";
 import type { Cur, Result } from "@bytesized/shared/draft";
@@ -20,7 +21,7 @@ function Shake({ on, children }: { on: boolean; children: ReactNode }) { const c
 
 /** One question: answer, lock in by saying how sure you are, then see it marked in place with the reasoning. `cur` is where the learner left it, and `onCur` hears about every change. */
 export default function Player({ s, seed, mode, streak, last, cur, onCur, onNext }: { s: ScenarioRow; seed: string; mode: string; streak: number; last: boolean; cur: Cur | null; onCur: (c: Cur, soon?: boolean) => void; onNext: (r: Result) => void }) {
-  const { answer, ok, locked, ready, missed, lock, event, saveErr, memory, mood, after, topic, again, others, inPlace, shown, change, lockIn, forward, rate } = useQuestion({ s, seed, mode, streak, cur, onCur, onNext, play }); const guide = HOSTS[s.cert_code]; const list = useRef<Scroller>(null); const safe = useSafeAreaInsets(); const [typed] = useState(() => cur?.lock?.event.comment ?? "");
+  const { answer, ok, locked, ready, missed, lock, event, saveErr, memory, mood, after, topic, again, others, inPlace, shown, change, lockIn, forward, rate } = useQuestion({ s, seed, mode, streak, cur, onCur, onNext, play }); const guide = HOSTS[s.cert_code]; const mine = useAvatar(); const list = useRef<Scroller>(null); const safe = useSafeAreaInsets(); const [typed] = useState(() => cur?.lock?.event.comment ?? "");
   useEffect(() => { if (ok === null) return; Keyboard.dismiss(); list.current?.scrollTo({ y: 0, animated: false }); AccessibilityInfo.announceForAccessibility(`${ok ? "Correct" : "Not quite"}. ${after}`); }, [ok]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!answer) return null;
   return <><Page scroller={list} c="gap-5"><Reveal c="gap-5"><V c="gap-3"><V c="flex-row items-start gap-4"><V c="flex-1 gap-2"><V c="flex-row flex-wrap items-center gap-2 text-sm text-muted"><Icon name={KIND[s.kind].icon} c="size-5 text-primary" /><T>{KIND[s.kind].label}</T>{!s.reviewed_by && <DraftBadge />}<TrackBadge cert={s.cert_code} /></V><H1 c="text-3xl md:text-4xl">{s.title}</H1></V><Character look={guide.look} mood={mood} size={72} /></V><T c="text-lg">{s.payload.prompt}</T></V>
@@ -34,6 +35,6 @@ export default function Player({ s, seed, mode, streak, last, cur, onCur, onNext
       {!!saveErr && <T accessibilityRole="alert" c="text-miss">{saveErr}</T>}
       <Details head={<T c="font-bold">Rate this question (optional)</T>}><V c="gap-4 px-4 pb-4"><Scale label="How hard was it?" low="Easy" high="Hard" value={event?.perceived_difficulty} onPick={n => rate({ perceived_difficulty: n })} /><Scale label="How clear was it?" low="Confusing" high="Clear" value={event?.perceived_clarity} onPick={n => rate({ perceived_clarity: n })} /><V c="gap-1"><T c="font-bold">Anything wrong or confusing?</T><Field accessibilityLabel="Anything wrong or confusing?" multiline maxLength={1000} c="min-h-20" defaultValue={typed} onChangeText={t => rate({ comment: t.trim() || null })} /></V></V></Details></Reveal>}</Page>
     <V accessibilityLiveRegion="polite" c={`border-t border-line ${!locked ? "bg-surface" : ok ? "s-ok" : "s-miss"}`} style={{ paddingBottom: safe.bottom }}><V c="w-full self-center p-4" style={{ maxWidth: 768 }}>
-      {locked ? <Reveal c="gap-3"><Row c="gap-3"><Character look={guide.look} mood={mood} size={64} /><V c="flex-1"><Row c="gap-1.5 font-display text-xl font-bold"><Icon name={ok ? "mastered" : "missed"} c="size-5" /><T>{ok ? "Correct" : "Not quite"}</T></Row><T>{after}</T></V></Row><Btn c="btn-primary" onPress={forward}>{last ? "Finish" : "Continue"}</Btn></Reveal>
+      {locked ? <Reveal c="gap-3"><Row c="gap-3"><Character look={mine} mood={mood} act={ok ? "cheer" : undefined} size={64} /><V c="flex-1"><Row c="gap-1.5 font-display text-xl font-bold"><Icon name={ok ? "mastered" : "missed"} c="size-5" /><T>{ok ? "Correct" : "Not quite"}</T></Row><T>{after}</T></V></Row><Btn c="btn-primary" onPress={forward}>{last ? "Finish" : "Continue"}</Btn></Reveal>
         : <V c="gap-3"><T c="text-center">{ready ? <><T c="font-bold">How sure are you?</T> This locks in your answer.</> : KIND[s.kind].hint}</T><Grid cols={3} gap={8}>{SURE.map(([text, n]) => <Btn key={n} disabled={!ready} c="w-full px-1" onPress={() => lockIn(n)}>{text}</Btn>)}</Grid></V>}</V></V></>;
 }

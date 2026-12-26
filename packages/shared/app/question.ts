@@ -12,6 +12,7 @@ import { newProgress, returnsIn, review, stageOf, updateMisconception, WEAK, wei
 import type { AttemptEvent, ScenarioRow } from "../types";
 import { clearCheckpoint, getCheckpoint, getEvents, getMisc, getProgressFor, saveCheckpoint, saveEvent, saveMisc, saveProgress } from "./bytesizedDb";
 import { onLeave } from "./drafts";
+import { buzzOn } from "./prefs";
 import { change as changeTrack, useStudy } from "./study";
 
 export const SURE = [["Guessing", 1, "g"], ["Fairly sure", 3, "f"], ["Certain", 5, "c"]] as const;
@@ -41,7 +42,7 @@ export function useQuestion({ s, seed, mode, streak, cur, onCur, onNext, play }:
   const ready = !!answer && isReady(s, answer);
   const lockIn = (confidence: number) => {
     if (lock || !answer || !ready) return;
-    const good = isCorrect(s, answer); const end = Date.now(); const took = Math.round(spent()); platform.buzz(good ? "right" : "wrong"); play("lock"); if (!good) play("miss");
+    const good = isCorrect(s, answer); const end = Date.now(); const took = Math.round(spent()); if (buzzOn()) platform.buzz(good ? "right" : "wrong"); play("lock"); if (!good) play("miss");
     const e: AttemptEvent = { id: platform.uuid(), cert_code: s.cert_code, slug: s.slug, kind: s.kind, misconception_tag: tag, mode, correct: good, confidence,
       duration_ms: took, interactions: taps.current, was_offline: !platform.online(), started_at: new Date(end - took).toISOString(), finished_at: new Date(end).toISOString(), app_version: platform.version };
     const l: Lock = { ok: good, missed: [...new Set(said(answer, good).filter(([, r]) => !r).map(([k]) => idOf(k)))], event: e, applied: false }; setLock(l); keep({ lock: l }, true); applying.current = apply(l, answer, true);

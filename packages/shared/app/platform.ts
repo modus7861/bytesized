@@ -16,12 +16,14 @@ export interface Platform {
   /** Whether a learner can see the app right now. */ visible(): boolean; onVisible(f: () => void): Off;
   /** Runs f in every way an app can be left: hidden, closed, put to sleep. */ onLeave(f: () => void): Off;
   /** The device asks for less motion. */ calm(): boolean;
+  /** Whether sound starts switched off, until the learner says otherwise. */ quiet(): boolean;
   /** One run at a time, across every open copy of the app. */ exclusive(name: string, run: () => Promise<void>): Promise<void>;
   uuid(): string; buzz(kind: "right" | "wrong"): void;
   theme(): Theme; applyTheme(t: Theme): void;
   /** The address an email link brought the learner in on. */ arrivedOn(): string;
   /** Where an email link should lead back to. */ returnTo(path: string): string;
   auth?: SupabaseClientOptions<"public">["auth"];
+  /** Clears one entry of a sign-in store that is not `store`. */ forget?(key: string): Promise<void>;
 }
 /** Study material as the app has it. The web app ships all of it. The phone app has what was downloaded, and says when that changes. */
 export interface Material { base(): Base; watch(f: () => void): Off }

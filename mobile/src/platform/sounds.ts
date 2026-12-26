@@ -14,6 +14,7 @@ export const SOUNDS = {
   "miss": require("../../assets/sounds/miss.wav"),
   "mastered": require("../../assets/sounds/mastered.wav"),
   "checkpoint": require("../../assets/sounds/checkpoint.wav"),
+  "perfect": require("../../assets/sounds/perfect.wav"),
   "milestone": require("../../assets/sounds/milestone.wav"),
   "decay": require("../../assets/sounds/decay.wav"),
   "ready": require("../../assets/sounds/ready.wav"),
@@ -27,5 +28,8 @@ export const SOUNDS = {
   "voice-tortoise": require("../../assets/sounds/voice-tortoise.wav"),
   "voice-owl": require("../../assets/sounds/voice-owl.wav"),
   "voice-octopus": require("../../assets/sounds/voice-octopus.wav"),
+  "voice-capybara": require("../../assets/sounds/voice-capybara.wav"),
+  "voice-shihtzu": require("../../assets/sounds/voice-shihtzu.wav"),
+  "voice-whale": require("../../assets/sounds/voice-whale.wav"),
 } as const;
 export type SoundName = keyof typeof SOUNDS;

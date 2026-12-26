@@ -21,8 +21,12 @@ function store(k: PrefKey, v: Pref | null) {
 }
 const watch = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 export const calm = () => platform.calm();
-/** On unless the learner said otherwise, or their device asks for less motion. */
-export const soundOn = () => (saved.sound ? saved.sound.value === "on" : !calm());
+/** On unless the learner said otherwise, or their browser asks for less. */
+export const soundOn = () => (saved.sound ? saved.sound.value === "on" : !platform.quiet());
+let buzzes = (() => { try { return platform.store.getItem("bs:buzz") !== "off"; } catch { return true; } })();
+/** Whether the phone may vibrate. Kept on the device, like the theme. */
+export const buzzOn = () => buzzes; export const useBuzz = () => useSyncExternalStore(watch, buzzOn);
+export const saveBuzz = (on: boolean) => { buzzes = on; try { platform.store.setItem("bs:buzz", on ? "on" : "off"); } catch { /* storage blocked: kept for this visit */ } subs.forEach(f => f()); };
 let dances = (() => { try { return platform.store.getItem("bs:dance") !== "off"; } catch { return true; } })();
 /** Whether characters may dance during a long wait. Kept on the device, like the theme. */
 export const useDances = () => useSyncExternalStore(watch, () => dances);
@@ -31,7 +35,8 @@ export const saveDances = (on: boolean) => { dances = on; try { platform.store.s
 export const activePath = (): Cert | null => (isCert(saved.path?.value) ? saved.path!.value as Cert : null);
 export const mixNow = () => mix;
 export const useMix = () => useSyncExternalStore(watch, mixNow);
-export const useAvatar = () => useSyncExternalStore(watch, () => avatar);
+export const avatarNow = () => avatar;
+export const useAvatar = () => useSyncExternalStore(watch, avatarNow);
 export const useSound = () => useSyncExternalStore(watch, soundOn);
 export const usePath = () => useSyncExternalStore(watch, activePath);
 export const forgetPrefs = () => { KEYS.forEach(k => store(k, null)); forgetOnboarding(); try { platform.store.removeItem("bs:cert"); } catch { /* storage blocked */ } };
