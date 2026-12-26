@@ -15,12 +15,12 @@ const config: ExpoConfig = {
   orientation: "portrait", icon: "./assets/icon.png", userInterfaceStyle: "dark", backgroundColor: CANVAS,
   platforms: ["ios", "android", "web"],
   ios: { bundleIdentifier: "app.bytesized.exam", supportsTablet: true, config: { usesNonExemptEncryption: false } },
-  android: { package: "app.bytesized.exam", adaptiveIcon: { foregroundImage: "./assets/icon-front.png", monochromeImage: "./assets/icon-mono.png", backgroundColor: "#0B1118" }, blockedPermissions: ["android.permission.RECORD_AUDIO", "android.permission.READ_MEDIA_IMAGES", "android.permission.READ_MEDIA_VIDEO", "android.permission.READ_MEDIA_AUDIO", "android.permission.READ_MEDIA_VISUAL_USER_SELECTED", "android.permission.SYSTEM_ALERT_WINDOW"] },
+  android: { package: "app.bytesized.exam", allowBackup: false, adaptiveIcon: { foregroundImage: "./assets/icon-front.png", monochromeImage: "./assets/icon-mono.png", backgroundColor: "#0B1118" }, blockedPermissions: ["android.permission.RECORD_AUDIO", "android.permission.READ_MEDIA_IMAGES", "android.permission.READ_MEDIA_VIDEO", "android.permission.READ_MEDIA_AUDIO", "android.permission.READ_MEDIA_VISUAL_USER_SELECTED", "android.permission.SYSTEM_ALERT_WINDOW"] },
   web: { output: "single", bundler: "metro", favicon: "./assets/icon.png" }, // only used to look at the screens on a computer
   plugins: [
     "expo-router", "expo-font", "expo-sqlite", "expo-asset", "expo-sharing", "expo-status-bar",
     ["expo-splash-screen", { image: "./assets/splash.png", imageWidth: 160, resizeMode: "contain", backgroundColor: CANVAS, dark: { image: "./assets/splash.png", backgroundColor: CANVAS } }],
-    ["expo-audio", { microphonePermission: false, recordAudioAndroid: false }],
+    ["expo-audio", { microphonePermission: false, recordAudioAndroid: false, enableBackgroundPlayback: false }],
     ["expo-media-library", { photosPermission: false, savePhotosPermission: "ByteSized saves your progress image to your photos when you ask it to.", granularPermissions: [] }],
   ],
   experiments: { typedRoutes: false, tsconfigPaths: false },

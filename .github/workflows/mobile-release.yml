@@ -1,0 +1,65 @@
+name: Mobile release
+# Vercel sends this event when a deployment is live, so phones follow every web release. It can also be started by hand from the Actions tab.
+on:
+  repository_dispatch:
+    types: [vercel.deployment.success]
+  workflow_dispatch:
+    inputs:
+      channel: { description: Who gets it, type: choice, options: [preview, production], default: preview }
+permissions: { contents: read }
+concurrency: { group: "mobile-${{ github.event.client_payload.environment || inputs.channel }}", cancel-in-progress: false }
+env:
+  LIVE_SITE: https://bytesized-alpha.vercel.app
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: "${{ github.event.client_payload.git.sha || github.sha }}", fetch-depth: 0, persist-credentials: false }
+      - id: plan
+        name: Decide what to release
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EVENT: ${{ github.event_name }}
+          DEPLOYED: ${{ github.event.client_payload.environment }}
+          CHOSEN: ${{ inputs.channel }}
+        run: |
+          stop() { echo "::notice title=No mobile release::$1"; echo "go=no" >> "$GITHUB_OUTPUT"; exit 0; }
+          # Only code that is on a branch of this repository runs with the Expo token, never a pull request from a fork.
+          if [ -z "$(git branch -r --contains HEAD)" ]; then stop "This commit is not on a branch of this repository."; fi
+          if [ ! -f mobile/eas.json ]; then stop "This commit has no mobile app."; fi
+          if [ "$EVENT" = repository_dispatch ]; then channel="$DEPLOYED"; else channel="$CHOSEN"; fi
+          case "$channel" in production|preview) ;; *) stop "Deployments to $channel have no mobile channel.";; esac
+          # Only the live site is open to everyone. A preview deployment asks for a login, so its packs cannot be read from here.
+          site="$LIVE_SITE"; if [ "$channel" = preview ]; then site=""; fi
+          { echo "channel=$channel"; echo "site=$site"; } >> "$GITHUB_OUTPUT"
+          if [ -z "$EXPO_TOKEN" ]; then echo "ship=no" >> "$GITHUB_OUTPUT"; echo "::warning title=Phones were not updated::Add the EXPO_TOKEN secret to this repository. docs/mobile-app.md lists the steps."
+          elif ! node -e 'process.exit(require("./mobile/eas-project.json").projectId ? 0 : 1)'; then echo "ship=no" >> "$GITHUB_OUTPUT"; echo "::warning title=Phones were not updated::mobile/eas-project.json has no project id. docs/mobile-app.md lists the steps."
+          else echo "ship=yes" >> "$GITHUB_OUTPUT"; fi
+          echo "go=yes" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v7
+        if: steps.plan.outputs.go == 'yes'
+        with: { node-version: 22 }
+      - name: Check that the phone app matches this web release
+        if: steps.plan.outputs.go == 'yes'
+        run: npm run parity && npm ci && npm test
+      - name: Check the offline packs the site serves
+        if: steps.plan.outputs.go == 'yes' && steps.plan.outputs.site != ''
+        env: { SITE: "${{ steps.plan.outputs.site }}" }
+        run: npm run packs:live -- "$SITE"
+      - name: Put the new list of downloads in the app
+        if: steps.plan.outputs.go == 'yes'
+        run: npm run mobile:manifest
+      - name: Check the phone app
+        if: steps.plan.outputs.go == 'yes'
+        working-directory: mobile
+        run: npm ci && npm run typecheck && npm test
+      - name: Send it to phones
+        if: steps.plan.outputs.ship == 'yes'
+        working-directory: mobile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          MOBILE_PLATFORMS: ${{ vars.MOBILE_PLATFORMS }}
+          RELEASE_MESSAGE: Web release ${{ github.event.client_payload.git.sha || github.sha }}
+          CHANNEL: ${{ steps.plan.outputs.channel }}
+        run: node scripts/release.mjs "$CHANNEL"

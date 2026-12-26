@@ -14,3 +14,30 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+  # Fails when the web app gains or changes something the phone app has not answered. docs/mobile-app.md says how to answer it.
+  parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: npm run parity
+  mobile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm, cache-dependency-path: "**/package-lock.json" }
+      - run: npm ci
+      - run: npm ci
+        working-directory: mobile
+      - run: npm run typecheck
+        working-directory: mobile
+      - run: npm test
+        working-directory: mobile
+      # Advice only: it compares with Expo's newest versions, so its answer can change on a day when nothing here did.
+      - run: npm run doctor
+        working-directory: mobile
+        continue-on-error: true
+      - run: npm run bundle
+        working-directory: mobile

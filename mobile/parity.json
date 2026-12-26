@@ -1,0 +1,376 @@
+{
+  "src/App.tsx": {
+    "native": [
+      "mobile/src/app/_layout.tsx",
+      "mobile/src/app/(tabs)/_layout.tsx",
+      "mobile/src/parts/Alias.tsx"
+    ],
+    "web": "261ed272e3711e8e",
+    "phone": "357658172a4be013"
+  },
+  "src/components/Buddy.tsx": {
+    "native": [
+      "mobile/src/parts/Buddy.tsx"
+    ],
+    "web": "3aff7dfde644faa7",
+    "phone": "efdb23209ef0deda"
+  },
+  "src/components/CertTabs.tsx": {
+    "native": [
+      "mobile/src/parts/Controls.tsx"
+    ],
+    "web": "5fb38a678de609f2",
+    "phone": "adbbc6057547c099"
+  },
+  "src/components/Character.tsx": {
+    "native": [
+      "mobile/src/parts/Character.tsx"
+    ],
+    "web": "571919d2806da0f7",
+    "phone": "bada82c4913161e2"
+  },
+  "src/components/Decay.tsx": {
+    "native": [
+      "mobile/src/parts/Decay.tsx"
+    ],
+    "web": "2f6eaa8894bd1890",
+    "phone": "18eac16987891a8c"
+  },
+  "src/components/Drills.tsx": {
+    "native": [
+      "mobile/src/parts/Drills.tsx"
+    ],
+    "web": "ad73ce3c426d12c4",
+    "phone": "8174ea6dfd2f3c95"
+  },
+  "src/components/ErrorBoundary.tsx": {
+    "native": [
+      "mobile/src/parts/Crash.tsx"
+    ],
+    "web": "b8c6ad670ef3052a",
+    "phone": "d7a487ee30a4dab9"
+  },
+  "src/components/Icon.tsx": {
+    "native": [
+      "mobile/src/ui/kit.tsx"
+    ],
+    "web": "4b05bc8efef2dcd3",
+    "phone": "f4cafd354338c3c7"
+  },
+  "src/components/Notes.tsx": {
+    "native": [
+      "mobile/src/parts/Notes.tsx"
+    ],
+    "web": "9748bb235e23c585",
+    "phone": "0391a380f95a13d6"
+  },
+  "src/components/PathDetail.tsx": {
+    "native": [
+      "mobile/src/pages/Paths.tsx"
+    ],
+    "web": "b69d3fc78cf5d8a0",
+    "phone": "73ff6c1d136ea32f"
+  },
+  "src/components/Player.tsx": {
+    "native": [
+      "mobile/src/parts/Player.tsx"
+    ],
+    "web": "d91f9e9d18648a17",
+    "phone": "a5c2f65cc1166dc9"
+  },
+  "src/components/PublicShell.tsx": {
+    "native": [
+      "mobile/src/parts/Screen.tsx"
+    ],
+    "web": "1b59e41a7d56f407",
+    "phone": "0b60a1984723dd50"
+  },
+  "src/components/RequireAuth.tsx": {
+    "native": [
+      "mobile/src/app/admin.tsx",
+      "mobile/src/pages/Studio.tsx"
+    ],
+    "web": "fd4d4dcfa8e6fe7b",
+    "phone": "8c0b21da1c537b35"
+  },
+  "src/components/RouteWait.tsx": {
+    "native": [
+      "mobile/src/parts/Skeleton.tsx"
+    ],
+    "note": "Pages are part of the installed app, so there is no page to wait for.",
+    "web": "f915b88013e0648e",
+    "phone": "a553cda985103fa1"
+  },
+  "src/components/Settings.tsx": {
+    "native": [
+      "mobile/src/parts/Settings.tsx"
+    ],
+    "web": "60b78da95bde44ac",
+    "phone": "2bba293704c4930a"
+  },
+  "src/components/ShareDialog.tsx": {
+    "native": [
+      "mobile/src/parts/ShareDialog.tsx"
+    ],
+    "web": "1094c88870d7cfd3",
+    "phone": "acb9118e27a2690d"
+  },
+  "src/components/ShareProgress.tsx": {
+    "native": [
+      "mobile/src/parts/ShareProgress.tsx"
+    ],
+    "web": "210e77655cf48132",
+    "phone": "0ee5dce9ddd7b820"
+  },
+  "src/components/Shell.tsx": {
+    "native": [
+      "mobile/src/parts/Screen.tsx"
+    ],
+    "web": "ae6f5ad0143cdaa3",
+    "phone": "0b60a1984723dd50"
+  },
+  "src/components/Skeleton.tsx": {
+    "native": [
+      "mobile/src/parts/Skeleton.tsx"
+    ],
+    "web": "3ec30b47f613fe38",
+    "phone": "a553cda985103fa1"
+  },
+  "src/components/SoundToggle.tsx": {
+    "native": [
+      "mobile/src/parts/Controls.tsx"
+    ],
+    "web": "db5a430fb80016f5",
+    "phone": "adbbc6057547c099"
+  },
+  "src/components/Status.tsx": {
+    "native": [
+      "mobile/src/parts/Status.tsx"
+    ],
+    "web": "7f45634e1af2304b",
+    "phone": "5dc0a7386cef67bb"
+  },
+  "src/components/SyncPill.tsx": {
+    "native": [
+      "mobile/src/parts/Controls.tsx"
+    ],
+    "web": "ddd1ab75d34d3553",
+    "phone": "adbbc6057547c099"
+  },
+  "src/components/TelemetryChoice.tsx": {
+    "native": [
+      "mobile/src/parts/TelemetryChoice.tsx"
+    ],
+    "web": "5b6cb21387179fc9",
+    "phone": "5387bd00488ee60d"
+  },
+  "src/components/Term.tsx": {
+    "native": [
+      "mobile/src/parts/Term.tsx"
+    ],
+    "web": "65dcd419c959be8e",
+    "phone": "1d9f678a2277df2b"
+  },
+  "src/components/Tour.tsx": {
+    "native": [
+      "mobile/src/parts/Tour.tsx"
+    ],
+    "web": "a0549b573ae12b46",
+    "phone": "bf1dcce4d5defc9a"
+  },
+  "src/components/Views.tsx": {
+    "native": [
+      "mobile/src/app/_layout.tsx"
+    ],
+    "note": "The native navigator moves between pages.",
+    "web": "5d3ddf8e08486ed1",
+    "phone": "f5e7034be4fa984c"
+  },
+  "src/data/material.ts": {
+    "native": [
+      "mobile/src/platform/material.ts"
+    ],
+    "web": "127d9e4d08a4041f",
+    "phone": "a367b76b5a276c4f"
+  },
+  "src/data/officialPointers.ts": {
+    "native": [
+      "mobile/src/platform/material.ts"
+    ],
+    "note": "The pointers travel inside the offline packs.",
+    "web": "efd51a7417a11d3a",
+    "phone": "a367b76b5a276c4f"
+  },
+  "src/index.css": {
+    "native": [
+      "mobile/src/ui/tw.ts",
+      "mobile/src/ui/motion.ts"
+    ],
+    "web": "ba05357e1306343f",
+    "phone": "d096737f285ba203"
+  },
+  "src/lib/light.ts": {
+    "native": [
+      "mobile/src/parts/Tour.tsx"
+    ],
+    "web": "efb29bceb53a9075",
+    "phone": "bf1dcce4d5defc9a"
+  },
+  "src/lib/page.ts": {
+    "native": [],
+    "note": "Loads a page's code over the network. The installed app has all of its pages.",
+    "web": "6650d78d9011d512"
+  },
+  "src/lib/reset.ts": {
+    "native": [
+      "mobile/src/platform/reset.ts"
+    ],
+    "web": "4a587308feaf718b",
+    "phone": "578133a889c34c11"
+  },
+  "src/lib/shareCard.ts": {
+    "native": [
+      "mobile/src/parts/ShareDialog.tsx"
+    ],
+    "web": "412577bafb4965e0",
+    "phone": "acb9118e27a2690d"
+  },
+  "src/lib/sound.ts": {
+    "native": [
+      "mobile/src/ui/sound.ts",
+      "mobile/src/platform/sounds.ts"
+    ],
+    "web": "3e45cbf00e51c5df",
+    "phone": "8a0dd7b1d3e7742b"
+  },
+  "src/main.tsx": {
+    "native": [
+      "mobile/src/app/_layout.tsx",
+      "mobile/src/platform/start.ts"
+    ],
+    "web": "303377c257f2fd45",
+    "phone": "72f5e34390a75830"
+  },
+  "src/pages/Account.tsx": {
+    "native": [
+      "mobile/src/pages/Account.tsx"
+    ],
+    "web": "d8e30dd803f3f7a3",
+    "phone": "6f6b18742c34176d"
+  },
+  "src/pages/Almanac.tsx": {
+    "native": [
+      "mobile/src/pages/Almanac.tsx"
+    ],
+    "web": "608c607cace15924",
+    "phone": "1a4ede080520aa7c"
+  },
+  "src/pages/Auth.tsx": {
+    "native": [
+      "mobile/src/pages/Auth.tsx"
+    ],
+    "web": "a0f90d698034d69c",
+    "phone": "20f01b973b6761b8"
+  },
+  "src/pages/CharacterPage.tsx": {
+    "native": [
+      "mobile/src/pages/CharacterPage.tsx"
+    ],
+    "web": "c746633f52541c0f",
+    "phone": "875192a3e836d6a3"
+  },
+  "src/pages/Discuss.tsx": {
+    "native": [
+      "mobile/src/pages/Discuss.tsx"
+    ],
+    "web": "12ff2d32a2f18c04",
+    "phone": "9d40fa8d96b2538b"
+  },
+  "src/pages/Home.tsx": {
+    "native": [
+      "mobile/src/pages/Home.tsx",
+      "mobile/src/parts/Resume.tsx"
+    ],
+    "web": "9a9275e4e9283a3b",
+    "phone": "eac861c5e1ac522e"
+  },
+  "src/pages/Landing.tsx": {
+    "native": [
+      "mobile/src/pages/Landing.tsx"
+    ],
+    "web": "096742f97cc6ddb8",
+    "phone": "a63b86589819d16e"
+  },
+  "src/pages/Lesson.tsx": {
+    "native": [
+      "mobile/src/pages/Lesson.tsx"
+    ],
+    "web": "7ba4abeddf13b614",
+    "phone": "5561b1814e65fe48"
+  },
+  "src/pages/Map.tsx": {
+    "native": [
+      "mobile/src/pages/Map.tsx"
+    ],
+    "web": "d6f1012e98f9e64d",
+    "phone": "4a8c760527537570"
+  },
+  "src/pages/Paths.tsx": {
+    "native": [
+      "mobile/src/pages/Paths.tsx"
+    ],
+    "web": "2effbc11ecfe137c",
+    "phone": "73ff6c1d136ea32f"
+  },
+  "src/pages/Play.tsx": {
+    "native": [
+      "mobile/src/pages/Play.tsx"
+    ],
+    "web": "e250af2356353093",
+    "phone": "46275c965ac5ecb2"
+  },
+  "src/pages/Recall.tsx": {
+    "native": [
+      "mobile/src/pages/Recall.tsx"
+    ],
+    "web": "786dd98780e661f7",
+    "phone": "a241b51c7378349a"
+  },
+  "src/pages/Squad.tsx": {
+    "native": [
+      "mobile/src/pages/Squad.tsx"
+    ],
+    "web": "617423260365fea3",
+    "phone": "866bda96a633fc17"
+  },
+  "src/pages/Studio.tsx": {
+    "native": [
+      "mobile/src/pages/Studio.tsx",
+      "mobile/src/parts/CardForm.tsx"
+    ],
+    "web": "ce1f4c3ea5914066",
+    "phone": "8ad6399670b81622"
+  },
+  "src/pages/Welcome.tsx": {
+    "native": [
+      "mobile/src/pages/Welcome.tsx"
+    ],
+    "web": "159b2ea9b34832af",
+    "phone": "58ed57c845ee75ed"
+  },
+  "src/platform.ts": {
+    "native": [
+      "mobile/src/platform/index.ts",
+      "mobile/src/platform/device.ts"
+    ],
+    "web": "81ea0596f4e5e3d6",
+    "phone": "451ae9e04b214d27"
+  },
+  "tailwind.config.js": {
+    "native": [
+      "mobile/src/ui/tw.ts"
+    ],
+    "web": "454950e5b2da3705",
+    "phone": "20b8010c5ed6198b"
+  }
+}

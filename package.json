@@ -13,6 +13,9 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "db:bundle": "node scripts/build-sql.mjs",
+    "parity": "node scripts/parity.mjs",
+    "parity:accept": "node scripts/parity.mjs accept",
+    "packs:live": "node scripts/live-packs.mjs",
     "mobile:manifest": "node scripts/mobile-manifest.mjs"
   },
   "dependencies": {
