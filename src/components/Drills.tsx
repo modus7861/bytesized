@@ -1,4 +1,5 @@
-import { type PointerEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, type PointerEvent, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { seeded, shuffle } from "../../shared/compose";
 import { isCorrect, type Answer } from "../../shared/grade";
 import type { CommandP, FillP, LogP, MatchP, ScenarioRow, SequenceP } from "../../shared/types";
 import Icon, { type IconName } from "./Icon";
@@ -10,9 +11,13 @@ const MARKS = { hit: ["Correct", "mastered", "s-ok"], gap: ["Missed", "missed", 
 type MarkKind = keyof typeof MARKS;
 const Mark = ({ k }: { k: MarkKind }) => { const [label, icon, tone] = MARKS[k]; return <span className={`badge ${tone} font-sans motion-settle`}><Icon name={icon} className="size-4" />{label}</span>; };
 
-/** Random order, fixed while the question is open, so position never gives an answer away. Never the original order. */
-function useShuffled(n: number) {
-  return useMemo(() => { const a = Array.from({ length: n }, (_, i) => i); do for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } while (n > 2 && a.every((x, i) => x === i)); return a; }, [n]);
+/** What a drill remembers beside the answer. The seed keeps every shuffled list in the same order when a learner comes back. */
+export type Memory = { seed: string; hint?: boolean; onHint?: () => void };
+export const DrillMemory = createContext<Memory>({ seed: "preview" });
+/** Shuffled, so position never gives an answer away. Never the original order. */
+function useShuffled(n: number, part = "") {
+  const { seed } = useContext(DrillMemory);
+  return useMemo(() => { const from = Array.from({ length: n }, (_, i) => i); const r = seeded(`${seed}${part}`); let a = shuffle(from, r); for (let k = 0; k < 20 && n > 2 && a.every((x, i) => x === i); k++) a = shuffle(from, r); return a; }, [n, seed, part]);
 }
 
 function LogDrill({ p, value, locked, onChange }: Props<LogP>) {
@@ -73,7 +78,7 @@ function Options({ options, right, why, value, locked, multi, onChange }: { opti
 
 /** Tap a row, then its term. The next empty row is chosen for you, so a run of taps fills the board. */
 function MatchDrill({ p, value, locked, onChange }: Props<MatchP>) {
-  const n = p.pairs.length; const rows = useShuffled(n); const terms = useShuffled(n); const v = value.length === n ? value : Array(n).fill(-1); const [at, setAt] = useState<number | null>(null); const active = at ?? rows.find(i => v[i] === -1) ?? null;
+  const n = p.pairs.length; const rows = useShuffled(n, "rows"); const terms = useShuffled(n, "terms"); const v = value.length === n ? value : Array(n).fill(-1); const [at, setAt] = useState<number | null>(null); const active = at ?? rows.find(i => v[i] === -1) ?? null;
   const give = (t: number) => { if (active === null) return; const next = v.map(x => (x === t ? -1 : x)); next[active] = t; setAt(null); onChange?.(next); };
   return <div className="space-y-4"><ol aria-label="Pairs" className="space-y-2">{rows.map(i => { const got = v[i] as number; const right = got === i || p.pairs[got]?.[1] === p.pairs[i][1];
       const body = <><span className="min-w-0 flex-1">{p.pairs[i][0]}</span>{got >= 0 ? <b key={got} className="motion-settle rounded bg-tint px-2 py-1 text-ink">{p.pairs[got][1]}</b> : <span className="rounded border border-dashed border-edge px-3 py-1 text-sm text-muted">{active === i && !locked ? "Pick below" : "Empty"}</span>}</>;
@@ -103,13 +108,13 @@ function SequenceDrill({ p, value, locked, onChange }: Props<SequenceP>) {
 }
 
 function FillDrill({ p, value, locked, ok, onChange }: Props<FillP> & { ok: boolean }) {
-  const [hint, setHint] = useState(false); const [a, b] = p.text.split("___"); const box = useRef<HTMLInputElement>(null); const typed = String(value[0] ?? "");
+  const memory = useContext(DrillMemory); const [hint, setHint] = useState(!!memory.hint); const [a, b] = p.text.split("___"); const box = useRef<HTMLInputElement>(null); const typed = String(value[0] ?? "");
   useEffect(() => { if (!locked && matchMedia("(hover: hover) and (min-width: 768px)").matches) box.current?.focus({ preventScroll: true }); }, [locked]); // on phones the keyboard would cover the question
   const blank: ReactNode = <b className={`mx-1 inline-block min-w-16 border-b-2 px-1 text-center ${locked ? (ok ? "border-phosphor text-ok" : "border-coral text-miss") : "border-primary text-primary"}`}>{typed || "\u00a0"}</b>;
   return <div className="space-y-4"><p className="card whitespace-pre-wrap break-words p-5 font-mono leading-relaxed">{a}{blank}{b}</p>
     {locked ? <div className="flex flex-wrap items-center gap-3"><Mark k={ok ? "hit" : "wrong"} />{!ok && <p>Answer: <b className="font-mono text-ok">{p.accept[0]}</b></p>}</div>
       : <div className="space-y-2"><label className="block font-bold" htmlFor="fill">Your answer</label><input id="fill" ref={box} className="field max-w-md font-mono" autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} maxLength={80} value={typed} onChange={e => onChange?.(e.target.value ? [e.target.value] : [])} onKeyDown={e => { if (e.key === "Enter") document.querySelector<HTMLElement>("[data-lock]")?.focus(); }} />
-        {p.hint && (hint ? <p className="motion-reveal text-muted">{p.hint}</p> : <button className="link" onClick={() => setHint(true)}>Give me a hint</button>)}</div>}</div>;
+        {p.hint && (hint ? <p className="motion-reveal text-muted">{p.hint}</p> : <button className="link" onClick={() => { setHint(true); memory.onHint?.(); }}>Give me a hint</button>)}</div>}</div>;
 }
 
 export default function Drill({ s, ...rest }: { s: ScenarioRow } & Omit<Props<never>, "p">) {

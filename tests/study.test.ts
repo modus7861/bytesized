@@ -1,26 +1,26 @@
 import { expect, test } from "vitest";
-import { buildCampaign } from "../shared/campaign";
 import { activityProblems, backed, checkpointLevels, checkpointQuestions, effortOf, entriesAt, entryResults, lessonAt, levelEntries, levelQuestions, recallQuestions, retentionQuestions } from "../shared/compose";
 import { topicOf, whyOthers } from "../shared/feedback";
 import { isCorrect, isReady, modelAnswer } from "../shared/grade";
-import { buildStudy } from "../shared/library";
+import { buildStudy, taught } from "../shared/library";
 import { problems } from "../shared/schema";
 import { entryText, lessonText, parseAlmanac, parseLessons, parseQuestions, questionText, refOf } from "../shared/study";
-import { KINDS, type ScenarioRow } from "../shared/types";
-import { almanac, CERTS, lessons, lib, outline, questions } from "./lib";
+import { KINDS, type Cert, type ScenarioRow } from "../shared/types";
+import { almanac, CERTS, base, campaigns, lessons, libs, questions, study } from "./lib";
 
+const outlineRefs = (c: Cert) => study.outlines[c].domains.flatMap(d => d.objectives.map(o => refOf(c, o.id)));
 test("study files read without errors and terms are unique", () => {
   for (const d of [...almanac, ...lessons, ...questions]) expect(d.errors).toEqual([]);
-  const ids = lib.entries.map(e => e.id); expect(new Set(ids).size).toBe(ids.length); const slugs = lib.questions.map(q => q.slug); expect(new Set(slugs).size).toBe(slugs.length);
-  for (const e of lib.entries) { for (const n of e.near) expect(ids, `${e.id} near ${n}`).toContain(n); expect(e.seen.toLowerCase(), "a situation must not name its term").not.toContain(e.term.toLowerCase()); }
+  for (const c of CERTS) { const lib = libs[c]; const ids = lib.entries.map(e => e.id); expect(new Set(ids).size).toBe(ids.length); const slugs = lib.questions.map(q => q.slug); expect(new Set(slugs).size).toBe(slugs.length);
+  for (const e of lib.entries) { for (const n of e.near) expect(ids, `${e.id} near ${n}`).toContain(n); expect(e.seen.toLowerCase(), "a situation must not name its term").not.toContain(e.term.toLowerCase()); } }
 });
-test("every objective of every exam has one lesson and at least four terms", () => {
-  const refs = CERTS.flatMap(c => outline(c).domains.flatMap(d => d.objectives.map(o => refOf(c, o.id))));
-  for (const r of refs) { expect(lib.lessons.filter(l => l.at.includes(r)), r).toHaveLength(1); expect(entriesAt(lib, r).length, r).toBeGreaterThanOrEqual(4); }
-  for (const x of [...lib.entries, ...lib.lessons]) for (const a of x.at) expect(refs, x.id).toContain(a);
-  for (const q of lib.questions) for (const a of q.payload.at!) expect(refs, q.slug).toContain(a);
+test("every objective with its own reviewer has one lesson and at least four terms", () => {
+  expect(CERTS.flatMap(c => outlineRefs(c).filter(r => !taught(libs[c]).has(r)))).toEqual(["P2.3", "P4.10", "P5.3", "P5.4"]); // these wait for a PenTest+ reviewer
+  for (const c of CERTS) { const lib = libs[c]; const refs = outlineRefs(c); for (const r of taught(lib)) { expect(lib.lessons.filter(l => l.at.includes(r)), r).toHaveLength(1); expect(entriesAt(lib, r).length, r).toBeGreaterThanOrEqual(4); }
+    for (const x of [...lib.entries, ...lib.lessons]) for (const a of x.at) expect(refs, x.id).toContain(a); for (const q of lib.questions) for (const a of q.payload.at!) expect(refs, q.slug).toContain(a); }
 });
-test("material survives a trip through the reviewer's text format", () => {
+test.each(CERTS)("%s: material survives a trip through the reviewer's text format", c => {
+  const lib = libs[c];
   const term = new Map(lib.entries.map(e => [e.id, e.term]));
   expect(parseAlmanac(lib.entries.map(e => entryText(e, i => term.get(i)!)).join("\n\n"))).toEqual({ items: lib.entries, errors: [] });
   expect(parseLessons(lib.lessons.map(lessonText).join("\n\n"))).toEqual({ items: lib.lessons, errors: [] });
@@ -28,7 +28,7 @@ test("material survives a trip through the reviewer's text format", () => {
 });
 const sound = (q: ScenarioRow) => { expect(problems(q), q.slug).toEqual([]); const a = modelAnswer(q); expect(isReady(q, a), q.slug).toBe(true); expect(isCorrect(q, a), q.slug).toBe(true); expect(isCorrect(q, []), q.slug).toBe(false); if (q.kind === "map" || q.kind === "policy") expect(new Set(q.payload.options).size, q.slug).toBe(q.payload.options.length); };
 test.each(CERTS)("%s: every level can be played, with varied and valid questions", c => {
-  const k = buildCampaign(outline(c)); const kinds = new Set<string>();
+  const lib = libs[c]; const k = campaigns[c]; const kinds = new Set<string>();
   for (const l of k.levels) {
     if (!l.checkpoint) { expect(lessonAt(lib, l.ref), l.ref).toBeDefined(); expect(levelEntries(lib, l).length).toBeGreaterThanOrEqual(4); }
     for (const seed of ["a", "b", "c"]) { const qs = l.checkpoint ? checkpointQuestions(lib, k, l.n, seed + l.n) : levelQuestions(lib, l, seed + l.n); expect(qs.length, `${c} ${l.n}`).toBe(l.checkpoint ? 10 : 8); expect(activityProblems(qs), `${c} ${l.n}`).toEqual([]);
@@ -42,11 +42,11 @@ test("typed answers forgive case, spaces and hyphens, but not in operators", () 
   expect(f(["Zero-day"], " zero day ")).toBe(true); expect(f(["443"], "443")).toBe(true); expect(f(["-eq"], "eq")).toBe(false); expect(f(["?"], "?")).toBe(true); expect(f(["Phishing"], "fishing")).toBe(false);
 });
 test("published material replaces drafts without a code change", () => {
-  const base = { outlines: Object.fromEntries(CERTS.map(c => [c, outline(c)])) as never, entries: lib.entries, lessons: lib.lessons, questions: lib.questions, place: {} };
-  const own = ["Alpha", "Beta", "Gamma", "Delta"].map(t => `## ${t} term | concept | C1.1\nis: Meaning of it.\nseen: A thing happens.\nmyth: Wrong.\ntruth: Right.`).join("\n\n"); const pack = (kind: "almanac" | "lessons" | "outline", text: string, replace = true) => ({ kind, payload: { text, replace }, reviewed_by: "r" });
-  const s = buildStudy(base, [pack("almanac", own), pack("lessons", "## New lesson | C1.1\nmodel: a\nflow: b > c\ntrap: d\nexample: e")], [{ ...lib.questions[0], title: "Edited" }], [lib.questions[1].slug]);
-  expect(entriesAt(s.lib, "C1.1").map(e => e.term)).toEqual(["Alpha term", "Beta term", "Gamma term", "Delta term"]); expect(entriesAt(s.lib, "C1.2").length).toBeGreaterThanOrEqual(4); expect(lessonAt(s.lib, "C1.1")!.title).toBe("New lesson"); expect(s.lib.reviewed.has("alpha-term")).toBe(true);
-  expect(s.lib.questions[0].title).toBe("Edited"); expect(s.lib.questions).toHaveLength(lib.questions.length - 1); expect(entriesAt(buildStudy(base, [pack("almanac", own, false)], [], []).lib, "C1.1").length).toBeGreaterThan(4);
+  const lib = libs.CC;
+  const own = ["Alpha", "Beta", "Gamma", "Delta"].map(t => `## ${t} term | concept | C1.1\nis: Meaning of it.\nseen: A thing happens.\nmyth: Wrong.\ntruth: Right.\nsrc: cc 1.1`).join("\n\n"); const pack = (kind: "almanac" | "lessons" | "outline", text: string, replace = true) => ({ kind, payload: { text, replace }, reviewed_by: "r" });
+  const s = buildStudy(base, [pack("almanac", own), pack("lessons", "## New lesson | C1.1\nmodel: a\nflow: b > c\ntrap: d\nexample: e\nsrc: cc 1.1")], [{ ...lib.questions[0], title: "Edited" }], [lib.questions[1].slug]);
+  expect(entriesAt(s.libs.CC, "C1.1").map(e => e.term)).toEqual(["Alpha term", "Beta term", "Gamma term", "Delta term"]); expect(entriesAt(s.libs.CC, "C1.2").length).toBeGreaterThanOrEqual(4); expect(lessonAt(s.libs.CC, "C1.1")!.title).toBe("New lesson"); expect(s.libs.CC.reviewed.has("alpha-term")).toBe(true);
+  expect(s.libs.CC.questions[0].title).toBe("Edited"); expect(s.libs.CC.questions).toHaveLength(lib.questions.length - 1); expect(entriesAt(buildStudy(base, [pack("almanac", own, false)], [], []).libs.CC, "C1.1").length).toBeGreaterThan(4);
   expect(buildStudy(base, [pack("outline", "# broken")], [], []).campaigns.CC.total).toBe(60);
 });
 test("a half-right match sends back only what was mixed up", () => {
@@ -54,22 +54,23 @@ test("a half-right match sends back only what was mixed up", () => {
   const s = { ...q, payload: { ...q.payload, scene: true } } as ScenarioRow; expect(entryResults(s, [0, 2, 1]).map(([k]) => k)).toEqual(["s:x", "s:y", "s:z"]);
 });
 test.each(CERTS)("%s: checkpoints draw evenly from the levels before them", c => {
-  const k = buildCampaign(outline(c)); for (const l of k.levels.filter(l => l.checkpoint)) { const { near, older } = checkpointLevels(k, l.n); expect(near).toHaveLength(4); expect(older).toHaveLength(l.n > 5 ? 4 : 0);
+  const lib = libs[c]; const k = campaigns[c]; for (const l of k.levels.filter(l => l.checkpoint)) { const { near, older } = checkpointLevels(k, l.n); expect(near).toHaveLength(4); expect(older).toHaveLength(l.n > 5 ? 4 : 0);
     const refs = new Set([...near, ...older].map(x => x.ref)); const qs = checkpointQuestions(lib, k, l.n, "even"); const on = (q: ScenarioRow) => (q.payload.at ?? []).concat((q.payload.entries ?? []).flatMap(i => lib.entries.find(e => e.id === i)!.at));
     const domains = new Set([...refs].map(r => r.split(".")[0])); expect(qs.filter(q => (q.kind === "sequence" && !q.payload.at) || on(q).some(a => domains.has(a.split(".")[0]))).length, `${c} ${l.n}`).toBe(10);
     for (const x of new Set(near.map(n => n.ref))) expect(qs.some(q => on(q).includes(x) || q.payload.misconception_tag === x), `${c} ${l.n} ${x}`).toBe(true); }
 });
 test.each(CERTS)("%s: Retention Exams use only backed concepts, at average difficulty", c => {
-  const k = buildCampaign(outline(c)); for (const cleared of [6, 12, 31, k.total]) for (const seed of ["a", "b"]) { const qs = retentionQuestions(lib, k, cleared, seed); expect(activityProblems(qs), `${c} ${cleared}`).toEqual([]); expect(qs).toHaveLength(10);
+  const lib = libs[c]; const k = campaigns[c]; for (const cleared of [6, 12, 31, k.total]) for (const seed of ["a", "b"]) { const qs = retentionQuestions(lib, k, cleared, seed); expect(activityProblems(qs), `${c} ${cleared}`).toEqual([]); expect(qs).toHaveLength(10);
     for (const q of qs) expect(backed(lib, q), q.slug).toBe(true); const mean = qs.reduce((n, q) => n + effortOf(q), 0) / qs.length; expect(mean).toBeGreaterThanOrEqual(1.8); expect(mean).toBeLessThanOrEqual(2.4); }
 });
-test("every written choice says why, and every answer points to something to refresh", () => {
+test.each(CERTS)("%s: every written choice says why, and every answer points to something to refresh", c => {
+  const lib = libs[c];
   for (const q of lib.questions) { if (["log", "policy", "map"].includes(q.kind)) expect((q.payload as { why?: string[] }).why?.every(Boolean), q.slug).toBe(true);
     if (q.kind === "command") { const spare = [...q.payload.tokens]; for (const t of q.payload.answer) spare.splice(spare.indexOf(t), 1); for (const t of spare) expect(q.payload.why?.[t], `${q.slug} ${t}`).toBeTruthy(); }
     const t = topicOf(lib, q); expect(t.term ?? t.lesson, `${q.slug}: ${q.payload.misconception_tag}`).toBeDefined(); }
-  const of = (k: string) => lib.questions.find(q => q.kind === k)!; expect(whyOthers(lib, of("command"), []).length).toBeGreaterThan(0); const claim = levelQuestions(lib, buildCampaign(outline("CC")).levels[0], "x").find(q => q.kind === "truth")!; expect(whyOthers(lib, claim, [0])).toHaveLength(1);
+  const of = (k: string) => lib.questions.find(q => q.kind === k)!; expect(whyOthers(lib, of("command"), []).length).toBeGreaterThan(0); const claim = levelQuestions(lib, campaigns[c].levels[0], "x").find(q => q.kind === "truth")!; expect(whyOthers(lib, claim, [0])).toHaveLength(1);
   const s = of("sequence"); const a = modelAnswer(s) as number[]; expect(whyOthers(lib, s, a)).toEqual([]); expect(whyOthers(lib, s, [a[1], a[0], ...a.slice(2)])[0].label).toBe("Step 1");
 });
-test("every objective has its own log, command and ordering question, and every lesson has takeaways", () => {
-  for (const c of CERTS) for (const d of outline(c).domains) for (const o of d.objectives) { const ref = refOf(c, o.id); const has = (k: string) => lib.questions.some(q => q.kind === k && q.payload.at!.includes(ref)); expect(has("log"), `${ref} log`).toBe(true); expect(has("command"), `${ref} command`).toBe(true); expect(has("sequence") || lessonAt(lib, ref)!.ordered, `${ref} order`).toBe(true); expect(lessonAt(lib, ref)!.points!.length, ref).toBeGreaterThanOrEqual(3); }
+test("every taught objective has its own log, command and ordering question, and every lesson has takeaways", () => {
+  for (const c of CERTS) for (const ref of taught(libs[c])) { const lib = libs[c]; const has = (k: string) => lib.questions.some(q => q.kind === k && q.payload.at!.includes(ref)); expect(has("log"), `${ref} log`).toBe(true); expect(has("command"), `${ref} command`).toBe(true); expect(has("sequence") || lessonAt(lib, ref)!.ordered, `${ref} order`).toBe(true); expect(lessonAt(lib, ref)!.points!.length, ref).toBeGreaterThanOrEqual(3); }
 });

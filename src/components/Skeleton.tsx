@@ -1,13 +1,24 @@
+import { useEffect, useState } from "react";
 import { LEG } from "../../shared/campaign";
+import { useAvatar, useDances } from "../lib/prefs";
+import Character from "./Character";
 const Bar = ({ c }: { c: string }) => <div className={`skeleton ${c}`} />;
-/** The label is read out at once and appears on screen only when loading is slow enough to wonder about. */
-const NODES = [[8, 26], [32, 10], [56, 30], [80, 12], [104, 24]];
-/** A small network with a signal running along it. The words say what is being prepared. */
-export const Signal = ({ label }: { label: string }) => <span className="signal"><svg aria-hidden viewBox="0 0 112 40" width={84} height={30} fill="none"><path d={`M${NODES.map(n => n.join(" ")).join("L")}`} className="stroke-edge" strokeWidth={3} />{NODES.map(([x, y], i) => <circle key={x} cx={x} cy={y} r={6} className="node" style={{ animationDelay: `${i * 0.22}s` }} />)}<circle r={4} className="signal-dot" /></svg><span>{label}</span></span>;
+const LONG = 3500; let turn = 0;
+/**
+ * The learner's own character, busy with what is loading: running for a move, a page or a sync, thinking while questions or reviewer material are put together.
+ * After a few seconds it starts to groove instead, unless that is switched off. It is the same drawing throughout, so nothing blinks or shifts.
+ */
+export function AvatarWait({ act = "run", size = 72 }: { act?: "run" | "think"; size?: number }) {
+  const look = useAvatar(); const dances = useDances(); const [long, setLong] = useState(false); const [mine] = useState(() => turn++);
+  useEffect(() => { if (!dances) { setLong(false); return; } const t = setTimeout(() => setLong(true), LONG); return () => clearTimeout(t); }, [dances]);
+  return <Character look={look} size={size} act={long ? "dance" : act} turn={mine} mood={long ? "relieved" : act === "think" ? "curious" : "idle"} />;
+}
+/** The character beside words that say what is being prepared. */
+export const Signal = ({ label, act }: { label: string; act?: "run" | "think" }) => <span className="signal"><AvatarWait act={act} size={64} /><span>{label}</span></span>;
 /** Three beating dots for a button that is working, with the words beside them. */
 export const Dots = ({ label }: { label: string }) => <><span aria-hidden className="dots"><i /><i /><i /></span>{label}</>;
 /** The label is read out at once. Nothing shows if the content is ready within 120 ms, and nothing waits for the animation. */
-const Wrap = ({ label, className = "", children }: { label: string; className?: string; children: React.ReactNode }) => <div role="status" className={`motion-late relative ${className}`}><div aria-hidden>{children}</div><p className="signal-seat"><Signal label={label} /></p></div>;
+const Wrap = ({ label, act, className = "", children }: { label: string; act?: "run" | "think"; className?: string; children: React.ReactNode }) => <div role="status" className={`motion-late relative ${className}`}><div aria-hidden>{children}</div><p className="signal-seat"><Signal label={label} act={act} /></p></div>;
 const many = (n: number, f: (i: number) => React.ReactNode) => Array.from({ length: n }, (_, i) => f(i));
 
 /** Placeholders shaped like the content they stand in for, so nothing jumps when it arrives. */
@@ -15,9 +26,9 @@ export const CardSkeleton = () => <Wrap label="Opening your path"><div className
 export const ListSkeleton = ({ rows = 5, label = "Loading" }: { rows?: number; label?: string }) => <Wrap label={label}><div className="card divide-y divide-line">{many(rows, i =>
   <div key={i} className="flex items-center gap-3 p-4"><Bar c="size-8 rounded-full" /><div className="flex-1 space-y-2"><Bar c="h-4 w-2/3" /><Bar c="h-3 w-1/3" /></div></div>)}</div></Wrap>;
 export const TracksSkeleton = () => <Wrap label="Opening your saved progress"><div className="card divide-y divide-line">{many(4, i => <div key={i} className="space-y-3 px-5 py-4"><Bar c="h-4 w-1/2" /><Bar c="h-2 w-full" /><Bar c="h-3 w-1/3" /></div>)}</div></Wrap>;
-export const DrillSkeleton = ({ mode = "refresher", n }: { mode?: string; n?: number }) => <Wrap label={mode === "checkpoint" || (mode === "level" && n && n % LEG === 0) ? "Setting up the Checkpoint" : { level: `Setting up level ${n}`, retention: "Setting up your Retention Exam", incident: "Opening the incident log", recall: "Shuffling your cards" }[mode] ?? "Building your refresher"} className="mx-auto max-w-3xl space-y-4 p-4 pt-8 md:px-10">
+export const DrillSkeleton = ({ mode = "refresher", n }: { mode?: string; n?: number }) => <Wrap label={mode === "checkpoint" || (mode === "level" && n && n % LEG === 0) ? "Setting up the Checkpoint" : { level: `Setting up level ${n}`, retention: "Setting up your Retention Exam", incident: "Opening the incident log", recall: "Shuffling your cards" }[mode] ?? "Building your refresher"} act="think" className="mx-auto max-w-3xl space-y-4 p-4 pt-8 md:px-10">
   <div className="space-y-4"><Bar c="h-2 w-full" /><div className="flex items-center gap-4"><Bar c="h-9 flex-1" /><Bar c="size-[72px] rounded-full" /></div><Bar c="h-4 w-full" />{many(4, i => <Bar key={i} c="h-12 w-full rounded-2xl" />)}<div className="grid grid-cols-3 gap-2 pt-4">{many(3, i => <Bar key={i} c="h-12 rounded-2xl" />)}</div></div></Wrap>;
-export const StudioSkeleton = ({ label }: { label: string }) => <Wrap label={label}><div className="space-y-3">{many(4, i => <div key={i} className="card flex items-center gap-3 p-4"><div className="flex-1 space-y-2"><Bar c="h-4 w-1/2" /><Bar c="h-3 w-1/3" /></div><Bar c="h-6 w-28 rounded-full" /></div>)}</div></Wrap>;
+export const StudioSkeleton = ({ label }: { label: string }) => <Wrap label={label} act="think"><div className="space-y-3">{many(4, i => <div key={i} className="card flex items-center gap-3 p-4"><div className="flex-1 space-y-2"><Bar c="h-4 w-1/2" /><Bar c="h-3 w-1/3" /></div><Bar c="h-6 w-28 rounded-full" /></div>)}</div></Wrap>;
 export const StatsSkeleton = () => <Wrap label="Adding up your progress"><div className="grid grid-cols-3 gap-3">{many(3, i => <div key={i} className="card space-y-2 p-4"><Bar c="h-8 w-10" /><Bar c="h-3 w-full" /></div>)}</div></Wrap>;
 export const LandingSkeleton = () => <Wrap label="Opening ByteSized"><div className="frame space-y-10 py-10 md:py-16"><div className="grid items-center gap-8 md:grid-cols-[1.2fr_1fr]"><div className="space-y-4"><Bar c="h-12 w-full md:h-16" /><Bar c="h-12 w-2/3 md:h-16" /><Bar c="h-5 w-full" /><Bar c="h-12 w-full rounded-2xl md:w-48" /></div>
   <div className="grid grid-cols-2 place-items-center gap-3">{many(4, i => <Bar key={i} c="size-[148px] rounded-full" />)}</div></div><div className="card space-y-3 p-5"><Bar c="h-6 w-1/3" />{many(4, i => <Bar key={i} c="h-12 w-full rounded-xl" />)}</div></div></Wrap>;

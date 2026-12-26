@@ -55,7 +55,7 @@ reset role;
 select pg_temp.be(:'R','authenticated');
 select pg_temp.ok((select content_version from public.content_meta)>0,'content version readable');
 select content_version as cv from public.content_meta \gset
-update public.scenarios set status='published', reviewed_by=:'A' where slug='t-draft';
+update public.scenarios set status='published', reviewed_by=:'A', payload=payload||'{"vendor_track":"isc2_cc","reviewer_source_id":"cc","src":["cc 1.1"]}' where slug='t-draft';
 select pg_temp.ok((select reviewed_by=:'R' and reviewed_at is not null from public.scenarios where slug='t-draft'),'publishing records the real reviewer');
 select pg_temp.ok((select content_version from public.content_meta)>:cv,'publishing bumps the content version');
 insert into public.study_packs(slug,title,kind,payload) values('p','Pack','almanac','{"text":"x"}');
@@ -132,6 +132,26 @@ update public.player_cards set hidden=true where user_id=:'A';
 select pg_temp.be(:'B','authenticated');
 select pg_temp.ok((select count(*) from public.leaderboard('CC'))=0,'a hidden learner leaves the board');
 reset role;
+
+-- unfinished activities: private, newest wins, and sending one twice changes nothing
+select pg_temp.be(:'A','authenticated');
+insert into public.session_drafts(key,cert_code,data,updated_at) values('CC.level.1','CC','{"n":2}',now()-interval '1 minute');
+insert into public.session_drafts(key,cert_code,data,updated_at) values('CC.level.1','CC','{"n":3}',now()-interval '30 seconds') on conflict(user_id,key) do update set data=excluded.data, updated_at=excluded.updated_at;
+insert into public.session_drafts(key,cert_code,data,updated_at) values('CC.level.1','CC','{"n":1}',now()-interval '1 hour') on conflict(user_id,key) do update set data=excluded.data, updated_at=excluded.updated_at;
+select pg_temp.ok((select count(*)=1 and bool_and(data->>'n'='3') from public.session_drafts),'an older snapshot never replaces a newer one');
+reset role;
+select pg_temp.be(:'B','authenticated');
+select pg_temp.ok((select count(*) from public.session_drafts)=0,'drafts are private to their owner');
+do $$ begin insert into public.session_drafts(user_id,key,data) select id,'x','{}' from auth.users where id<>auth.uid() limit 1; if found then raise exception 'FAILED: wrote a draft for someone else'; end if; raise notice 'ok   nobody can write a draft for someone else'; exception when insufficient_privilege then raise notice 'ok   nobody can write a draft for someone else'; end $$;
+reset role;
+select pg_temp.be('','anon');
+do $$ begin perform 1 from public.session_drafts; raise exception 'FAILED: guests read drafts'; exception when insufficient_privilege then raise notice 'ok   guests cannot read drafts'; end $$;
+reset role;
+-- every question stays with one exam and one reviewer
+do $$ declare good jsonb := '{"vendor_track":"isc2_cc","reviewer_source_id":"cc","src":["cc 1.1"]}'; bad jsonb; begin
+ foreach bad in array array[good||'{"vendor_track":"security_plus"}', good||'{"reviewer_source_id":"secplus"}', good||'{"src":["cc 1.1","secplus 1.1"]}', good||'{"src":[]}', good-'src', good-'reviewer_source_id', '{}'::jsonb] loop
+  begin insert into public.scenarios(cert_code,slug,title,kind,payload,status) values('CC','mixed','Mixed','log',bad,'published'); raise exception 'FAILED: accepted %', bad; exception when check_violation then null; end;
+ end loop; insert into public.scenarios(cert_code,slug,title,kind,payload,status) values('CC','whole','Whole','log',good,'published'); delete from public.scenarios where slug='whole'; raise notice 'ok   a question that mixes exams, or names no reviewer, is refused'; end $$;
 
 select pg_temp.be(:'A','authenticated');
 select public.delete_my_account();

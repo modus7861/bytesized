@@ -8,6 +8,8 @@ import type { Cert } from "../../shared/types";
  * transform and opacity. Drawn on a 120 grid; under 48px only the head is shown.
  */
 export type Mood = "idle" | "curious" | "focused" | "hyped" | "skeptical" | "relieved" | "encouraging" | "offline" | "proud" | "surprised";
+/** What a character does while something loads: runs during a move or a sync, thinks while questions are put together, and grooves when a wait gets long. */
+export type Act = "run" | "think" | "dance";
 export type Feat = "hop" | "spin" | "wiggle" | "peek" | null;
 const O = "#0c1a24", WHITE = "#f4fbff";
 const TINT: Record<Avatar["tint"], [main: string, dark: string, light: string]> = { cyan: ["#35d0dc", "#158a96", "#a9f0f5"], cobalt: ["#6d8dff", "#3a56c4", "#c6d2ff"], phosphor: ["#3fd98a", "#1c8f58", "#b2f3d2"], amber: ["#ffb84d", "#c17d14", "#ffe1ae"], coral: ["#ff7d70", "#c14438", "#ffc9c3"] };
@@ -69,12 +71,12 @@ function Head({ kind, t }: { kind: Avatar["kind"]; t: Tint }) {
 function Behind({ kind, t, mood }: { kind: Avatar["kind"]; t: Tint; mood: Mood }) {
   const [main, dark, light] = t; const up = mood === "hyped" || mood === "surprised" || mood === "proud";
   const limb = (d: string, w: number, c: string, cls = "") => <g key={d} className={cls}><path d={d} fill="none" stroke={O} strokeWidth={w + 6} strokeLinecap="round" /><path d={d} fill="none" stroke={c} strokeWidth={w} strokeLinecap="round" /></g>;
-  if (kind === "bot") return <><path {...ln} fill={O} d="M46 104h9v8h-9zM65 104h9v8h-9z" /><rect {...ln} x="38" y="108" width="19" height="8" rx="4" fill={dark} /><rect {...ln} x="63" y="108" width="19" height="8" rx="4" fill={dark} />
+  if (kind === "bot") return <><g className="foot"><path {...ln} fill={O} d="M46 104h9v8h-9z" /><rect {...ln} x="38" y="108" width="19" height="8" rx="4" fill={dark} /></g><g className="foot foot-b"><path {...ln} fill={O} d="M65 104h9v8h-9z" /><rect {...ln} x="63" y="108" width="19" height="8" rx="4" fill={dark} /></g>
     {limb(up ? "M40 86Q25 82 21 68" : "M40 86Q28 90 27 100", 6, dark, "part hang")}{limb(up ? "M80 86Q95 82 99 68" : "M80 86Q92 90 93 100", 6, dark, "part hang")}<path {...ln} fill={main} d="M39 77h42l3 24q0 5-5 5H41q-5 0-5-5z" /><rect x="47" y="85" width="26" height="13" rx="3" fill="#0f2733" stroke={O} strokeWidth={2} /><path d="m51 89 4 3-4 3M58 95h8" fill="none" stroke="#3fd98a" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="glow" /></>;
   if (kind === "tortoise") return <><path {...ln} fill={dark} d="M60 26c30 0 44 17 44 42 0 27-20 42-44 48-24-6-44-21-44-48 0-25 14-42 44-42z" /><path fill={main} d="M60 33c25 0 37 13 37 34 0 22-16 35-37 41-21-6-37-19-37-41 0-21 12-34 37-34z" /><path d="M23 64l15 6M97 64l-15 6M31 92l14-9M89 92 75 83" stroke={dark} strokeWidth={3.5} strokeLinecap="round" />
-    <ellipse {...ln} cx="42" cy="112" rx="10" ry="6" fill="#b9d59a" /><ellipse {...ln} cx="78" cy="112" rx="10" ry="6" fill="#b9d59a" /><path {...ln} fill={light} d="M60 68c12 0 18 4 18 4v14c0 12-8 19-18 23-10-4-18-11-18-23V72s6-4 18-4z" /><path d="m52 89 6 6 11-12" fill="none" stroke={dark} strokeWidth={4.5} strokeLinecap="round" strokeLinejoin="round" />
+    <ellipse {...ln} cx="42" cy="112" rx="10" ry="6" fill="#b9d59a" className="foot" /><ellipse {...ln} cx="78" cy="112" rx="10" ry="6" fill="#b9d59a" className="foot foot-b" /><path {...ln} fill={light} d="M60 68c12 0 18 4 18 4v14c0 12-8 19-18 23-10-4-18-11-18-23V72s6-4 18-4z" /><path d="m52 89 6 6 11-12" fill="none" stroke={dark} strokeWidth={4.5} strokeLinecap="round" strokeLinejoin="round" />
     {limb(up ? "M36 80Q20 76 17 60" : "M36 82q-10 4-12 14", 9, "#b9d59a", "part hang")}{limb(up ? "M84 80q16-4 19-20" : "M84 82q10 4 12 14", 9, "#b9d59a", "part hang")}</>;
-  if (kind === "owl") return <><path d="M50 112v5M46 117h8M70 112v5M66 117h8" stroke="#c17d14" strokeWidth={4} strokeLinecap="round" /><path {...ln} fill={main} d="M60 66c22 0 32 14 32 28 0 13-12 20-32 20s-32-7-32-20c0-14 10-28 32-28z" /><path fill={light} d="M60 78c13 0 18 8 18 16 0 9-7 14-18 14s-18-5-18-14c0-8 5-16 18-16z" /><path d="m50 88 4 3 4-3m4 0 4 3 4-3M54 97l6 4 6-4" fill="none" stroke={dark} strokeWidth={2.4} strokeLinecap="round" />
+  if (kind === "owl") return <><path d="M50 108v9M46 117h8" stroke="#c17d14" strokeWidth={4} strokeLinecap="round" className="foot" /><path d="M70 108v9M66 117h8" stroke="#c17d14" strokeWidth={4} strokeLinecap="round" className="foot foot-b" /><path {...ln} fill={main} d="M60 66c22 0 32 14 32 28 0 13-12 20-32 20s-32-7-32-20c0-14 10-28 32-28z" /><path fill={light} d="M60 78c13 0 18 8 18 16 0 9-7 14-18 14s-18-5-18-14c0-8 5-16 18-16z" /><path d="m50 88 4 3 4-3m4 0 4 3 4-3M54 97l6 4 6-4" fill="none" stroke={dark} strokeWidth={2.4} strokeLinecap="round" />
     <g className="part sway"><path {...ln} fill={dark} d={up ? "M32 88Q12 80 8 58q18 4 28 16z" : "M31 82q-13 10-9 27 12-3 16-15z"} /></g><g className="part sway sway-b"><path {...ln} fill={dark} d={up ? "M88 88q20-8 24-30-18 4-28 16z" : "M89 82q13 10 9 27-12-3-16-15z"} /></g></>;
   return <>{limb("M38 74Q18 84 22 104q2 8 9 4", 9, dark, "part sway sway-b")}{limb("M82 74q20 10 16 30-2 8-9 4", 9, dark, "part sway sway-b")}{limb(up ? "M34 70Q12 70 8 50" : "M34 72Q10 74 9 92", 9, main, "part sway")}{limb(up ? "M86 70q22 0 26-20" : "M86 72q24 2 25 20", 9, main, "part sway")}{limb("M48 76q-8 16-3 34", 10, main, "part sway sway-b")}{limb("M72 76q8 16 3 34", 10, main, "part sway sway-b")}{limb("M60 76v36", 10, main)}<g fill={light}><circle cx="60" cy="96" r="2.4" /><circle cx="60" cy="105" r="2.2" /><circle cx="46" cy="97" r="2.2" /><circle cx="74" cy="97" r="2.2" /></g></>;
 }
@@ -110,16 +112,23 @@ function Frame({ kind, small }: { kind: Avatar["frame"]; small: boolean }) {
   return <g>{(["#35d0dc", "#6d8dff", "#ff7d70", "#ffb84d", "#3fd98a"] as const).map((c, i) => <path key={c} {...st} strokeWidth={small ? 7 : 5.5} d={arc(i * 72 - 86, i * 72 - 22)} stroke={c} />)}<circle {...st} cx="60" cy={y} r={r - 6} strokeWidth={1.4} strokeDasharray="2 6" stroke="#f4fbff" /></g>;
 }
 
+/** The scenery of an act: ground ticks and speed lines, thought nodes, or a beat. */
+function Scene({ act }: { act: Act }) {
+  if (act === "run") return <g strokeLinecap="round" fill="none"><g className="stroke-edge" strokeWidth={3}>{[0, 1, 2, 3].map(i => <path key={i} d="M56 119h9" className="tick" style={{ animationDelay: `${i * -0.2}s` }} />)}</g><g stroke="#35d0dc" strokeWidth={3}>{[44, 66, 88].map((y, i) => <path key={y} d={`M4 ${y}h${14 - i * 3}`} className="dash" style={{ animationDelay: `${i * -0.23}s` }} />)}</g></g>;
+  if (act === "think") return <g stroke={O} strokeWidth={2}>{([[98, 30, 4.5], [107, 17, 6], [117, 0, 8]] as const).map(([x, y, r], i) => <circle key={x} cx={x} cy={y} r={r} fill={["#35d0dc", "#6d8dff", "#3fd98a"][i]} className="thought" style={{ animationDelay: `${i * 0.24}s` }} />)}</g>;
+  return <g className="beat" fill="none" stroke="#ffb84d" strokeWidth={3} strokeLinecap="round"><path d="M103 26V11l10-3v14" /><circle cx="100" cy="26" r="3" fill="#ffb84d" /><circle cx="110" cy="22" r="3" fill="#ffb84d" /></g>;
+}
+
 /** Decorative by default. Pass a label only where the character says something the text does not. */
-export default function Character({ look, mood = "idle", size = 96, label, feat = null, style }: { look: Avatar; mood?: Mood; size?: number; label?: string; feat?: Feat; style?: CSSProperties }) {
+export default function Character({ look, mood = "idle", size = 96, label, feat = null, act, turn = 0, style }: { act?: Act; /** Which of its two dances a character does. */ turn?: number; look: Avatar; mood?: Mood; size?: number; label?: string; feat?: Feat; style?: CSSProperties }) {
   const small = size < 48; const t = TINT[look.tint]; const ref = useGaze(!small); const c = look.tint === "amber" ? TINT.cobalt[0] : TINT.amber[0]; // gear always stands out from the body
   return <span ref={ref} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} data-mood={mood} style={{ width: size, height: size, ...style }} className="relative inline-block shrink-0">
-    <svg viewBox={small ? "10 0 100 100" : "0 0 120 120"} width={size} height={size} focusable="false" className={`block overflow-visible ${small ? "" : `rig mood-${mood}`} ${feat ? `feat-${feat}` : ""}`}>
+    <svg viewBox={small ? "10 0 100 100" : "0 0 120 120"} width={size} height={size} focusable="false" className={`block overflow-visible ${small ? "" : `rig mood-${mood}`} ${feat ? `feat-${feat}` : ""} ${act ? `act-${act} act-${look.kind}${turn % 2 ? " act-alt" : ""}` : ""}`}>
       {/* The backdrop keeps every character legible on every surface, in both themes. */}
       <circle cx="60" cy={small ? 50 : 64} r={small ? 50 : 52} className="fill-stage" /><Frame kind={look.frame} small={small} />{!small && <ellipse cx="60" cy="117" rx="28" ry="3" fill={O} opacity={.35} className="spot" />}
-      <g key={mood} className="who">{(!small || look.kind === "tortoise") && <Behind kind={look.kind} t={t} mood={mood} />}
+      {act && <Scene act={act} />}<g key={act ? "act" : mood} className="who">{(!small || look.kind === "tortoise") && <Behind kind={look.kind} t={t} mood={mood} />}
         <g className="head"><Head kind={look.kind} t={t} /><Face kind={look.kind} mood={mood} lid={look.kind === "tortoise" ? "#93b574" : t[1]} /><Eyewear kind={look.eyewear} on={look.kind} c={c} /><Gear kind={look.gear} on={look.kind} c={c} /></g>
-        {look.gear === "badge" && <g className="part hang"><path d="m50 76 10 13 10-13" fill="none" stroke={O} strokeWidth={2.5} /><rect {...ln} strokeWidth={2.5} x="51" y="88" width="18" height="15" rx="3" fill="#fff" /><path d="M55 93h10M55 98h6" stroke={t[1]} strokeWidth={2} strokeLinecap="round" /></g>}{!small && <Prop mood={mood} />}</g>
+        {look.gear === "badge" && <g className="part hang"><path d="m50 76 10 13 10-13" fill="none" stroke={O} strokeWidth={2.5} /><rect {...ln} strokeWidth={2.5} x="51" y="88" width="18" height="15" rx="3" fill="#fff" /><path d="M55 93h10M55 98h6" stroke={t[1]} strokeWidth={2} strokeLinecap="round" /></g>}{!small && !act && <Prop mood={mood} />}</g>
     </svg></span>;
 }
 

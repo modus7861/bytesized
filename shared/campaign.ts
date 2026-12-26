@@ -8,10 +8,11 @@ const DAY = 864e5;
 export type Level = { n: number; leg: number; checkpoint: boolean; domain: string; objective: string; ref: string; title: string; part: number; parts: number };
 export type Campaign = { cert: Cert; levels: Level[]; total: number; domains: { id: string; name: string; weight: number; from: number; to: number }[] };
 
-/** About three levels per objective, rounded to whole legs, between 60 and 100. Heavier domains get more levels. */
-export function buildCampaign(p: Pointers): Campaign {
-  const objectives = p.domains.flatMap(d => d.objectives.map(o => ({ d, o, share: d.weight / d.objectives.length })));
-  const total = Math.min(MAX_LEVELS, Math.max(MIN_LEVELS, Math.round((objectives.length * 3.2) / LEG) * LEG)); const room = total - total / LEG;
+/** About three levels per objective, rounded to whole legs, between 60 and 100. Heavier domains get more levels. Objectives without material are left out and their share goes to the rest, so the length of a path never depends on it. */
+export function buildCampaign(p: Pointers, taught?: Set<string>): Campaign {
+  const every = p.domains.flatMap(d => d.objectives.map(o => ({ d, o }))); const open = every.filter(x => !taught || taught.has(refOf(p.cert, x.o.id))); const used = open.length ? open : every;
+  const objectives = used.map(x => ({ ...x, share: x.d.weight / used.filter(y => y.d === x.d).length }));
+  const total = Math.min(MAX_LEVELS, Math.max(MIN_LEVELS, Math.round((every.length * 3.2) / LEG) * LEG)); const room = total - total / LEG;
   const all = objectives.reduce((n, x) => n + x.share, 0); const want = objectives.map(x => (x.share / all) * room); const parts = want.map(w => Math.max(1, Math.floor(w)));
   const order = want.map((w, i) => i).sort((a, b) => (want[b] - parts[b]) - (want[a] - parts[a]));
   for (let left = room - parts.reduce((a, b) => a + b, 0), i = 0; left !== 0; i++) { const k = order[left > 0 ? i % order.length : order.length - 1 - (i % order.length)]; if (left > 0) { parts[k]++; left--; } else if (parts[k] > 1) { parts[k]--; left++; } }

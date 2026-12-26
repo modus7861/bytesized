@@ -13,7 +13,7 @@ import { Notice } from "../components/Status";
 import { Link } from "react-router-dom";
 import Character from "../components/Character";
 import Icon, { type IconName } from "../components/Icon";
-import { StatsSkeleton } from "../components/Skeleton";
+import { StatsSkeleton, AvatarWait } from "../components/Skeleton";
 import { useOnboarded } from "../lib/onboarding";
 import { startTour } from "../lib/tour";
 import { forgetPrefs, useAvatar, usePath } from "../lib/prefs";
@@ -67,9 +67,9 @@ export default function Account() {
         <input id="dn" className="field" value={name} maxLength={60} onChange={e => setName(e.target.value)} /></div>
         <button disabled={busy === "name"} className="btn btn-primary action">{busy === "name" ? "Saving" : "Save"}</button></form></section>
     <CardForm tell={r => say(r.ok ? "ok" : "err", r.text)} />
-    <section className={card}><h2 className="heading">Sync</h2><div className="flex flex-wrap items-center gap-3"><SyncPill s={sync} /><span role="status" className="text-sm text-muted">{step}</span></div>
+    <section className={card}><h2 className="heading">Sync</h2><div className="flex flex-wrap items-center gap-3"><SyncPill s={sync} /><span role="status" className="flex-1 text-sm text-muted">{step}</span><span className="size-14">{sync.status === "syncing" && <AvatarWait size={56} />}</span></div>
       <dl>{row("Waiting to upload", String(sync.pending))}{row("Last sync", fmt(sync.lastSync))}{sync.failed ? row("Could not be saved", String(sync.failed)) : null}</dl>
-      {sync.status === "error" && <p className="text-sm text-muted">The last sync did not finish. Everything is saved here and will be sent again.</p>}{!!sync.held && <p className="text-sm text-muted">Campaign progress is saved on this device. It joins your account after the next server update, with nothing for you to do.</p>}
+      {sync.status === "error" && <p className="text-sm text-muted">The last sync did not finish. Everything is saved here and will be sent again.</p>}{!!sync.held && <p className="text-sm text-muted">Some of your work, such as activities you have not finished, is saved on this device. It joins your account after the next server update, with nothing for you to do.</p>}
       <button disabled={busy === "sync"} onClick={syncNow} className="btn action">{busy === "sync" ? "Syncing" : "Sync now"}</button>
       {sync.failed > 0 && <button className="link text-miss" onClick={() => void discardFailed()}>Clear them</button>}</section>
     <section className={card}><h2 className="heading">Change password</h2>

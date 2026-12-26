@@ -7,6 +7,7 @@ import type { Cert } from "../../shared/types";
 import { ENTRIES, LESSONS, PLACE, QUESTIONS } from "../data/material";
 import { OFFICIAL_POINTERS } from "../data/officialPointers";
 import { getEvents, getMisc, getPacks, getProgress, getScenarios, getTracks, getWithdrawn, onSynced, onWipe, saveTrack, syncAll } from "./bytesizedDb";
+import { loadDrafts } from "./drafts";
 import { activePath, savePath } from "./prefs";
 
 /** One store for everything study needs: material, campaigns and this learner's tracks. Local first, refreshed in the background. */
@@ -19,7 +20,7 @@ let known = ""; let writing: Promise<unknown> = Promise.resolve();
 export async function reload() {
   await writing.catch(() => {}); // never read an older copy over a change that is still being saved
   const none = <T,>(p: Promise<T[]>) => p.catch(() => [] as T[]);
-  const [rows, gone, packs, tracks, prog, misc, events] = await Promise.all([none(getScenarios()), none(getWithdrawn()), none(getPacks()), none(getTracks()), none(getProgress()), none(getMisc()), none(getEvents())]);
+  const [rows, gone, packs, tracks, prog, misc, events] = await Promise.all([none(getScenarios()), none(getWithdrawn()), none(getPacks()), none(getTracks()), none(getProgress()), none(getMisc()), none(getEvents()), loadDrafts()]);
   const stamp = JSON.stringify([rows.map(r => [r.slug, r.version]), gone, packs]); const study = stamp === known ? {} : buildStudy(base, packs, rows, gone); known = stamp;
   put({ ...study, ready: true, tracks: Object.fromEntries(tracks.map(t => [t.cert_code, readTrack(t.data)])), progress: new Map(prog.map(p => [p.scenario_id, p])), weak: misc.filter(m => weight(m) >= WEAK).sort((a, b) => weight(b) - weight(a)), days: practiceDays(events) });
 }
@@ -27,11 +28,12 @@ let begun = false;
 function begin() { if (begun) return; begun = true; onSynced(() => void reload()); onWipe(() => void reload()); void reload().then(() => syncAll()).then(reload).catch(() => {}); }
 const watch = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 
-export function useStudy() {
-  const s = useSyncExternalStore(watch, () => state); useEffect(begin, []);
-  const terms = useMemo(() => new Map(s.lib.entries.map(e => [e.id, e])), [s.lib]);
-  const label = useCallback((tag: string) => terms.get(tag)?.term ?? s.lib.lessons.find(l => l.at.includes(tag))?.title ?? tag.replaceAll("-", " "), [terms, s.lib]);
-  return { ...s, terms, label };
+/** Material always comes from one exam at a time: the one asked for, or the active path. */
+export function useStudy(cert?: Cert | null) {
+  const s = useSyncExternalStore(watch, () => state); useEffect(begin, []); const lib = s.libs[cert ?? activePath() ?? "CC"];
+  const terms = useMemo(() => new Map(lib.entries.map(e => [e.id, e])), [lib]);
+  const label = useCallback((tag: string) => terms.get(tag)?.term ?? lib.lessons.find(l => l.at.includes(tag))?.title ?? tag.replaceAll("-", " "), [terms, lib]);
+  return { ...s, lib, terms, label };
 }
 export const trackOf = (c: Cert): Track => state.tracks[c] ?? newTrack();
 /** Every change to a campaign goes through here: shown at once, saved on the device, then queued for the account. */
@@ -44,6 +46,6 @@ export function pauseActive() { const from = activePath(); if (from) change(from
 
 const RANK = { due: 0, new: 1, missed: 2, learning: 3, mastered: 4 } as const;
 /** The next written incident on a path: due ones first, then new ones. Null while all of them rest. */
-export function nextIncident(s: Pick<State, "lib" | "progress">, c: Cert) {
-  const at = (id: string) => stageOf(s.progress.get(id)); const list = s.lib.questions.filter(q => q.cert_code === c && ["log", "command", "policy"].includes(q.kind)).sort((a, b) => RANK[at(a.id)] - RANK[at(b.id)]); const q = list[0]; return q && ["due", "new"].includes(at(q.id)) ? q : null;
+export function nextIncident(s: Pick<State, "libs" | "progress">, c: Cert) {
+  const at = (id: string) => stageOf(s.progress.get(id)); const list = s.libs[c].questions.filter(q => ["log", "command", "policy"].includes(q.kind)).sort((a, b) => RANK[at(a.id)] - RANK[at(b.id)]); const q = list[0]; return q && ["due", "new"].includes(at(q.id)) ? q : null;
 }

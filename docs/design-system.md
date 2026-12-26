@@ -51,6 +51,8 @@ A status always has an icon and a word as well as a color, so no hue carries mea
 - **Guides:** Nibble the terminal bot (CC), Moat the shield tortoise (Security+), Trace the owl (CySA+), Pivot the octopus (PenTest+).
 - **The learner's character** is edited at `/character`: companion, color, eyewear and gear.
 - **Moods:** `idle`, `curious`, `focused`, `hyped`, `skeptical`, `relieved`, `encouraging`, `offline`, `proud`, `surprised`. A wrong answer is `encouraging`, never sad.
+- **Acts, for loading:** `run` for a page, a move or a sync, `think` while questions or reviewer material are put together, and `dance` once a wait passes 3.5 seconds. Each kind dances its own way, with two variants. Account has a switch for dancing. With reduced motion the character holds still.
+- **The tour's light:** `src/lib/light.ts` runs one frame loop that reads the layout once and then writes transforms only. It sleeps when nothing moves. Do not position the tour through React state.
 - **Alive:** eyes follow the pointer through one shared listener, parts sway on their own rhythms, and everyone breathes and blinks.
 - **`Buddy`** adds hover, tap (tricks, a voice and a line) and drag (stretches, then springs back). Every fifth tap gets the full show.
 - Characters are decorative and hidden from screen readers. The text beside them must carry the meaning.

@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
 import type { Strength } from "../../shared/campaign";
+import { sourceLabel } from "../../shared/study";
+import type { Cert } from "../../shared/types";
+import { nameOf } from "../data/tracks";
 import Icon, { type IconName } from "./Icon";
 
 export const STRENGTH: Record<Strength, { label: string; tone: string; icon: IconName }> = { new: { label: "New", tone: "s-info", icon: "new" }, shaky: { label: "Shaky", tone: "s-miss", icon: "missed" }, learning: { label: "Learning", tone: "s-learn", icon: "learning" }, strong: { label: "Strong", tone: "s-ok", icon: "mastered" } };
@@ -11,6 +14,8 @@ export function Notice({ tone, icon, children, alert }: { tone: "ok" | "due" | "
 }
 /** Shown on everything no human reviewer has signed off on yet. */
 export const DraftBadge = () => <span className="badge s-info"><Icon name="flag" className="size-4" />Unreviewed draft</span>;
+/** Which exam an item belongs to and that it rests on that exam's own reviewer. Sections are named, files never are. */
+export const TrackBadge = ({ cert, src }: { cert: Cert; src?: string[] }) => <span className="badge s-info"><Icon name="book" className="size-4" />{src?.length ? src.slice(0, 2).map(sourceLabel).join("; ") : `From the ${nameOf(cert)} reviewer only`}</span>;
 export const Sources = ({ refs }: { refs?: string[] }) => refs?.length ? <ul aria-label="Sources" className="flex flex-wrap gap-1.5">{refs.map(r => <li key={r} className="tag">{r}</li>)}</ul> : null;
 /** Progress around a circle. The text inside or beside it carries the meaning. */
 export function Arc({ value, size = 96, tone = "stroke-phosphor", children }: { value: number; size?: number; tone?: string; children?: ReactNode }) {

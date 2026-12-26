@@ -22,6 +22,10 @@ const watch = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }
 export const calm = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** On unless the learner said otherwise, or their device asks for less motion. */
 export const soundOn = () => (saved.sound ? saved.sound.value === "on" : !calm());
+let dances = (() => { try { return localStorage.getItem("bs:dance") !== "off"; } catch { return true; } })();
+/** Whether characters may dance during a long wait. Kept on the device, like the theme. */
+export const useDances = () => useSyncExternalStore(watch, () => dances);
+export const saveDances = (on: boolean) => { dances = on; try { localStorage.setItem("bs:dance", on ? "on" : "off"); } catch { /* storage blocked: kept for this visit */ } subs.forEach(f => f()); };
 /** The one path being studied. A single value, so two can never be active at once. */
 export const activePath = (): Cert | null => (isCert(saved.path?.value) ? saved.path!.value as Cert : null);
 export const mixNow = () => mix;

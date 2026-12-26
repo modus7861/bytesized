@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { make } from "../shared/compose";
 import { label, midTerm } from "../shared/text";
-import { CERTS, lib, outline } from "./lib";
+import { CERTS, libs, outline } from "./lib";
 
 // The house style for words. docs/design-system.md explains it.
 const NAMES = ["ByteSized", "ISC2", "CompTIA", "CySA+", "PenTest+", "NIST", "OWASP", "MITRE", "ATT&CK", "SIEM", "RBAC", "TLS", "DNS", "HTTP", "HTTPS", "SQLi", "XSS", "PBQ", "MFA", "IAM", "IDS", "IPS", "CVE", "CVSS", "SOAR", "EDR", "XDR", "UEBA", "VPN", "WAF", "DMARC", "DKIM", "PKI", "RADIUS", "LDAP", "SMB", "Nmap", "Wireshark", "PowerShell", "GitHub"];
@@ -13,14 +13,14 @@ const wrong = (s: string) => s.replace(/\bnmap (?=-)/g, "").split(/[\s()"“”]
 const TOOLS = /^(theHarvester|tcpdump|sha256sum|grep|axfr)\b/;
 
 const prose: [string, string][] = []; const labels: [string, string][] = [];
-for (const e of lib.entries) { labels.push([e.id, e.term]); for (const s of [e.is, e.seen, e.myth, e.truth]) if (typeof s === "string" && s) prose.push([e.id, s]); }
-for (const l of lib.lessons) { labels.push([l.title, l.title]); for (const s of [l.model, l.trap, l.example, ...(l.points ?? []), ...l.flow]) if (s) prose.push([l.title, s]); }
-for (const q of lib.questions) { labels.push([q.slug, q.title]); for (const s of [q.payload.prompt, q.payload.explanation]) if (s) prose.push([q.slug, s]); }
+for (const e of CERTS.flatMap(c => libs[c].entries)) { labels.push([e.id, e.term]); for (const s of [e.is, e.seen, e.myth, e.truth]) if (typeof s === "string" && s) prose.push([e.id, s]); }
+for (const l of CERTS.flatMap(c => libs[c].lessons)) { labels.push([l.title, l.title]); for (const s of [l.model, l.trap, l.example, ...(l.points ?? []), ...l.flow]) if (s) prose.push([l.title, s]); }
+for (const q of CERTS.flatMap(c => libs[c].questions)) { labels.push([q.slug, q.title]); for (const s of [q.payload.prompt, q.payload.explanation]) if (s) prose.push([q.slug, s]); }
 for (const c of CERTS) { const p = outline(c); labels.push([c, p.name]); prose.push([c, p.scope], [c, p.cadence]); for (const d of p.domains) { labels.push([c, d.name]); for (const o of d.objectives) { labels.push([`${c} ${o.id}`, o.title]); for (const t of o.terms) labels.push([`${c} ${o.id}`, label(t)]); } } }
 
 test("acronyms, certifications and tools keep their official spelling", () => { expect([...prose, ...labels].flatMap(([id, s]) => wrong(s).map(w => `${id}: ${w}`))).toEqual([]); });
 test("sentences and labels start with a capital", () => { expect([...prose, ...labels].filter(([, s]) => /^[a-z]/.test(s) && !TOOLS.test(s)).map(([id, s]) => `${id}: ${s.slice(0, 50)}`)).toEqual([]); });
-test("nothing shouts", () => { expect([...prose, ...labels].filter(([, s]) => /\b[A-Z]{4,} [A-Z]{4,}\b/.test(s) && !s.includes("OWASP MASVS") && !literal(s)).map(([id, s]) => `${id}: ${s.slice(0, 60)}`)).toEqual([]); });
+test("nothing shouts", () => { expect([...prose, ...labels].filter(([, s]) => /\b[A-Z]{4,} [A-Z]{4,}\b/.test(s) && !/OWASP MASVS|UNION SELECT/.test(s) && !literal(s)).map(([id, s]) => `${id}: ${s.slice(0, 60)}`)).toEqual([]); });
 test("titles use sentence case", () => {
   const proper = /^(Wi-Fi|Windows|Linux|Bash|PowerShell|Python|Code|Ethics|Cybersecurity|Framework|Things|Kill|Chain|Model|Top|Bluetooth|Risk|Management|Controls|Connect|Platform|Module|Policy|Suite|Ripper|Debug|Bridge|Toolkit|NetFlow|Trojan|Certified|Light|Protocol|Pain|Navigator|Privacy|Act)$/;
   expect(labels.filter(([, s]) => s.split(/[\s,?]+/).slice(1).some(w => /^[A-Z][a-z]+$/.test(w) && !proper.test(w))).map(([id, s]) => `${id}: ${s}`)).toEqual([]);

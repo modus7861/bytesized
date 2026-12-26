@@ -50,3 +50,7 @@ For progress images inside an app, install the Capacitor Filesystem and Share pl
 - Keep the session in the Keychain or Keystore, not plain storage.
 - Both app stores require account deletion inside the app: call the `delete_my_account()` function.
 - A new account has `onboarding_completed: false` in its sign-in metadata. Show a welcome, then set it to `true`. Accounts without the mark are older and need none.
+
+## Leaving an activity
+
+The web code already listens for a Capacitor `App` plugin and saves drafts on `appStateChange` and `pause`. Add `@capacitor/app` to the wrapper to switch that on. Without it, the browser's own events (`visibilitychange`, `pagehide`, `freeze`) still save them. Nothing has been run on a device yet.

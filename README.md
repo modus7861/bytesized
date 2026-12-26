@@ -10,7 +10,7 @@ Vite, React, TypeScript and Tailwind on the web. Supabase for accounts and sync.
 | --- | --- |
 | `src/` | The web app: pages, components, IndexedDB storage and the sync queue |
 | `shared/` | Platform-neutral logic: campaign and decay rules, question building, scheduler, grading, sync rules. No browser APIs, so a mobile app can import it |
-| `content/almanac/`, `content/lessons/`, `content/questions/` | Definitions and situations, lessons, and written questions, as readable text. `content/README.md` explains the format |
+| `content/isc2_cc/`, `security_plus/`, `cysa_plus/`, `pentest_plus/` | Definitions and situations, lessons, and written questions, as readable text. Each exam has its own set, drawn only from its own reviewer, and the build stops if two mix. `content/README.md` explains the format |
 | `content/seed-scenarios.json`, `content/seed-reasons.json`, `content/placement.json` | The first 20 questions, also the source of the SQL seed, the reason behind each of their choices, and where each sits in the outline |
 | `content/official-pointers/` | Exam outlines for the four paths, in our own words. Its README explains the format |
 | `config/public.json` | The public Supabase URL and publishable key |
@@ -41,11 +41,11 @@ supabase/tests/run.sh   # schema and access tests on a local Postgres
 
 Nobody has reviewed the bundled material yet, and the app says so on every item. Reviewers replace it in the Content Studio at `/admin`, with no code change:
 
-- **Questions:** all eight types, in the same text format as `content/questions/`. Save as draft, read the preview, sign off. A published question replaces the built-in one with the same short name.
+- **Questions:** all eight types, in the same text format as `content/README.md` describes. Save as draft, read the preview, sign off. A published question replaces the built-in one with the same short name.
 - **Coverage:** builds every activity of an exam as a learner would get it, lists any outside the rules, and shows terms, questions, takeaways and sources per objective.
 - **Study files:** an exam outline, lessons, or definitions and situations. A published outline rebuilds that exam's levels. Published lessons and terms replace the drafts for the objectives they cover.
 
-The database records who signed off and when. Study files and the five newer question types need migration `0007_expedition.sql`. Leaderboards, quests, cheers and study circles need `0008_social.sql`. Until it is applied the app says they open later, and finished sessions wait on the device.
+The database records who signed off and when. Study files and the five newer question types need migration `0007_expedition.sql`. Leaderboards, quests, cheers and study circles need `0008_social.sql`. Resuming an unfinished activity on another device needs `0009_sealed_exams_and_drafts.sql`, which also makes the database refuse a question that mixes exams. Until it is applied the app says they open later, and finished sessions wait on the device.
 
 ## How a campaign works
 
@@ -75,5 +75,7 @@ The rules live in `shared/campaign.ts` and are tested in `tests/campaign.test.ts
 `accountRequired` in `config/public.json` decides if a guest needs an account to start a path. Progress already on the device stays usable either way. New accounts need the Supabase site address, redirect addresses and an email service to be set up. Set it to `false` if sign-up has to be closed for a while.
 
 ## Offline and sync
+
+Unfinished activities are drafts (`shared/draft.ts`, `src/lib/drafts.ts`). Every tap is written to local storage at once and to IndexedDB right after, and a snapshot is queued a few seconds later or when the page is left, hidden or put in the background, including a Capacitor wrapper's `appStateChange`. A draft keeps the questions it was dealt, so new content never reshuffles it.
 
 Everything is written to IndexedDB first, then queued. The queue keeps the latest write per record, retries with exponential backoff, uploads before it downloads, and never sends one learner's data under another account. The server ignores writes older than what it has. Campaigns are joined with the account's copy before they upload, so a guest's fresh start never overwrites one. If the server lacks a table, that work waits on the device without an error. Attempt telemetry uploads only after the learner opts in.

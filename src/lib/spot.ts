@@ -18,8 +18,15 @@ export function place(b: Box | null, vw: number, vh: number, card: { w: number; 
   if (b.x - GAP - card.w >= EDGE) return { x: b.x - GAP - card.w, y };
   return { x, y: Math.max(EDGE, vh - card.h - EDGE) };
 }
-/** A screen-sized shape with a rounded window in it. Always the same commands, so the browser can glide from one to the next. */
-export function cutout(b: Box | null, vw: number, vh: number): string {
-  const { x, y, w, h } = b ?? { x: vw / 2, y: vh / 2, w: 0, h: 0 }; const r = Math.min(16, w / 2, h / 2); const X = x + w, Y = y + h; const n = (...a: number[]) => a.map(v => Math.round(v * 10) / 10).join(" ");
-  return `M0 0L${n(vw, 0)}L${n(vw, vh)}L${n(0, vh)}ZM${n(x + r, y)}L${n(X - r, y)}Q${n(X, y, X, y + r)}L${n(X, Y - r)}Q${n(X, Y, X - r, Y)}L${n(x + r, Y)}Q${n(x, Y, x, Y - r)}L${n(x, y + r)}Q${n(x, y, x + r, y)}Z`;
+/** The dim around the light, as four sheets that meet without a gap or an overlap: above, left, right and below. Whole pixels, so no seam shows while they move. */
+export function sheets(b: Box, vw: number, vh: number): [Box, Box, Box, Box] {
+  const r = Math.round; const x = within(r(b.x), 0, vw), y = within(r(b.y), 0, vh), X = within(r(b.x + b.w), x, vw), Y = within(r(b.y + b.h), y, vh);
+  return [{ x: 0, y: 0, w: vw, h: y }, { x: 0, y, w: x, h: Y - y }, { x: X, y, w: vw - X, h: Y - y }, { x: 0, y: Y, w: vw, h: vh - Y }];
+}
+export const between = (a: Box, b: Box, k: number): Box => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, w: a.w + (b.w - a.w) * k, h: a.h + (b.h - a.h) * k });
+/** How far apart two boxes are, in pixels over all four edges. */
+export const gap = (a: Box, b: Box) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y) + Math.abs(a.w - b.w) + Math.abs(a.h - b.h);
+/** How far to scroll so the target sits near the top, with the card's height left free. Null when it is already comfortably in view. */
+export function scrollFor(t: Box, vh: number, cardH: number): number | null {
+  const free = vh - cardH; const top = t.h > free - 120 || vh < 700 ? 72 : Math.max(72, (free - t.h) / 2); return Math.abs(t.y - top) < 8 ? null : t.y - top;
 }

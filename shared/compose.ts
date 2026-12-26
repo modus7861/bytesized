@@ -1,18 +1,19 @@
 import { idOf, keyOf, LEG, type Campaign, type Level } from "./campaign";
-import { LETTER, type Entry, type EntryKind, type Lesson } from "./study";
+import { LETTER, letterOf, type Entry, type EntryKind, type Lesson } from "./study";
 import { isCorrect, type Answer } from "./grade";
 import { midSentence, midTerm } from "./text";
 import { KINDS, type Cert, type Kind, type ScenarioRow } from "./types";
+import { breaches, tagsFor, TRACK_OF } from "./vendor";
 
 /** Builds the questions for a sitting from the almanac, the lessons and the authored bank. A new seed gives a new mix of the same material. */
-export type Library = { entries: Entry[]; lessons: Lesson[]; questions: ScenarioRow[]; reviewed: Set<string> };
+/** Holds one exam only. shared/library.ts builds one per vendor track, so a wrong option, a refresher or an exam question can never come from another. */
+export type Library = { cert: Cert; entries: Entry[]; lessons: Lesson[]; questions: ScenarioRow[]; reviewed: Set<string> };
 export type Rand = () => number;
 export function seeded(seed: string): Rand { let h = 2166136261; for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h = Math.imul(h ^ (h >>> 15), 2246822507) + 0x6d2b79f5 | 0; let t = Math.imul(h ^ (h >>> 13), 3266489909); t ^= t >>> 16; return (t >>> 0) / 4294967296; }; }
 export const shuffle = <T,>(a: readonly T[], r: Rand): T[] => { const x = [...a]; for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };
 
 export const entriesAt = (lib: Library, ref: string) => lib.entries.filter(e => e.at.includes(ref));
 export const lessonAt = (lib: Library, ref: string) => lib.lessons.find(l => l.at.includes(ref));
-const inCert = (at: string[], c: Cert) => at.some(a => LETTER[a[0]] === c);
 
 /** The terms one level teaches. Parts walk through the objective, then overlap to review. */
 export function levelEntries(lib: Library, l: Level): Entry[] {
@@ -23,24 +24,26 @@ export function levelEntries(lib: Library, l: Level): Entry[] {
 }
 
 const row = (c: Cert, lib: Library, kind: Kind, key: string, title: string, ids: string[], payload: object): ScenarioRow =>
-  ({ id: `gen-${kind}-${key}`, slug: `gen-${kind}-${key}`.slice(0, 120), cert_code: c, title, kind, status: "published", reviewed_by: ids.every(i => lib.reviewed.has(i)) ? "pack" : null, payload: { misconception_tag: ids[0], entries: ids, ...payload } }) as ScenarioRow;
+  ({ id: `gen-${kind}-${key}`, slug: `gen-${kind}-${key}`.slice(0, 120), cert_code: c, title, kind, status: "published", reviewed_by: ids.every(i => lib.reviewed.has(i)) ? "pack" : null, payload: { misconception_tag: ids[0], entries: ids, ...proof(lib, c, ids), ...payload } }) as ScenarioRow;
+/** A made question inherits its exam and its reviewer sections from the terms in it. */
+const proof = (lib: Library, c: Cert, ids: string[]) => { const src = [...new Set(ids.flatMap(id => lib.entries.find(e => e.id === id)?.src ?? []))].slice(0, 3); return src.length ? { ...tagsFor(c, src), src } : {}; };
 /** Wrong options come from the same exam and never from a term marked as too close to call. */
-function others(lib: Library, c: Cert, e: Entry, n: number, r: Rand, near: Entry[] = []): Entry[] {
+function others(lib: Library, e: Entry, n: number, r: Rand, near: Entry[] = []): Entry[] {
   const ok = (x: Entry) => x.id !== e.id && !e.near.includes(x.id) && !x.near.includes(e.id); const seen = new Set<string>(); const out: Entry[] = [];
   const sibling = lib.entries.filter(x => ok(x) && x.kind === e.kind && x.at.some(a => e.at.includes(a)));
-  for (const x of [...shuffle(near.filter(ok), r), ...shuffle(sibling, r), ...shuffle(lib.entries.filter(x => ok(x) && inCert(x.at, c)), r)]) { if (out.length === n) break; if (!seen.has(x.id)) { seen.add(x.id); out.push(x); } }
+  for (const x of [...shuffle(near.filter(ok), r), ...shuffle(sibling, r), ...shuffle(lib.entries.filter(ok), r)]) { if (out.length === n) break; if (!seen.has(x.id)) { seen.add(x.id); out.push(x); } }
   return out;
 }
 const plain = (s: string) => s.replace(/\.$/, "");
 
 export const make = {
   map(lib: Library, c: Cert, e: Entry, r: Rand, near: Entry[], from: "situation" | "definition" = r() < 0.5 ? "situation" : "definition") {
-    const opts = shuffle([e, ...others(lib, c, e, 3, r, near)], r); const s = from === "situation";
+    const opts = shuffle([e, ...others(lib, e, 3, r, near)], r); const s = from === "situation";
     return row(c, lib, "map", `${from[0]}-${e.id}`, s ? "Name what is going on" : "Find the incident", [e.id], { prompt: s ? "Which term fits this situation best?" : "Which incident shows this definition?", clue: s ? e.seen : e.is, from, options: opts.map(x => (s ? x.term : x.seen)), answer: opts.indexOf(e), why: opts.map(x => (s ? x.is : `This shows ${midTerm(x.term)}.`)), scene: true, explanation: `${e.term}: ${e.is}` });
   },
   truth(lib: Library, c: Cert, e: Entry, r: Rand, near: Entry[], roll = r()) {
     if (roll < 0.5) return row(c, lib, "truth", `m-${e.id}`, "Myth or reality?", [e.id], { prompt: "Is this claim right?", claim: e.myth, answer: false, explanation: e.truth });
-    const x = roll < 0.75 ? e : others(lib, c, e, 1, r, near)[0] ?? e;
+    const x = roll < 0.75 ? e : others(lib, e, 1, r, near)[0] ?? e;
     return row(c, lib, "truth", `${x === e ? "r" : "w"}-${e.id}`, "Myth or reality?", [e.id], { prompt: "Does the example match the term?", scene: true, claim: `This is an example of ${midTerm(x.term)}: ${e.seen}`, answer: x === e, explanation: x === e ? `${e.term}: ${e.is}` : `This shows ${midTerm(e.term)}. ${x.term} means: ${x.is}` });
   },
   match(lib: Library, c: Cert, set: Entry[], r: Rand) {
@@ -54,18 +57,18 @@ export const make = {
   },
   sequence(lib: Library, c: Cert, l: Lesson | undefined) {
     if (!l?.ordered || l.flow.length < 4) return null;
-    return { ...row(c, lib, "sequence", l.id, l.title, [], { prompt: "Put these in the right order.", steps: l.flow, misconception_tag: l.at.find(a => LETTER[a[0]] === c) ?? l.at[0], explanation: l.model }), reviewed_by: lib.reviewed.has(l.id) ? "pack" : null } as ScenarioRow;
+    return { ...row(c, lib, "sequence", l.id, l.title, [], { prompt: "Put these in the right order.", steps: l.flow, misconception_tag: l.at[0], ...tagsFor(c, l.src), src: l.src, explanation: l.model }), reviewed_by: lib.reviewed.has(l.id) ? "pack" : null } as ScenarioRow;
   },
   /** Shift notes to read like a log. Early terms are marked by name, and attack terms by telling an attack from a safeguard. */
   log(lib: Library, c: Cert, set: Entry[], r: Rand) {
-    const e = shuffle(set, r)[0]; if (!e) return null; const hunt = shuffle(set.filter(x => x.kind === "attack"), r).slice(0, 2); const calm = shuffle(lib.entries.filter(x => x.kind === "control" && inCert(x.at, c)), r).slice(0, 5 - hunt.length); const spot = hunt.length > 0 && calm.length >= 3 && r() < 0.6;
-    const yes = spot ? hunt : [e]; const lines = shuffle([...yes, ...(spot ? calm : others(lib, c, e, 4, r, set))], r); const answers = lines.flatMap((x, i) => (yes.includes(x) ? [i] : []));
+    const e = shuffle(set, r)[0]; if (!e) return null; const hunt = shuffle(set.filter(x => x.kind === "attack"), r).slice(0, 2); const calm = shuffle(lib.entries.filter(x => x.kind === "control"), r).slice(0, 5 - hunt.length); const spot = hunt.length > 0 && calm.length >= 3 && r() < 0.6;
+    const yes = spot ? hunt : [e]; const lines = shuffle([...yes, ...(spot ? calm : others(lib, e, 4, r, set))], r); const answers = lines.flatMap((x, i) => (yes.includes(x) ? [i] : []));
     return row(c, lib, "log", `${spot ? "a" : "t"}-${yes.map(x => x.id).sort().join("-")}`, "Read the shift notes", yes.map(x => x.id), { scene: true, prompt: spot ? "Mark every note that shows an attack at work." : `Mark the note that shows ${midTerm(e.term)}.`, lines: lines.map(x => x.seen), answers, why: lines.map(x => `${x.term}: ${x.is}`), explanation: yes.map(x => `${x.term}: ${x.is}`).join(" ") });
   },
   policy(lib: Library, c: Cert, set: Entry[], r: Rand) {
     const NAME: Partial<Record<EntryKind, string>> = { attack: "attacks or attacker methods", control: "controls that protect", process: "processes people follow", tool: "tools", framework: "frameworks or models", protocol: "protocols" };
     const kinds = shuffle(Object.keys(NAME) as EntryKind[], r).filter(k => { const n = set.filter(e => e.kind === k).length; return n >= 2; }); const k = kinds[0]; if (!k) return null;
-    const yes = shuffle(set.filter(e => e.kind === k), r).slice(0, 3); const pool = shuffle(lib.entries.filter(e => inCert(e.at, c) && (k === "attack" ? ["control", "tool", "framework"] : k === "control" ? ["attack", "framework"] : ["attack"]).includes(e.kind) && !yes.includes(e)), r).slice(0, 5 - yes.length);
+    const yes = shuffle(set.filter(e => e.kind === k), r).slice(0, 3); const pool = shuffle(lib.entries.filter(e => (k === "attack" ? ["control", "tool", "framework"] : k === "control" ? ["attack", "framework"] : ["attack"]).includes(e.kind) && !yes.includes(e)), r).slice(0, 5 - yes.length);
     const opts = shuffle([...yes, ...pool], r); const answers = opts.flatMap((e, i) => (yes.includes(e) ? [i] : []));
     return row(c, lib, "policy", `${k}-${yes.map(e => e.id).sort().join("-")}`, "Pick every one that fits", answers.map(i => opts[i].id), { prompt: `Which of these are ${NAME[k]}? Pick every correct one.`, options: opts.map(e => e.term), answer: answers[0], answers, why: opts.map(e => e.is), explanation: yes.map(e => `${e.term}: ${e.is}`).join(" ") });
   },
@@ -99,7 +102,7 @@ type Bench = { lib: Library; c: Cert; r: Rand; ok?: (q: ScenarioRow) => boolean 
 const num = (ref: string) => Number(ref.split(".")[1]);
 /** One question of a given format. The objective's own material comes first, then earlier objectives of the domain as review, then the rest of the exam. */
 function ask({ lib, c, r, ok = () => true }: Bench, k: Kind, s: Slot, taken: Set<string>): ScenarioRow | null {
-  const free = (q: ScenarioRow | null): q is ScenarioRow => !!q && !taken.has(q.id) && ok(q); const domain = s.ref.split(".")[0] + "."; const all = lib.questions.filter(q => q.cert_code === c && q.kind === k);
+  const free = (q: ScenarioRow | null): q is ScenarioRow => !!q && !taken.has(q.id) && backed(lib, q) && ok(q); const domain = s.ref.split(".")[0] + "."; const all = lib.questions.filter(q => q.kind === k);
   const at = (test: (a: string) => boolean) => all.filter(q => q.payload.at?.some(test)); const order = (a: string) => a.startsWith(domain) && num(a) < num(s.ref);
   const flow = (l: Lesson | undefined) => (k === "sequence" ? [make.sequence(lib, c, l)].filter(free) : []);
   const own = [...flow(lessonAt(lib, s.ref)), ...at(a => a === s.ref)].filter(free);
@@ -112,7 +115,7 @@ function ask({ lib, c, r, ok = () => true }: Bench, k: Kind, s: Slot, taken: Set
   const inside = (test: (a: string) => boolean) => [...lib.lessons.filter(l => l.at.some(test)).flatMap(flow), ...at(test)].filter(free); const pool = new Map([...own, ...inside(order)].map(q => [q.id, q]));
   for (const q of inside(a => a.startsWith(domain) && num(a) > num(s.ref))) if (pool.size < 4) pool.set(q.id, q); // the first objectives of a domain have little behind them, so they look one step ahead
   if (pool.size) return [...pool.values()][s.turn % pool.size];
-  return shuffle([...at(a => a.startsWith(domain)), ...all, ...lib.lessons.filter(l => inCert(l.at, c)).flatMap(flow)].filter(free), r)[0] ?? null;
+  return shuffle([...at(a => a.startsWith(domain)), ...all, ...lib.lessons.flatMap(flow)].filter(free), r)[0] ?? null;
 }
 /** One question per format, plus extras of the lighter formats up to the size. Slots take turns, so no level is left out. */
 function sitting(b: Bench, slots: Slot[], size: number): ScenarioRow[] {
@@ -132,13 +135,13 @@ export function checkpointQuestions(lib: Library, k: Campaign, n: number, seed: 
   const r = seeded(seed); const { near, older } = checkpointLevels(k, n); const any = (l: Level) => ({ ...slotOf(lib, l), part: 1 + Math.floor(r() * 3), turn: Math.floor(r() * 60) }); const a = shuffle(near, r).map(any); const b = shuffle(older, r).slice(0, 2).map(any);
   return sitting({ lib, c: k.cert, r }, b.length ? [...a, b[0], ...a, b[1] ?? b[0]] : a, SIZE.checkpoint);
 }
-/** Whether a reviewer document stands behind a question, or a reviewer has signed it off. */
+/** Whether the exam's own reviewer stands behind a question and everything in it. */
 export function backed(lib: Library, q: ScenarioRow): boolean {
-  if (q.reviewed_by || q.payload.src?.length) return true; const ids = q.payload.entries?.length ? q.payload.entries : [q.payload.misconception_tag]; const has = (id: string) => { const e = lib.entries.find(x => x.id === id); return e ? !!e.src?.length || lib.reviewed.has(id) : !!lessonAt(lib, id)?.src?.length; }; return ids.every(has);
+  return !breaches(TRACK_OF[lib.cert], { at: [`${letterOf(lib.cert)}0`], ...q.payload }).length && (q.payload.entries ?? []).every(id => lib.entries.some(e => e.id === id));
 }
 /** Average difficulty, drawn evenly from everything cleared, and only from concepts that a reviewer document covers. */
 export function retentionQuestions(lib: Library, k: Campaign, cleared: number, seed: string): ScenarioRow[] {
-  const r = seeded(seed); const done = k.levels.filter(l => !l.checkpoint && l.n <= cleared).map(l => { const s = slotOf(lib, l); return { ...s, part: 1 + Math.floor(r() * 3), turn: Math.floor(r() * 60), entries: s.entries.filter(e => e.src?.length || lib.reviewed.has(e.id)) }; }).filter(s => s.entries.length);
+  const r = seeded(seed); const done = k.levels.filter(l => !l.checkpoint && l.n <= cleared).map(l => { const s = slotOf(lib, l); return { ...s, part: 1 + Math.floor(r() * 3), turn: Math.floor(r() * 60), }; });
   const step = done.length / SIZE.retention; const slots = done.length <= SIZE.retention ? done : Array.from({ length: SIZE.retention }, (_, i) => done[Math.floor((i + r()) * step)]);
   return sitting({ lib, c: k.cert, r, ok: q => backed(lib, q) }, shuffle(slots, r), SIZE.retention);
 }

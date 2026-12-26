@@ -1,13 +1,13 @@
-## What security protects | C1.1 S1.2
-model: Every security goal comes back to three promises: secrets stay secret, facts stay true, and services stay up. Signing in, permissions and logging exist to keep those promises.
-flow: Identify: claim a username > Authenticate: prove it > Authorize: check permissions > Account: record what was done
-trap: Read the harm, not the attack. Data seen by the wrong person is confidentiality. Data changed is integrity. Data out of reach is availability.
-example: Ransomware locks a clinic's files, so availability fails first. If the gang also leaks records, confidentiality fails too.
-point: Privacy is not confidentiality: sharing data without consent breaks privacy even when it is encrypted.
-point: Non-repudiation ties an action to one identity, so it cannot be denied later.
-point: Two proofs of the same kind, such as a password and a PIN, are still one factor.
-point: Protect data in all three states: stored, moving and in use.
-src: cc 1.1; secplus 1.2
+## The goals of security | C1.1
+model: Every safeguard protects at least one of three goals: confidentiality, integrity or availability. Then ask who did it, and whether you can prove it.
+flow: Claim an identity > Verify it with a factor > Check what it may do > Record what it did > Review the record
+trap: Confidentiality keeps outsiders out. Privacy is about whether the data should be collected or shared at all.
+example: A shop sells its customers' email addresses. The list was encrypted, so confidentiality held, but privacy was broken.
+point: Hashes and digital signatures protect integrity. Backups and spare power protect availability.
+point: Knowledge, possession and inherence are the three classic factors. Two from one group count as one.
+point: Data in use is the hardest state to protect, because it sits readable in memory.
+point: Logs support investigations and make it hard to deny an action.
+src: cc 1.1
 
 ## Managing risk | C1.2
 model: Risk is a weakness that a threat could use, weighed by how likely it is and how much it would hurt. You can reduce it, share it, avoid it or accept it, but someone has to choose.
@@ -31,16 +31,16 @@ point: NIST CSF 2.0 has six functions: Govern, Identify, Protect, Detect, Respon
 point: ISO/IEC 27001 can be certified. ISO/IEC 27002 explains the controls.
 src: cc 1.3
 
-## Kinds of control | C1.4 S1.1
-model: Ask two questions about any safeguard. What is it made of: technology, rules or something physical? What does it do: prevent, detect, correct, deter, direct or compensate?
-flow: Technical: done by systems + Administrative: done by rules and people + Physical: done by things you can touch + Preventive: stops it + Detective: notices it
-trap: One control can serve several purposes. A visible camera both deters and detects. Choose the purpose the question describes.
-example: A badge reader is a physical control that prevents. The report of denied badges is a detective one.
-point: Category says how a control is built. Function says what it does.
-point: Security+ sorts controls as technical, managerial, operational or physical. ISC2 uses technical, administrative and physical.
-point: Compensating controls stand in when the first choice is not possible.
-point: Directive controls tell people what to do. Deterrent controls discourage them.
-src: cc 1.4; secplus 1.1
+## Sorting safeguards | C1.4
+model: Sort every safeguard twice. First by how it operates: technical, administrative or physical. Then by when it acts: before, during or after an incident.
+flow: Directive: say what is required > Deterrent: discourage the attempt > Preventive: stop it > Detective: notice it > Corrective: repair the damage > Recovery: rebuild after a disaster
+trap: Look at what the safeguard does in the question. A camera that people can see deters, and its recording detects.
+example: An old server cannot be patched, so it moves to a restricted network with extra monitoring. That is a compensating control.
+point: Background checks, training and audits are administrative.
+point: Cooling, fire suppression and guards are physical.
+point: Corrective controls fix one incident. Recovery controls rebuild after a severe one.
+point: A sign that states a rule is directive. A sign that warns of cameras is a deterrent.
+src: cc 1.4
 
 ## Acting ethically | C1.5
 model: The ISC2 canons are in order. When two duties clash, the earlier one wins.
@@ -53,40 +53,38 @@ point: Report a conflict of interest even when you believe you can stay fair.
 point: Sharing real exam questions breaks the code.
 src: cc 1.5
 
-## Direction from the top | C2.1 S5.1
-model: Governance decides where to go, risk management decides what could stop you, and compliance shows you kept the rules. They work best as one conversation.
-flow: Leaders set goals > Risks to those goals are assessed > Policies and roles are assigned > Controls are run > Results are reported back
-trap: The data owner is accountable and decides. The custodian runs the systems and follows the owner's decisions.
-example: The head of HR decides who may see employee files. The database team applies that list.
-point: Leaders stay accountable even when they hand the work to others.
-point: Owners classify data and approve access. Custodians run the protections.
-point: A controller decides why data is used. A processor follows instructions.
-point: COBIT separates governing from managing.
-point: Policies come from the top, and exceptions are recorded.
-src: cc 2.1; secplus 5.1
+## Governance, risk and compliance together | C2.1
+model: Governance sets direction, risk management handles what threatens it, and compliance proves the rules were followed. Kept apart, they repeat work and leave gaps.
+flow: Set goals and risk appetite > Score and rank the risks > Treat the ones that matter > Collect evidence > Report to leadership
+trap: The board and senior leaders hold final accountability. The CISO runs the program on their behalf.
+example: One access review serves the risk register, the auditor and the budget request, because all three teams share one platform.
+point: NIST CSF 2.0 has six functions: Govern, Identify, Protect, Detect, Respond and Recover.
+point: ISO/IEC 27001 is a management standard that an organization can be certified against.
+point: COBIT keeps governing apart from managing.
+point: A data owner is a business leader who classifies the data and approves access to it.
+src: cc 2.1
 
-## Staying open for business | C2.2 S3.4
-model: Continuity keeps the work going. Disaster recovery brings the technology back. Two clocks guide both: how long you can be down, and how much data you can lose.
-flow: Find the critical activities > Set RTO and RPO for each > Choose backups and sites to match > Test the plan > Fix what the test shows
-trap: RTO looks forward to when service returns. RPO looks back to the last good copy.
-example: An RPO of one hour means copies at least every hour. An RTO of four hours may justify a warm site.
-point: Continuity keeps the business working. Disaster recovery restores the technology.
-point: RTO must fit inside the maximum tolerable downtime.
-point: Incremental backups are quick to make and slow to restore. Differential ones need two sets.
-point: Cold sites are cheap and slow. Hot sites are costly and fast.
-point: Snapshots and replication help, but they do not replace backups.
-src: cc 2.2; secplus 3.4
+## Removing single points of failure | C2.2
+model: Redundancy means that no single server, link or person can stop a vital process. Decide how long you can be down, then build to match.
+flow: Measure the cost of downtime > Set the outer limit > Set RTO inside that limit > Set RPO for data loss > Choose backups and a site > Test the recovery
+trap: RTO must be shorter than the maximum tolerable downtime. If both are eight hours, there is no margin at all.
+example: Payroll can lose 15 minutes of data, so copies run at least every 15 minutes.
+point: Business continuity keeps the business alive. Disaster recovery brings technology back online.
+point: A full backup restores in one step. Incremental copies are quick to make, but one damaged link breaks the chain.
+point: Keep one copy that is offline or cannot be changed, so that ransomware cannot reach it.
+point: A key employee can be a single point of failure too.
+src: cc 2.2
 
-## People as a defense | C2.3 S5.6
-model: People report what they feel safe reporting. Good awareness work makes the right action easy, quick and appreciated.
-flow: Learn the risks each role faces > Teach in short, regular lessons > Practice with simulations > Make reporting easy > Measure and adjust
-trap: The best sign of progress is more and faster reporting, not only fewer clicks.
-example: A clerk reports a strange invoice within two minutes, so the team blocks it before anyone else opens it.
-point: Whaling targets executives, quishing hides in QR codes and vishing uses the voice.
-point: Awareness reminds everyone. Training builds a skill for a role.
-point: Tailgating goes unnoticed. Piggybacking is when someone lets you in.
-point: Length beats complexity for passwords, and forced yearly changes do not help.
-src: cc 2.3; secplus 5.6
+## Habits that protect everyone | C2.3
+model: Culture starts at the top. When leaders follow the rules and thank people who report mistakes, problems surface early.
+flow: Leaders set the example > Remind everyone of daily habits > Train each role for its risks > Run a practice lure > Coach at once > Track clicks and reporting speed
+trap: Punishing people who click teaches them to hide it. Blame-free reporting speeds up containment.
+example: An employee admits to clicking a link within a minute, and the account is reset before anyone uses it.
+point: Awareness builds habits, training builds job skills and education teaches theory.
+point: Spear phishing targets a team, whaling an executive, and quishing hides the link in a QR code.
+point: Tailgating happens unnoticed. In piggybacking, an employee knowingly holds the door.
+point: Long passwords checked against known leaks beat forced changes and odd characters.
+src: cc 2.3
 
 ## Measuring security | C2.4
 model: A performance indicator asks how well we did. A risk indicator asks whether trouble is growing. Both need a direction and an audience.
@@ -138,17 +136,16 @@ point: Private ranges start with 10, 172.16 to 172.31, and 192.168.
 point: IPsec tunnel mode hides the original addresses. Transport mode does not.
 src: cc 4.1
 
-## Designing a safer network | C4.2 S3.2
-model: Assume something will get in. Zones, checks and small permissions decide how far it can go.
-flow: Group systems by sensitivity > Put them in separate zones > Allow only needed traffic between zones > Check identity on every request > Watch the crossings
-trap: A VLAN separates, but the rules between VLANs are what protect.
-example: A web server in the DMZ can reach one database port and nothing else inside.
-point: Public servers belong in a screened subnet, between the internet and the internal network.
-point: Zero trust splits the decision (policy engine) from the gate (enforcement point).
-point: Microsegmentation filters traffic between servers in the same network.
-point: Fail-open keeps traffic moving. Fail-closed keeps it safe.
-point: An IDS only alerts. An IPS sits in the path and can block.
-src: cc 4.2; secplus 3.2
+## Zones, layers and zero trust | C4.2
+model: In a flat network one breach reaches every server. Good design splits it into zones, stacks independent layers and trusts no request by default.
+flow: Place public servers in the screened subnet > Split the inside into VLANs > Filter traffic at each gateway > Limit traffic between servers > Verify every request
+trap: A VLAN separates broadcast traffic but inspects nothing. The access rules at the gateway do the protecting.
+example: A breached web server tries to reach a file server. Micro-segmentation blocks the attempt and logs it.
+point: Firewalls divide systems into untrusted, screened and trusted zones.
+point: An access port carries one VLAN. A trunk port carries many, each marked with a tag.
+point: Defense in depth works only if the layers do not depend on each other.
+point: In zero trust, the policy engine decides, the administrator opens the session and the enforcement point guards it.
+src: cc 4.2
 
 ## Cloud basics | C4.3
 model: The more the provider runs, the less you patch. Whatever you rent, your data and who can reach it stay your job.
@@ -161,17 +158,16 @@ point: Hybrid joins different kinds of cloud. Multi-cloud uses several providers
 point: In IaaS you still patch the operating system.
 src: cc 4.3
 
-## Protecting data | C5.1 S3.3
-model: Decide how sensitive data is, then protect it in each state: stored, moving and in use.
-flow: Create and classify > Store with protection > Use and share by rule > Archive > Destroy securely
-trap: Masking hides a value from the viewer. Tokenization replaces it. Encryption can be reversed with a key. Hashing cannot be reversed.
-example: A help desk sees 4 digits, which is masking. The shop stores a reference number, which is tokenization.
-point: Pseudonymized data can be linked back. Anonymized data cannot.
-point: Degaussing works on magnetic media and does nothing to SSDs.
-point: Symmetric encryption is fast. Asymmetric encryption solves key sharing.
-point: ML-KEM replaces key exchange, and ML-DSA replaces signatures, against quantum attacks.
-point: Data follows the laws of the place where it is held.
-src: cc 5.1; secplus 3.3
+## Data from creation to destruction | C5.1
+model: A label decides how data is handled at every step. Encryption keeps it secret, and hashing shows whether it changed.
+flow: Label by sensitivity > Encrypt where it is stored > Control how it is shared > Keep it only as long as required > Sanitize the media
+trap: Anonymized data can never be linked back. Pseudonymized data can, so it is still personal data.
+example: Old hard drives are degaussed. The solid-state drives next to them are shredded, because a magnetic field does nothing to them.
+point: Symmetric encryption is fast. Asymmetric encryption solves the key exchange problem.
+point: A password hash needs a random salt and a slow algorithm.
+point: Tokenization swaps a value for a stand-in and keeps the real one in a vault.
+point: DLP watches email, USB ports and uploads for sensitive data.
+src: cc 5.1
 
 ## Daily watch | C5.2
 model: Logs are the memory of a network. Triage turns that memory into a short list of things worth a person's time.
@@ -195,24 +191,24 @@ point: A tabletop exercise is a discussion and costs nothing in downtime.
 point: Chain of custody records who held each item, and when.
 src: cc 5.3
 
-## Looking after equipment | C5.4 S4.2
-model: You can only protect what you know you have, from the day it arrives to the day it is destroyed.
-flow: Acquire and approve > Record with an owner > Maintain and patch > Retire at end of life > Sanitize and dispose
-trap: Deleting files is not sanitizing. Ask for proof of destruction.
-example: Twelve old laptops are sold. Three still hold client files because the drives were only formatted.
-point: Inventory comes first, because you cannot protect what you do not know.
-point: End of support means no more fixes, so plan a replacement or isolate it.
-point: A change needs an impact analysis, a test and a backout plan.
-point: Sanitizing removes data. Certification proves that it was done.
-src: cc 5.4; secplus 4.2
+## The life of an asset | C5.4
+model: An unknown system cannot be protected. Track each asset from the plan to buy it until its data is wiped.
+flow: Plan and acquire > Deploy with a secure baseline > Operate and patch > Retire at end of life > Sanitize and dispose
+trap: End of support means that no more security patches will come, even if the system still runs well.
+example: A change request for a router includes an impact analysis, a staging test and a rollback plan, so a failed update costs only ten minutes.
+point: An inventory lists owners, locations and importance, and it includes cloud services and AI tools.
+point: Hardening removes default logins, unneeded services and open ports.
+point: A change is requested, analyzed, approved, tested, scheduled, made and then reviewed.
+point: Version control shows who changed a setting and lets a team roll it back.
+src: cc 5.4
 
-## Testing defenses | C5.5 S5.5
-model: Different tests answer different questions. A scan asks what might be weak. A penetration test asks what could happen. An audit asks whether controls are followed.
-flow: Agree scope and permission > Test > Report the findings > Fix > Test again
-trap: Internal teams know more. External teams are more independent. Good programs use both.
-example: A red team reaches the finance server. The purple session afterwards adds the alert that was missing.
-point: A scan lists weaknesses. A penetration test exploits them.
-point: Red attacks, blue defends and purple does both together.
-point: SAST reads the code. DAST tests the running app.
-point: Internal audits help you improve. External ones give others confidence.
-src: cc 5.5; secplus 5.5
+## Red, blue and purple | C5.5
+model: Assumptions are not evidence. Regular tests show whether controls stop an attack before a real attacker does.
+flow: Agree on the rules > Scan for known weaknesses > Try to exploit them safely > Report what was reached > Fix and test again
+trap: A scan is broad, automated and does not break in. A penetration test is narrower and proves what an attacker could do.
+example: The red team tries one technique while the blue team watches its screens. They fix the missing alert together before trying the next.
+point: Red attacks, blue defends, and purple brings them together to improve detection.
+point: Static testing reads source code. Dynamic testing probes the running app from outside.
+point: Threat modeling looks for weak spots before the code is written.
+point: Physical tests check doors, badges and staff habits.
+src: cc 5.5

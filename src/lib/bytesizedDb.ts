@@ -2,6 +2,7 @@ import { openDB, type DBSchema, type IDBPDatabase } from "idb";
 import { envOk } from "./env";
 import { backoffMs, classify, notReady, outboxKey, type OutboxItem } from "../../shared/outbox";
 import { mergeTracks, readTrack, type Track } from "../../shared/campaign";
+import { pickDraft, readDraft, type Draft } from "../../shared/draft";
 import type { Miscon, Progress } from "../../shared/srs";
 import { sb } from "./supabase";
 import type { AttemptEvent, Note, ScenarioRow } from "../../shared/types";
@@ -20,9 +21,10 @@ interface DB extends DBSchema {
   events: { key: string; value: AttemptEvent };
   notes: { key: string; value: Note };
   tracks: { key: string; value: TrackRow };
+  drafts: { key: string; value: Draft };
 }
 
-const db: Promise<IDBPDatabase<DB>> = openDB<DB>("bytesized", 3, {
+const db: Promise<IDBPDatabase<DB>> = openDB<DB>("bytesized", 4, {
   upgrade(d, old) {
     if (old < 1) {
       d.createObjectStore("scenarios", { keyPath: "id" }); d.createObjectStore("progress", { keyPath: "scenario_id" });
@@ -31,6 +33,7 @@ const db: Promise<IDBPDatabase<DB>> = openDB<DB>("bytesized", 3, {
     }
     if (old < 2) { d.createObjectStore("events", { keyPath: "id" }); d.createObjectStore("notes", { keyPath: "cert_code" }); }
     if (old < 3) d.createObjectStore("tracks", { keyPath: "cert_code" });
+    if (old < 4) d.createObjectStore("drafts", { keyPath: "key" });
   },
   blocking(_c, _b, e) { (e.target as IDBDatabase).close(); }, // let a newer tab upgrade
 });
@@ -54,7 +57,7 @@ const isSeed = (id: unknown) => /^(seed|gen)-/.test(String(id ?? ""));
 const sessionUid = async () => { try { return (await sb.auth.getSession()).data.session?.user.id ?? null; } catch { return null; } };
 
 // ---------- account ownership ----------
-const USER_STORES = ["progress", "misc", "checkpoints", "outbox", "events", "notes", "tracks"] as const;
+const USER_STORES = ["progress", "misc", "checkpoints", "outbox", "events", "notes", "tracks", "drafts"] as const;
 /** Wipes per-user local data, including unsynced changes. The downloaded scenario pack is kept. */
 export async function clearUserData() {
   const d = await db; const tx = d.transaction(USER_STORES, "readwrite");
@@ -212,6 +215,9 @@ export async function pullUserData() {
     for (const l of await d.getAll("checkpoints")) if (!isSeed(l.scenario_id) && !remote.has(l.scenario_id) && !queued.has(`user_checkpoints|${l.scenario_id}`)) await d.delete("checkpoints", l.scenario_id);
     const t = await sb.from("user_tracks").select("cert_code,data"); if (t.error && !notReady("user_tracks", t.error)) throw t.error;
     for (const r of t.data ?? []) if (!queued.has(`user_tracks|${r.cert_code}`)) await joinTrack(r.cert_code, readTrack(r.data));
+    const w = await sb.from("session_drafts").select("key,data"); if (w.error && !notReady("session_drafts", w.error)) throw w.error;
+    for (const r of w.data ?? []) { const theirs = readDraft(r.data); if (!theirs || theirs.key !== r.key) continue; const mine = await d.get("drafts", r.key); const best = pickDraft(mine, theirs); if (best && best !== mine) await d.put("drafts", best); }
+    if (w.data?.length) arrived.forEach(f => f());
     set({ lastSync: now() });
   } catch (e) { fail(e); }
 }
@@ -274,9 +280,20 @@ export async function saveTrack(cert_code: string, data: Track) {
   await queue("user_tracks", row, "user_id,cert_code");
 }
 
+// Unfinished activities. src/lib/drafts.ts decides what is written and when.
+const arrived = new Set<() => void>();
+/** Runs f when drafts from another device were stored here. */
+export const onDraftRows = (f: () => void) => { arrived.add(f); };
+export const getDraftRows = async (): Promise<unknown[]> => (await db).getAll("drafts");
+export const putDraftRow = async (d: Draft) => { await (await db).put("drafts", d); };
+export const deleteDraftRow = async (key: string) => { await (await db).delete("drafts", key); };
+/** The newest snapshot replaces an older one that is still waiting, so a reconnect sends one row per activity. */
+export const queueDraft = (d: Draft) => queue("session_drafts", { key: d.key, cert_code: d.cert, data: d, updated_at: d.at }, "user_id,key");
+
 /** One line per finished session. It feeds quests and the learner's own XP. Guests' sessions wait here until they sign in. */
 export type SessionRow = { cert_code: string; mode: string; level: number | null; right_count: number; total: number };
-export const saveSession = (s: SessionRow) => queue("practice_sessions", { id: crypto.randomUUID(), ...s, finished_at: now() }, "id");
+/** The id is the activity's own, so finishing it twice after a crash still counts once. */
+export const saveSession = (id: string, s: SessionRow) => queue("practice_sessions", { id, ...s, finished_at: now() }, "id");
 /** The last community data seen, for offline use. Removed with the rest of the learner's data. */
 export const getSquad = async () => (await db).get("meta", "squad");
 export const putSquad = async (v: unknown) => { await (await db).put("meta", v, "squad"); };

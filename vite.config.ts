@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
-import { defineConfig, loadEnv } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
+import { materialProblems } from "./scripts/material.ts";
 import { describeEnvProblem, isSecretKey } from "./shared/keyCheck.ts";
 
 const json = (p: string) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
@@ -22,11 +23,14 @@ function publicSettings(mode: string, building: boolean) {
   process.env.VITE_SUPABASE_URL = url; process.env.VITE_SUPABASE_PUBLISHABLE_KEY = key;
 }
 
+/** Stops the build when an item rests on another exam's reviewer, two exams share a sentence, or an activity can no longer be filled. */
+const sealedMaterial = (): Plugin => ({ name: "bytesized-sealed-material", apply: "build", buildStart() { const bad = materialProblems(); if (bad.length) this.error(`Study material is not sealed per exam:\n- ${bad.slice(0, 20).join("\n- ")}`); } });
+
 export default defineConfig(({ mode, command }) => {
   if (mode !== "test") publicSettings(mode, command === "build");
   return {
     define: { __ACCOUNT_REQUIRED__: JSON.stringify(process.env.ACCOUNT_REQUIRED ? process.env.ACCOUNT_REQUIRED === "1" : json("./config/public.json").accountRequired === true), __APP_VERSION__: JSON.stringify(json("./package.json").version) },
-    plugins: [react(), VitePWA({
+    plugins: [sealedMaterial(), react(), VitePWA({
       registerType: "autoUpdate", includeAssets: ["icon.svg", "apple-touch-icon.png"],
       workbox: { globPatterns: ["**/*.{js,css,html,svg,png,woff2}"], cleanupOutdatedCaches: true, skipWaiting: true, clientsClaim: true, navigateFallback: "/index.html" },
       manifest: {

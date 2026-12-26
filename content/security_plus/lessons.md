@@ -1,3 +1,25 @@
+## Kinds of control | S1.1
+model: Ask two questions about any safeguard. What is it made of: technology, rules or something physical? What does it do: prevent, detect, correct, deter, direct or compensate?
+flow: Technical: done by systems + Managerial: done by oversight and policy + Operational: done by people each day + Physical: done by things you can touch
+trap: One control can serve several purposes. A visible camera both deters and detects. Choose the purpose the question describes.
+example: A badge reader is a physical control that prevents. The report of denied badges is a detective one.
+point: Category says how a control is built. Function says what it does.
+point: The four categories are technical, managerial, operational and physical.
+point: Compensating controls stand in when the first choice is not possible.
+point: Directive controls tell people what to do. Deterrent controls discourage them.
+src: secplus 1.1
+
+## What security protects | S1.2
+model: Every security goal comes back to three promises: secrets stay secret, facts stay true, and services stay up. Signing in, permissions and logging exist to keep those promises.
+flow: Identify: claim a username > Authenticate: prove it > Authorize: check permissions > Account: record what was done
+trap: Read the harm, not the attack. Data seen by the wrong person is confidentiality. Data changed is integrity. Data out of reach is availability.
+example: Ransomware locks a clinic's files, so availability fails first. If the gang also leaks records, confidentiality fails too.
+point: Privacy is not confidentiality: sharing data without consent breaks privacy even when it is encrypted.
+point: Non-repudiation ties an action to one identity, so it cannot be denied later.
+point: Two proofs of the same kind, such as a password and a PIN, are still one factor.
+point: Protect data in all three states: stored, moving and in use.
+src: secplus 1.2
+
 ## Changing things safely | S1.3
 model: Most outages come from changes. A good process asks what could break, who agrees and how to go back.
 flow: Request the change > Analyze the impact > Get approval > Test > Make the change in its window > Verify and document
@@ -86,6 +108,41 @@ point: Embedded and real-time systems often cannot be patched or run agents.
 point: Infrastructure as code repeats good settings, and mistakes, everywhere.
 src: secplus 3.1
 
+## Designing a safer network | S3.2
+model: Assume something will get in. Zones, checks and small permissions decide how far it can go.
+flow: Group systems by sensitivity > Put them in separate zones > Allow only needed traffic between zones > Check identity on every request > Watch the crossings
+trap: A VLAN separates, but the rules between VLANs are what protect.
+example: A web server in the DMZ can reach one database port and nothing else inside.
+point: Public servers belong in a screened subnet, between the internet and the internal network.
+point: Zero trust splits the decision (policy engine) from the gate (enforcement point).
+point: Microsegmentation filters traffic between servers in the same network.
+point: Fail-open keeps traffic moving. Fail-closed keeps it safe.
+point: An IDS only alerts. An IPS sits in the path and can block.
+src: secplus 3.2
+
+## Protecting data | S3.3
+model: Decide how sensitive data is, then protect it in each state: stored, moving and in use.
+flow: Classify the data > Find where it is stored, used and sent > Choose a method that fits > Restrict who can reach it > Check that it works
+trap: Masking hides a value from the viewer. Tokenization replaces it. Encryption can be reversed with a key. Hashing cannot be reversed.
+example: A help desk sees 4 digits, which is masking. The shop stores a reference number, which is tokenization.
+point: Geographic limits and access permissions decide who can reach data and from where.
+point: Obfuscation makes data hard to understand without removing it.
+point: Symmetric encryption is fast. Asymmetric encryption solves key sharing.
+point: Data follows the laws of the place where it is held.
+src: secplus 3.3
+
+## Staying open for business | S3.4
+model: Continuity keeps the work going. Disaster recovery brings the technology back. Two clocks guide both: how long you can be down, and how much data you can lose.
+flow: Find the critical activities > Set RTO and RPO for each > Choose backups and sites to match > Test the plan > Fix what the test shows
+trap: RTO looks forward to when service returns. RPO looks back to the last good copy.
+example: An RPO of one hour means copies at least every hour. An RTO of four hours may justify a warm site.
+point: Continuity keeps the business working. Disaster recovery restores the technology.
+point: Placing sites far apart keeps one disaster from reaching both.
+point: How often you copy data follows from RPO. Encrypt the copies as well.
+point: Cold sites are cheap and slow. Hot sites are costly and fast.
+point: Snapshots and replication help, but they do not replace backups.
+src: secplus 3.4
+
 ## Securing computers and wireless | S4.1
 model: Start from a known good state and notice when anything drifts from it.
 flow: Establish a baseline > Deploy it > Maintain it > Detect drift > Correct it
@@ -96,6 +153,17 @@ point: A site survey and a heat map show gaps and signal leaking outside.
 point: Code signing proves who published an app, not that it is safe.
 point: Validate input on the server, not only in the browser.
 src: secplus 4.1
+
+## Looking after equipment | S4.2
+model: You can only protect what you know you have, from the day it arrives to the day it is destroyed.
+flow: Acquire and approve > Record with an owner > Maintain and patch > Retire at end of life > Sanitize and dispose
+trap: Deleting files is not sanitizing. Ask for proof of destruction.
+example: Twelve old laptops are sold. Three still hold client files because the drives were only formatted.
+point: Inventory comes first, because you cannot protect what you do not know.
+point: End of support means no more fixes, so plan a replacement or isolate it.
+point: A change needs an impact analysis, a test and a backout plan.
+point: Sanitizing removes data. Certification proves that it was done.
+src: secplus 4.2
 
 ## Handling vulnerabilities | S4.3
 model: Finding flaws is the easy part. The skill is choosing which to fix first and proving that they are gone.
@@ -156,7 +224,7 @@ src: secplus 4.7
 model: Stop the spread, remove the cause, restore service, then learn. Skipping ahead lets the attacker back in.
 flow: Preparation > Detection > Analysis > Containment > Eradication > Recovery > Lessons learned
 trap: Isolate a machine from the network, but leave it on. Memory holds evidence.
-example: A server is restored before the stolen password is changed. The attacker returns the same night.
+example: A team wipes a laptop at once. The malware is gone, but so is the only record of how it got in.
 point: Contain first, then remove the cause, then restore.
 point: A legal hold stops normal deletion.
 point: Root cause analysis asks why it was possible, not only what happened.
@@ -173,6 +241,18 @@ point: Metadata shows when and by whom a file was made.
 point: Dashboards show trends. Raw logs show proof.
 point: Clocks must agree before events can be put in order.
 src: secplus 4.9
+
+## Direction from the top | S5.1
+model: Governance decides where to go, risk management decides what could stop you, and compliance shows you kept the rules. They work best as one conversation.
+flow: Leaders set goals > Risks to those goals are assessed > Policies and roles are assigned > Controls are run > Results are reported back
+trap: The data owner is accountable and decides. The custodian runs the systems and follows the owner's decisions.
+example: The head of HR decides who may see employee files. The database team applies that list.
+point: Leaders stay accountable even when they hand the work to others.
+point: Owners classify data and approve access. Custodians run the protections.
+point: A controller decides why data is used. A processor follows instructions.
+point: Boards, committees and government bodies can all have a governing role.
+point: Policies come from the top, and exceptions are recorded.
+src: secplus 5.1
 
 ## Risk in numbers | S5.2
 model: Numbers let you compare a risk with the cost of fixing it.
@@ -206,3 +286,25 @@ point: Attestation is a formal statement that requirements are met.
 point: A person can ask for their data, and often ask for it to be erased.
 point: Keep an inventory of what data you hold and for how long.
 src: secplus 5.4
+
+## Testing defenses | S5.5
+model: Different tests answer different questions. A scan asks what might be weak. A penetration test asks what could happen. An audit asks whether controls are followed.
+flow: Agree scope and permission > Test > Report the findings > Fix > Test again
+trap: Internal teams know more. External teams are more independent. Good programs use both.
+example: A red team reaches the finance server. The purple session afterwards adds the alert that was missing.
+point: A scan lists weaknesses. A penetration test exploits them.
+point: Red attacks, blue defends and purple does both together.
+point: SAST reads the code. DAST tests the running app.
+point: Internal audits help you improve. External ones give others confidence.
+src: secplus 5.5
+
+## People as a defense | S5.6
+model: People report what they feel safe reporting. Good awareness work makes the right action easy, quick and appreciated.
+flow: Learn the risks each role faces > Teach in short, regular lessons > Practice with simulations > Make reporting easy > Measure and adjust
+trap: The best sign of progress is more and faster reporting, not only fewer clicks.
+example: A clerk reports a strange invoice within two minutes, so the team blocks it before anyone else opens it.
+point: Whaling targets executives, quishing hides in QR codes and vishing uses the voice.
+point: Awareness reminds everyone. Training builds a skill for a role.
+point: Tailgating goes unnoticed. Piggybacking is when someone lets you in.
+point: Risky, unexpected and accidental behavior each need a different response.
+src: secplus 5.6

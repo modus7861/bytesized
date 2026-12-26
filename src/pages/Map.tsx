@@ -23,7 +23,7 @@ const FILL: Record<State, string> = { done: "bg-phosphor text-on-fill", skipped:
 export default function MapPage() { const path = useShownPath(); return path ? <Expedition key={path} cert={path} /> : <Navigate to="/paths" replace />; }
 
 function Expedition({ cert }: { cert: Cert }) {
-  const st = useStudy(); const k = st.campaigns[cert]; const t = st.tracks[cert] ?? newTrack(); const blocked = health(t).state === "exam"; const now = Math.min(k.total, t.cleared + 1); const [pick, setPick] = useState<number | null>(null); const sel = k.levels[(pick ?? now) - 1]; const here = useRef<HTMLButtonElement>(null);
+  const st = useStudy(cert); const k = st.campaigns[cert]; const t = st.tracks[cert] ?? newTrack(); const blocked = health(t).state === "exam"; const now = Math.min(k.total, t.cleared + 1); const [pick, setPick] = useState<number | null>(null); const sel = k.levels[(pick ?? now) - 1]; const here = useRef<HTMLButtonElement>(null);
   useEffect(() => { if (st.ready && t.cleared > 1) here.current?.scrollIntoView({ block: "center" }); }, [st.ready]); // eslint-disable-line react-hooks/exhaustive-deps
   const regions = useMemo(() => k.domains.map(d => ({ d, levels: k.levels.filter(l => l.domain === d.id) })), [k]);
   if (!st.ready) return <main className="page wide"><MapSkeleton /></main>;
