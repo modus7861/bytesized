@@ -1,6 +1,6 @@
 import { CUE_NAMES, type Cue } from "./art/cues";
 import type { Mood } from "./art/character";
-import { LEG, type Campaign, type Level } from "./campaign";
+import { buildCampaign, LEG, type Campaign, type Level } from "./campaign";
 import { activityProblems, checkpointLevels, checkpointQuestions, lessonAt, levelQuestions, type Library } from "./compose";
 import { buildStudy, contents, taught, type Base } from "./library";
 import type { Pointers } from "./pointers";
@@ -73,6 +73,10 @@ export function makePacks(base: Base): Made[] {
 }
 
 // ---------- on the device ----------
+/** Cuts one level out of a whole exam, exactly as the web build does, so the result has the checksum the manifest lists. */
+export function cutLevel(t: TrackPacks, whole: Pack, n: number): Pack | null {
+  const k = buildCampaign(t.outline, new Set(t.taught)); const level = k.levels[n - 1]; return level ? levelPack(libraryOf(whole), k, level) : null;
+}
 /** Refuses a manifest this app was not built to read, so an old app keeps working with what it has. */
 export function readManifest(v: unknown): Manifest | null {
   const m = v as Manifest; const ref = (f: FileRef | undefined) => !!f && /^[a-z0-9_/.-]+\.json$/.test(f.file) && !f.file.includes("..") && /^[0-9a-f]{64}$/.test(f.sha256) && f.bytes > 0;

@@ -14,5 +14,7 @@ export async function fetchText(url: string, onBytes?: (n: number) => void, sign
   catch (e) { if (/\b404\b/.test(String((e as Error)?.message))) throw new NotThere("Not there"); throw e; }
   finally { try { if (file.exists) file.delete(); } catch { /* the system clears this folder by itself */ } }
 }
+/** Reads a text file that came with the app. */
+export const readAsset = (uri: string): Promise<string> => new File(uri).text();
 /** Room left on the device, in bytes. */
 export const freeSpace = (): number | null => { try { return Paths.availableDiskSpace; } catch { return null; } };

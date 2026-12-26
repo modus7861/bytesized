@@ -17,3 +17,5 @@ export function packFiles(app: string): { files: Map<string, string>; manifest: 
 }
 /** Writes them into a folder. Used by the phone app, which carries the manifest so that its map works before the first connection. */
 export function writePacks(dir: string, app: string, only?: string) { const { files, manifest } = packFiles(app); if (!only) rmSync(dir, { recursive: true, force: true }); for (const [name, text] of files) { if (only && name !== only) continue; const at = join(dir, name); mkdirSync(dirname(at), { recursive: true }); writeFileSync(at, text); } return manifest; }
+/** Writes each whole exam as its own file, named after its track, for the phone app to carry. The names stay the same between versions, because the app lists them in its code. */
+export function writeShipped(dir: string): [string, number][] { const { files, manifest } = packFiles(""); rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true }); return manifest.tracks.map(t => { writeFileSync(join(dir, `${t.vendor_track}.pack`), files.get(t.library.file)!); return [t.vendor_track, t.library.bytes]; }); }

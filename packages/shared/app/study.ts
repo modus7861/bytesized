@@ -13,13 +13,14 @@ import { activePath, savePath } from "./prefs";
 type State = Study & { ready: boolean; tracks: Partial<Record<Cert, Track>>; progress: Map<string, Progress>; weak: Miscon[]; days: number };
 let state: State = { ...buildStudy(material.base(), [], [], []), ready: false, tracks: {}, progress: new Map(), weak: [], days: 0 };
 const subs = new Set<() => void>(); const put = (p: Partial<State>) => { state = { ...state, ...p }; subs.forEach(f => f()); };
-let known = ""; let writing: Promise<unknown> = Promise.resolve();
+let known = "", seen = ""; let writing: Promise<unknown> = Promise.resolve();
 
 export async function reload() {
   await writing.catch(() => {}); // never read an older copy over a change that is still being saved
   const none = <T,>(p: Promise<T[]>) => p.catch(() => [] as T[]);
   const [rows, gone, packs, tracks, prog, misc, events] = await Promise.all([none(getScenarios()), none(getWithdrawn()), none(getPacks()), none(getTracks()), none(getProgress()), none(getMisc()), none(getEvents()), loadDrafts()]);
-  const stamp = JSON.stringify([rows.map(r => [r.slug, r.version]), gone, packs]); const study = stamp === known ? {} : buildStudy(material.base(), packs, rows, gone); known = stamp;
+  const stamp = JSON.stringify([rows.map(r => [r.slug, r.version]), gone, packs]); const was = known; const study = stamp === known ? {} : buildStudy(material.base(), packs, rows, gone); known = stamp;
+  const mine = JSON.stringify([tracks, prog, misc, practiceDays(events)]); if (stamp === was && mine === seen && state.ready) return; seen = mine; // several reloads run at the start, and most bring nothing new
   put({ ...study, ready: true, tracks: Object.fromEntries(tracks.map(t => [t.cert_code, readTrack(t.data)])), progress: new Map(prog.map(p => [p.scenario_id, p])), weak: misc.filter(m => weight(m) >= WEAK).sort((a, b) => weight(b) - weight(a)), days: practiceDays(events) });
 }
 let begun = false;
@@ -36,7 +37,7 @@ export function useStudy(cert?: Cert | null) {
 export const trackOf = (c: Cert): Track => state.tracks[c] ?? newTrack();
 /** Every change to a campaign goes through here: shown at once, saved on the device, then queued for the account. */
 export function change(c: Cert, f: (t: Track) => Track): Track {
-  const next = f(trackOf(c)); put({ tracks: { ...state.tracks, [c]: next } }); const save = writing.then(() => saveTrack(c, next)); writing = save.catch(() => {}); return next;
+  const next = f(trackOf(c)); seen = ""; put({ tracks: { ...state.tracks, [c]: next } }); const save = writing.then(() => saveTrack(c, next)); writing = save.catch(() => {}); return next;
 }
 /** One path at a time. Starting another pauses the current one first, with its progress kept on the shelf. */
 export function activate(c: Cert) { const from = activePath(); if (from === c) return; if (from) change(from, pause); change(c, t => (t.paused ? resume(t) : t)); savePath(c); }

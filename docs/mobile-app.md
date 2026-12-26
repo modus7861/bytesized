@@ -25,7 +25,17 @@ npm run doctor
 npm run bundle             # Android and iOS bundles, no account needed
 ```
 
-The app reads its packs from the live site. Before the web release that first contains them, point it at a local build: run `npm run build && npx vite preview --host` in the root, then start the app with `EXPO_PUBLIC_PACKS_URL=http://<your computer>:4173/packs/ npx expo start --go --clear`.
+All four exams come inside the app, one file each in `mobile/assets/packs/`, so it works before the live site has any packs. The site is only asked for newer versions. After a change under `content/`, run `npm run mobile:manifest` to refresh the list and the files together. A test fails when they do not match. To try packs from a local build, run `npm run build && npx vite preview --host` in the root, then start the app with `EXPO_PUBLIC_PACKS_URL=http://<your computer>:4173/packs/ npx expo start --go --clear`.
+
+Development mode is much slower than a real build. Judge speed on an APK, or start with `npx expo start --go --no-dev --minify`.
+
+## Keep it fast on a small phone
+
+- Android repaints a whole `react-native-svg` picture when anything inside it changes. Never animate props inside an `Svg` that stays on screen. Give the moving part a picture of its own and move the box around it, as `Character.tsx` and the bead in `Map.tsx` do.
+- Endless movement goes through `useMoving` in `mobile/src/ui/rest.ts`. It stops on pages that are not on top, while a list scrolls and in the background.
+- A page listens to one fact, with `useSyncWith` or `useDownloadsWith`, and not to a whole store.
+- Timings are written to the console in development, or in a build made with `EXPO_PUBLIC_TRACE=1`. They hold names and milliseconds only.
+- Leave Reanimated's `ANDROID_SYNCHRONOUSLY_UPDATE_UI_PROPS` off. Its documentation says a `Pressable` inside an animated view can then lose taps, and every button here is one.
 
 ## Build it
 
@@ -65,13 +75,13 @@ This can tell that a change was looked at, not that it was ported well. A change
 
 ## Check it in airplane mode
 
-1. With a connection, open Account, Manage Offline Storage, and choose Download all for your exam. Wait for Ready Offline.
+1. Open Account, Manage Offline Storage, and choose Download all, or Keep, for your exam. Wait for Downloaded.
 2. Turn on airplane mode and close the app fully. Open it again.
 3. Home should open with your character and no login page.
 4. Open a level, read the lesson and start practice. Answer three questions.
 5. Close the app fully in the middle of the fourth. Open it: it should continue on the same question with your answers kept.
 6. Finish the level. Rationales, score and the next level should all appear. Try the Almanac and Recall as well.
-7. Open a level of an exam you did not download. It should say so and offer the download page.
+7. Open the Almanac and choose another exam. It opens from the copy inside the app, and every term names that exam as its source.
 8. Turn the connection back on. If you are logged in, the badge should go from waiting to Synced, and the web app should show the level cleared.
 
 ## Not done yet

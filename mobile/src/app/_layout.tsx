@@ -15,6 +15,7 @@ import { lookAt } from "~/parts/Character";
 import Tour from "~/parts/Tour";
 import { platform, useCalm, useOnline } from "~/platform";
 import { checkForUpdates, keepAtHand, loadPacks } from "~/platform/material";
+import { mark, timed, watchStalls } from "~/platform/trace";
 import { InkRoot, useColor, useEnv } from "~/ui/kit";
 export { default as ErrorBoundary } from "~/parts/Crash";
 
@@ -28,15 +29,15 @@ const FONTS = {
 /** A new account starts with its welcome, wherever its first link leads, until that is finished or skipped. */
 function Guide() { const at = usePathname(); const { user, id } = useAuth(); const { on } = useTour(); useOnboarded(id); const due = !!user && isFresh(user) && !on && !["/welcome", "/login", "/signup"].includes(at); return due ? <Redirect href="/welcome" /> : on ? <Tour at={at} /> : null; }
 /** Keeps the active path's material fresh whenever there is a connection, and asks the site what is new when the app comes back. */
-function Stock() { const path = usePath(); const online = useOnline(); useEffect(() => { if (!online) return; const look = () => { if (path) void keepAtHand(path); else void checkForUpdates(); }; look(); return platform.onVisible(look); }, [path, online]); return null; }
+function Stock() { const path = usePath(); const online = useOnline(); useEffect(() => { const look = () => { if (path) void keepAtHand(path); else void checkForUpdates(); }; look(); return platform.onVisible(look); }, [path, online]); return null; }
 
 function Pages() {
   const color = useColor(); const { light } = useEnv(); const calm = useCalm(); useEffect(() => { void SystemUI.setBackgroundColorAsync(color("canvas")).catch(() => {}); }, [light]); // eslint-disable-line react-hooks/exhaustive-deps
-  return <View style={{ flex: 1, backgroundColor: color("canvas") }} onTouchStart={e => lookAt(e.nativeEvent.pageX, e.nativeEvent.pageY)} onTouchMove={e => lookAt(e.nativeEvent.pageX, e.nativeEvent.pageY)}><StatusBar style={light ? "dark" : "light"} />
+  return <View style={{ flex: 1, backgroundColor: color("canvas") }} onTouchStart={e => lookAt(e.nativeEvent.pageX, e.nativeEvent.pageY)}><StatusBar style={light ? "dark" : "light"} />
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color("canvas") }, animation: calm ? "none" : "default" }}><Stack.Screen name="index" options={{ animation: "fade" }} /><Stack.Screen name="(tabs)" options={{ animation: calm ? "none" : "fade" }} /><Stack.Screen name="login" options={{ animation: "fade" }} /><Stack.Screen name="signup" options={{ animation: "fade" }} /><Stack.Screen name="play" options={{ animation: calm ? "none" : "slide_from_bottom", gestureEnabled: false }} /></Stack><Guide /><Stock /></View>;
 }
 export default function Root() {
-  const [fonts, failed] = useFonts(FONTS); const [stocked, setStocked] = useState(false); useEffect(() => { void loadPacks().finally(() => setStocked(true)); }, []); const ready = (fonts || !!failed) && stocked;
-  useEffect(() => { if (ready) requestAnimationFrame(() => { void SplashScreen.hideAsync().catch(() => {}); }); }, [ready]); if (!ready) return null;
+  const [fonts, failed] = useFonts(FONTS); const [stocked, setStocked] = useState(false); useEffect(() => { void timed("opening the packs", loadPacks).finally(() => setStocked(true)); }, []); const ready = (fonts || !!failed) && stocked;
+  useEffect(watchStalls, []); useEffect(() => { if (ready) requestAnimationFrame(() => { mark("first page"); void SplashScreen.hideAsync().catch(() => {}); }); }, [ready]); if (!ready) return null;
   return <GestureHandlerRootView style={{ flex: 1 }}><SafeAreaProvider><InkRoot><AuthProvider><Pages /></AuthProvider></InkRoot></SafeAreaProvider></GestureHandlerRootView>;
 }

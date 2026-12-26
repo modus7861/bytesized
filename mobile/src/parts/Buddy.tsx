@@ -12,7 +12,7 @@ import Character, { type Act, type Feat, HOSTS, type Mood } from "./Character";
 const TRICKS: [Feat, Mood | null][] = [["hop", "proud"], ["wiggle", "surprised"], ["spin", null], ["peek", "curious"], ["hop", "hyped"]];
 const linesFor = (look: Avatar) => Object.values(HOSTS).find(h => h.look.kind === look.kind)!.chat;
 /** A character that reacts when tapped and springs back when dragged. Five taps get the full show. A drag starts sideways, so scrolling past one still scrolls. */
-export default function Buddy({ look, mood = "idle", size, name, chatty = true, act }: { act?: Act; look: Avatar; mood?: Mood; size: number; name: string; chatty?: boolean }) {
+export default function Buddy({ look, mood = "idle", size, name, chatty = true, act, quiet }: { /** Holds still until it is touched, so a page has one character moving at a time. */ quiet?: boolean; act?: Act; look: Avatar; mood?: Mood; size: number; name: string; chatty?: boolean }) {
   const [n, setN] = useState(0); const [state, setState] = useState<"rest" | "held" | "react">("rest"); const [thrown, setThrown] = useState(false); const t = useRef<ReturnType<typeof setTimeout>>(undefined); useEffect(() => () => clearTimeout(t.current), []);
   const [feat, face] = TRICKS[(n + TRICKS.length - 1) % TRICKS.length]; const lines = linesFor(look); const x = useSharedValue(0), y = useSharedValue(0);
   const react = (ms: number) => { setState("react"); clearTimeout(t.current); t.current = setTimeout(() => setState("rest"), ms); };
@@ -23,6 +23,6 @@ export default function Buddy({ look, mood = "idle", size, name, chatty = true, 
   const pull = useAnimatedStyle(() => { const s = Math.min(0.22, Math.hypot(x.value, y.value) / 400); return { transform: [{ translateX: x.value }, { translateY: y.value }, { rotate: `${x.value / 8}deg` }, { scaleX: 1 - s / 2 }, { scaleY: 1 + s }] }; });
   const shown: Mood = state === "held" ? "surprised" : state === "react" ? (thrown ? "relieved" : face ?? mood) : mood;
   return <View style={{ width: size, height: size, flexShrink: 0 }}>
-    <GestureDetector gesture={touch}><Animated.View accessible accessibilityRole="button" accessibilityLabel={`Say hi to ${name}`} accessibilityActions={[{ name: "activate" }]} onAccessibilityAction={tap} style={pull}><Character look={look} size={size} mood={shown} act={state === "rest" ? act : undefined} feat={state === "react" && n && !thrown ? feat : null} /></Animated.View></GestureDetector>
+    <GestureDetector gesture={touch}><Animated.View accessible accessibilityRole="button" accessibilityLabel={`Say hi to ${name}`} accessibilityActions={[{ name: "activate" }]} onAccessibilityAction={tap} style={pull}><Character still={quiet && state === "rest"} look={look} size={size} mood={shown} act={state === "rest" ? act : undefined} feat={state === "react" && n && !thrown ? feat : null} /></Animated.View></GestureDetector>
     {chatty && state === "react" && n > 0 && !thrown && <View pointerEvents="none" style={{ position: "absolute", bottom: size + 2, left: size / 2 - 88, width: 176, zIndex: 10, alignItems: "center" }}><Reveal key={n} kind="settle" c="rounded-lg border border-line bg-raised px-3 py-1.5"><T accessibilityLiveRegion="polite" c="text-center text-sm">{lines[(n - 1) % lines.length]}</T></Reveal></View>}</View>;
 }

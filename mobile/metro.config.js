@@ -3,7 +3,7 @@ const path = require("node:path");
 
 /** The app reads packages/shared straight from the repository, so a change there is in the next bundle with nothing to publish or copy. */
 const config = getDefaultConfig(__dirname); const shared = path.resolve(__dirname, "../packages/shared"); const own = path.resolve(__dirname, "node_modules");
-config.resolver.assetExts.push("wasm"); // only the browser preview loads it
+config.resolver.assetExts.push("wasm", "pack"); // wasm is for the browser preview only, and .pack files are the exams that ship with the app
 config.watchFolders = [shared];
 config.resolver.nodeModulesPaths = [own];
 const HERE = { "@bytesized/platform": "src/platform/index.ts", "@bytesized/material": "src/platform/material.ts" };

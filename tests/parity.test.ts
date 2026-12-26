@@ -1,8 +1,9 @@
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { CUE_NAMES } from "../packages/shared/art/cues";
 import { DARK, LIGHT } from "../packages/shared/copy/tokens";
-import { PACK_SCHEMA, readManifest } from "../packages/shared/packs";
+import { contentProblems, PACK_SCHEMA, readManifest, type Pack } from "../packages/shared/packs";
 import { KINDS } from "../packages/shared/types";
 import { VENDOR_TRACKS } from "../packages/shared/vendor";
 import { drift, loadMap, routeGaps, webFiles, webRoutes } from "../scripts/parity.mjs";
@@ -28,6 +29,10 @@ test("the phone app can ask every kind of question and play every sound", () => 
 });
 test("a fresh install knows every exam's map before its first connection", () => {
   const m = readManifest(JSON.parse(read("mobile/assets/manifest.json"))); expect(m?.schema).toBe(PACK_SCHEMA); expect(m?.tracks.map(t => t.vendor_track).sort()).toEqual([...VENDOR_TRACKS].sort());
+});
+test("the phone app carries each exam whole, at the version its list names, with nothing from another exam", () => {
+  const m = readManifest(JSON.parse(read("mobile/assets/manifest.json")))!; expect(readdirSync("mobile/assets/packs").sort()).toEqual(VENDOR_TRACKS.map(t => `${t}.pack`).sort());
+  for (const t of m.tracks) { const text = read(`mobile/assets/packs/${t.vendor_track}.pack`); expect(createHash("sha256").update(text).digest("hex")).toBe(t.library.sha256); const p = JSON.parse(text) as Pack; expect([p.cert, p.vendor_track, p.n]).toEqual([t.cert, t.vendor_track, 0]); expect(contentProblems(p)).toEqual([]); }
 });
 test("shared code runs without a browser", () => {
   const found = files("packages/shared").filter(f => /\.tsx?$/.test(f)).flatMap(f => [...code(read(f)).matchAll(/\b(?:window|document|localStorage|sessionStorage|navigator|indexedDB|import\.meta|matchMedia|location)(?:\.[a-zA-Z]|[([])/g)].map(m => `${f}: ${m[0]}`)); expect(found).toEqual([]);

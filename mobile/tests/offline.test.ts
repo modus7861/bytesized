@@ -3,13 +3,14 @@ import { packFiles } from "../../scripts/packs";
 import { breakAfter, site } from "./stand-ins/device";
 import { wipeDisk } from "./stand-ins/engine";
 import { phone } from "./stand-ins/platform";
+import { carry } from "./stand-ins/shipped";
 
 /** The whole way of an offline lesson: download on Wi-Fi, lose the signal, study, get killed mid-question, come back, finish, reconnect. */
 const { files, manifest } = packFiles("test"); const cc = manifest.tracks.find(t => t.cert === "CC")!;
 const publish = (f = files) => { site.clear(); for (const [k, v] of f) site.set(k, v); };
 /** Starts the app again on the same disk, the way a phone does after it was killed. */
 const boot = async () => { vi.resetModules(); const m = await import("../src/platform/material"); await m.loadPacks(); return m; };
-beforeEach(() => { wipeDisk(); (globalThis as any).disk?.clear(); breakAfter(Infinity); publish(); phone.signal(true); });
+beforeEach(() => { wipeDisk(); (globalThis as any).disk?.clear(); breakAfter(Infinity); publish(); carry(false); phone.signal(true); });
 afterEach(() => vi.restoreAllMocks());
 
 describe("downloads", () => {
@@ -32,6 +33,23 @@ describe("downloads", () => {
     expect(await m.download("CC", [3])).toBe(true); /* the old address is gone, so the app looks up the new one by itself */ expect(m.hasUpdate(m.downloads(), "CC")).toBe(false); expect(m.levelPackState(m.downloads(), "CC", 1)).toBe("ready"); expect(m.material.base().questions.some(q => q.title === "A Newer Title")).toBe(true);
   });
   it("refuses a list written for a later app and keeps working", async () => { const m = await boot(); await m.download("CC", [1]); site.set("manifest.json", JSON.stringify({ ...manifest, version: "x", schema: 2 })); await m.checkForUpdates(true); expect(m.downloads().outdated).toBe(true); expect(m.levelPackState(m.downloads(), "CC", 1)).toBe("ready"); });
+});
+
+describe("what comes with the app", () => {
+  const CODES = { CC: "isc2_cc", "SEC+": "security_plus", "CYSA+": "cysa_plus", "PT+": "pentest_plus" } as const; const certs = Object.keys(CODES) as (keyof typeof CODES)[];
+  it("opens every exam on a phone that has never reached the site, each from its own track only", async () => {
+    carry(true); site.clear(); phone.signal(false);
+    for (const c of certs) { wipeDisk(); (globalThis as any).disk?.clear(); let m = await boot(); await m.keepAtHand(c); m = await boot(); expect(m.levelPackState(m.downloads(), c, 1)).toBe("ready"); const b = m.material.base(); expect(b.questions.length).toBeGreaterThan(30); expect(new Set(b.questions.map(q => q.cert_code))).toEqual(new Set([c])); expect(new Set([...b.entries, ...b.lessons].map(e => e.vendor_track))).toEqual(new Set([CODES[c]])); }
+  });
+  it("cuts single levels to the very file the site would serve, with no signal", async () => {
+    carry(true); site.clear(); phone.signal(false); const m = await boot(); for (const c of certs) { const all = manifest.tracks.find(t => t.cert === c)!.activities.map(a => a.n); expect(await m.download(c, [all[0], all[4], all.at(-1)!]), c).toBe(true); expect(m.levelPackState(m.downloads(), c, all.at(-1)!)).toBe("ready"); }
+  });
+  it("starts from the app's copy when the site is newer, then moves on to the new one", async () => {
+    carry(true); const { createHash } = await import("node:crypto"); const next = structuredClone(manifest), t = next.tracks.find(x => x.cert === "CC")!; const p = JSON.parse(files.get(t.library.file)!); p.questions[0].title = "A Newer Title"; const text = JSON.stringify(p); t.library = { file: "isc2_cc/library.0000000000.json", sha256: createHash("sha256").update(text).digest("hex"), bytes: text.length }; next.version = "newer"; const s = new Map(files); s.set("manifest.json", JSON.stringify(next));
+    publish(s); let m = await boot(); await m.keepAtHand("CC"); await vi.waitFor(() => expect(m.downloads().jobs.CC).toBeUndefined()); await vi.waitFor(() => expect(m.downloads().manifest.version).toBe("newer")); await new Promise(r => setTimeout(r, 50)); expect(m.material.base().questions.length).toBeGreaterThan(30); expect(m.hasUpdate(m.downloads(), "CC")).toBe(true); // the new file is missing on the site, so the old one stays in use
+    s.set(t.library.file, text); publish(s); await m.keepAtHand("CC"); await vi.waitFor(() => expect(m.material.base().questions.some(q => q.title === "A Newer Title")).toBe(true)); expect(m.hasUpdate(m.downloads(), "CC")).toBe(false);
+  });
+  it("says so when the site has no packs yet", async () => { site.clear(); const m = await boot(); expect(await m.download("CC", [1])).toBe(false); expect(m.downloads().errors.CC).toMatch(/not on the ByteSized site yet/); expect(m.downloads().unreached).toBe(true); });
 });
 
 describe("airplane mode", () => {
