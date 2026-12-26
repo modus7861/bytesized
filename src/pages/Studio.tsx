@@ -1,37 +1,33 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { activityProblems, checkpointQuestions, effortOf, entriesAt, lessonAt, levelQuestions, retentionQuestions } from "../../shared/compose";
-import { modelAnswer } from "../../shared/grade";
-import { parsePointers, toMarkdown } from "../../shared/pointers";
-import { entryText, lessonText, letterOf, LEVELS, parseAlmanac, parseLessons, parseQuestions, questionText, refOf, sourceLabel } from "../../shared/study";
-import { KINDS, type Cert, type Kind, type ScenarioRow } from "../../shared/types";
-import { CERTS, CERT_OF } from "../../shared/vendor";
+import { effortOf } from "@bytesized/shared/compose";
+import { modelAnswer } from "@bytesized/shared/grade";
+import { parsePointers, toMarkdown } from "@bytesized/shared/pointers";
+import { entryText, lessonText, letterOf, LEVELS, parseAlmanac, parseLessons, parseQuestions, questionText, sourceLabel } from "@bytesized/shared/study";
+import { KINDS, type Cert, type Kind, type ScenarioRow } from "@bytesized/shared/types";
+import { CERTS, CERT_OF } from "@bytesized/shared/vendor";
+import { checkPack, coverage, HOW, P_CHECKS, PACK, Q_CHECKS, REVIEW_BADGE, reviewState, type PackKind, type PackRow, type ReviewRow, type ReviewState } from "@bytesized/shared/studio";
 import Drill from "../components/Drills";
 import Icon from "../components/Icon";
 import { StudioSkeleton } from "../components/Skeleton";
 import { Notice, Sources } from "../components/Status";
 import Term from "../components/Term";
-import { KIND, nameOf, TRACKS } from "../data/tracks";
-import { useAuth } from "../lib/auth";
-import { syncAll } from "../lib/bytesizedDb";
-import { sb } from "../lib/supabase";
-import { reload, useStudy } from "../lib/study";
+import { KIND, nameOf, TRACKS } from "@bytesized/shared/copy/tracks";
+import { useAuth } from "@bytesized/shared/app/auth";
+import { syncAll } from "@bytesized/shared/app/bytesizedDb";
+import { sb } from "@bytesized/shared/app/supabase";
+import { reload, useStudy } from "@bytesized/shared/app/study";
 
-type State = "review" | "live" | "archived"; type Row = { status: string; reviewed_by?: string | null };
-type PackKind = "outline" | "lessons" | "almanac"; type PackRow = Row & { id: string; slug: string; title: string; kind: PackKind; payload: { text: string; replace?: boolean }; version: number };
-const stateOf = (r: Row): State => r.status === "archived" ? "archived" : r.status === "published" && r.reviewed_by ? "live" : "review";
-const BADGE = { review: ["Needs review", "due", "s-due"], live: ["Reviewed and live", "mastered", "s-ok"], archived: ["Archived", "close", "s-info"] } as const;
-const Badge = ({ r }: { r: Row }) => { const [label, icon, tone] = BADGE[stateOf(r)]; return <span className={`badge ${tone}`}><Icon name={icon} className="size-4" />{label}</span>; };
+const Badge = ({ r }: { r: ReviewRow }) => { const [label, icon, tone] = REVIEW_BADGE[reviewState(r)]; return <span className={`badge ${tone}`}><Icon name={icon} className="size-4" />{label}</span>; };
 type Say = (ok: boolean, t: string) => void;
 
-const Q_CHECKS = ["The answer is right, and every other choice is wrong", "The sources support the explanation", "It is original, not copied from a real exam"]; const P_CHECKS = ["It matches the official material", "The wording is ours, not copied", "I have read the preview from top to bottom"];
 /** Sign-off, the same for questions and study files. The database stamps who did it, so nothing here can fake a review. */
-function SignOff({ r, checks, onStatus, children }: { r: Row; checks: string[]; onStatus: (s: string) => void; children: React.ReactNode }) {
-  const [done, setDone] = useState<number[]>([]); const st = stateOf(r);
+function SignOff({ r, checks, onStatus, children }: { r: ReviewRow; checks: string[]; onStatus: (s: string) => void; children: React.ReactNode }) {
+  const [done, setDone] = useState<number[]>([]); const st = reviewState(r);
   return <>{st !== "live" && <fieldset className="space-y-1"><legend className="font-bold">Before you sign off</legend>{checks.map((c, i) => <label key={c} className="flex min-h-11 cursor-pointer items-center gap-3"><input type="checkbox" className="size-6 shrink-0 accent-primary" checked={done.includes(i)} onChange={() => setDone(done.includes(i) ? done.filter(x => x !== i) : [...done, i])} />{c}</label>)}</fieldset>}
     <div className="flex flex-wrap items-center gap-2">{st !== "live" ? <button disabled={done.length < checks.length} className="btn btn-primary action" onClick={() => onStatus("published")}>Sign off and publish</button> : <button className="btn btn-small" onClick={() => onStatus("draft")}>Unpublish</button>}{children}{st !== "archived" && <button className="btn btn-small ml-auto" onClick={() => onStatus("archived")}>Archive</button>}</div></>;
 }
-const Tabs = ({ rows, tab, setTab }: { rows: Row[] | null; tab: State; setTab: (s: State) => void }) => <div role="group" aria-label="Show" className="grid grid-cols-3 gap-2">{([["review", "To review"], ["live", "Live"], ["archived", "Archived"]] as const).map(([k, l]) => <button key={k} aria-pressed={tab === k} className={`btn px-1 ${tab === k ? "on" : ""}`} onClick={() => setTab(k)}>{l}{rows ? ` (${rows.filter(r => stateOf(r) === k).length})` : ""}</button>)}</div>;
-function Fold({ title, note, r, children }: { title: string; note: string; r: Row; children: React.ReactNode }) {
+const Tabs = ({ rows, tab, setTab }: { rows: ReviewRow[] | null; tab: ReviewState; setTab: (s: ReviewState) => void }) => <div role="group" aria-label="Show" className="grid grid-cols-3 gap-2">{([["review", "To review"], ["live", "Live"], ["archived", "Archived"]] as const).map(([k, l]) => <button key={k} aria-pressed={tab === k} className={`btn px-1 ${tab === k ? "on" : ""}`} onClick={() => setTab(k)}>{l}{rows ? ` (${rows.filter(r => reviewState(r) === k).length})` : ""}</button>)}</div>;
+function Fold({ title, note, r, children }: { title: string; note: string; r: ReviewRow; children: React.ReactNode }) {
   const [open, setOpen] = useState(false); return <li className="card"><button aria-expanded={open} onClick={() => setOpen(!open)} className="flex min-h-16 w-full flex-wrap items-center gap-x-3 gap-y-2 p-4 text-left"><span className="min-w-0 flex-1 basis-48"><b className="block">{title}</b><span className="text-sm text-muted">{note}</span></span><Badge r={r} /></button>{open && <div className="motion-reveal space-y-4 border-t border-line p-4">{children}</div>}</li>;
 }
 const Errors = ({ list }: { list: string[] }) => <Notice tone="miss" alert><b>Fix these first</b><ul className="ml-5 list-disc">{list.slice(0, 10).map(e => <li key={e}>{e}</li>)}</ul></Notice>;
@@ -39,9 +35,8 @@ const OpenFile = ({ onText }: { onText: (t: string) => void }) => <label classNa
 const refresh = () => { void syncAll(true).then(reload); };
 
 // ---------- questions ----------
-const HOW: Record<Kind, string> = { log: "One line each. Start evidence with * and the rest with -. Add what each line shows after  :: .", command: "parts: the pieces in the right order, separated by  ~ . Add extra: for decoys, each with its reason after  :: , and or: for another right order.", policy: "One option per line. Start right ones with * and wrong ones with -. Add the reason after  :: .", map: "clue: the situation or definition. from: situation or definition. Then the options, right one with *.", truth: "claim: the statement. answer: myth or reality.", match: "One pair per line, starting with -, with the two halves separated by  :: .", sequence: "Number the steps 1. 2. 3. in the right order.", fill: "text: with ___ where the blank goes. accept: every right answer, separated by ; . hint: is optional." };
 function Questions({ say }: { say: Say }) {
-  const st = useStudy(); const [rows, setRows] = useState<ScenarioRow[] | null>(null); const [tab, setTab] = useState<State>("review"); const [text, setText] = useState<string | null>(null); const [from, setFrom] = useState<ScenarioRow | null>(null); const [kind, setKind] = useState<Kind>("policy"); const [cert, setCert] = useState<Cert | "all">("all");
+  const st = useStudy(); const [rows, setRows] = useState<ScenarioRow[] | null>(null); const [tab, setTab] = useState<ReviewState>("review"); const [text, setText] = useState<string | null>(null); const [from, setFrom] = useState<ScenarioRow | null>(null); const [kind, setKind] = useState<Kind>("policy"); const [cert, setCert] = useState<Cert | "all">("all");
   const every = useMemo(() => CERTS.flatMap(c => st.libs[c].questions), [st.libs]);
   const load = useCallback(async () => { const { data, error } = await sb.from("scenarios").select("*").order("cert_code").order("title"); if (error) say(false, "Could not load the questions. Check your connection."); setRows(r => (data as ScenarioRow[] | null) ?? r ?? []); }, [say]); useEffect(() => { void load(); }, [load]);
   const draft = text?.trim() ? parseQuestions(text) : null;
@@ -49,7 +44,7 @@ function Questions({ say }: { say: Say }) {
     const { error } = await sb.from("scenarios").upsert(out, { onConflict: "cert_code,slug" }); if (error) return say(false, error.code === "23514" ? "The database does not accept this question type yet. It needs the expedition update first." : "The draft was not saved. Check your connection and try again."); say(true, `Saved ${out.length} as draft. Open each one to review it.`); setText(null); setFrom(null); setTab("review"); void load(); };
   const status = async (id: string, s: string) => { const { error } = await sb.from("scenarios").update({ status: s }).eq("id", id); say(!error, error ? "That did not save. Try again." : s === "published" ? "Signed off and live." : s === "archived" ? "Archived." : "Back to draft."); void load(); refresh(); };
   const edit = (r: ScenarioRow) => { setFrom(r); setText(questionText(r, every.find(q => q.slug === r.slug)?.payload.at ?? [`${letterOf(r.cert_code)}1.1`])); window.scrollTo(0, 0); };
-  const list = rows?.filter(r => stateOf(r) === tab && (cert === "all" || r.cert_code === cert)); const have = new Set(rows?.map(r => r.slug)); const bundled = every.filter(q => !have.has(q.slug));
+  const list = rows?.filter(r => reviewState(r) === tab && (cert === "all" || r.cert_code === cert)); const have = new Set(rows?.map(r => r.slug)); const bundled = every.filter(q => !have.has(q.slug));
   return <div className="space-y-5">{text === null ? <div className="flex flex-wrap gap-2"><button className="btn btn-small btn-primary" onClick={() => { setFrom(null); setText(""); }}>Add questions</button>{!!bundled.length && <button className="btn btn-small" onClick={() => { setFrom(null); setText(bundled.slice(0, 40).map(q => questionText(q)).join("\n\n")); }}>Bring in {Math.min(40, bundled.length)} built-in drafts</button>}</div>
       : <section className="card motion-reveal space-y-4 p-4"><div className="flex flex-wrap items-end gap-3"><label className="text-sm font-bold">Question type<select className="field mt-1 font-normal" value={kind} onChange={e => setKind(e.target.value as Kind)}>{KINDS.map(k => <option key={k} value={k}>{KIND[k].label}</option>)}</select></label><button className="btn btn-small" onClick={() => { const sample = every.find(q => q.kind === kind) ?? null; setText(`${text ? `${text.trim()}\n\n` : ""}${sample ? questionText(sample) : `## short-name | ${kind} | S1.1\ntitle: \nask: \nwhy: `}`); }}>Insert an example</button><OpenFile onText={setText} /></div>
           <p className="text-sm text-muted">{HOW[kind]} The first line of each question holds its short name, its type and its objectives, such as S2.4. C is CC, S is Security+, Y is CySA+ and P is PenTest+. Each question belongs to one exam and needs src: with a section of that exam's own reviewer, such as secplus 2.4. You can add level: easy, average or hard.</p>
@@ -61,28 +56,23 @@ function Questions({ say }: { say: Say }) {
 }
 
 // ---------- outlines, lessons and almanac files ----------
-const PACK: Record<PackKind, { label: string; how: string }> = { outline: { label: "Exam outline", how: "Domains with their weights, and objectives. Levels, Checkpoints and exam pointers are rebuilt from it." }, lessons: { label: "Lessons", how: "One lesson per objective: model, flow, trap, example and takeaways. A published lesson replaces the draft for its objectives." }, almanac: { label: "Definitions and situations", how: "One entry per term: meaning, situation, myth, correction, parent framework and source. Cards, Almanac pages and generated questions all use it." } };
-function check(kind: PackKind, text: string): { errors: string[]; note: string } {
-  if (kind === "outline") { const r = parsePointers(text); return r.ok ? { errors: [], note: `${r.value.name}: ${r.value.domains.length} domains, ${r.value.domains.reduce((n, d) => n + d.objectives.length, 0)} objectives` } : { errors: r.errors, note: "" }; }
-  const d = kind === "lessons" ? parseLessons(text) : parseAlmanac(text); return { errors: d.errors, note: `${d.items.length} ${kind === "lessons" ? "lessons" : "terms"} covering ${new Set(d.items.flatMap(x => x.at)).size} objectives` };
-}
 function Files({ say }: { say: Say }) {
-  const st = useStudy(); const [rows, setRows] = useState<PackRow[] | null>(null); const [missing, setMissing] = useState(false); const [tab, setTab] = useState<State>("review"); const [ed, setEd] = useState<{ slug?: string; title: string; kind: PackKind; text: string; replace: boolean } | null>(null); const [cert, setCert] = useState<Cert>("CC");
+  const st = useStudy(); const [rows, setRows] = useState<PackRow[] | null>(null); const [missing, setMissing] = useState(false); const [tab, setTab] = useState<ReviewState>("review"); const [ed, setEd] = useState<{ slug?: string; title: string; kind: PackKind; text: string; replace: boolean } | null>(null); const [cert, setCert] = useState<Cert>("CC");
   const load = useCallback(async () => { const { data, error } = await sb.from("study_packs").select("*").order("title"); if (error) { if (["PGRST205", "42P01"].includes(error.code)) setMissing(true); else say(false, "Could not load the study files. Check your connection."); } setRows(r => (data as PackRow[] | null) ?? r ?? []); }, [say]); useEffect(() => { void load(); }, [load]);
   const current = (kind: PackKind, c: Cert) => { const lib = st.libs[c]; const term = new Map(lib.entries.map(e => [e.id, e.term])); return kind === "outline" ? toMarkdown(st.outlines[c]) : kind === "lessons" ? lib.lessons.map(lessonText).join("\n\n") : lib.entries.map(e => entryText(e, i => term.get(i) ?? i)).join("\n\n"); };
-  const c = ed?.text.trim() ? check(ed.kind, ed.text) : null;
+  const c = ed?.text.trim() ? checkPack(ed.kind, ed.text) : null;
   const save = async () => { if (!ed || !c || c.errors.length) return; const title = ed.title.trim() || PACK[ed.kind].label; const slug = ed.slug ?? `${ed.kind}-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50) || "file"}`;
     const { error } = await sb.from("study_packs").upsert({ slug, title, kind: ed.kind, payload: { text: ed.text, replace: ed.replace }, status: "draft" }, { onConflict: "slug" }); if (error) return say(false, "The draft was not saved. Check your connection and try again."); say(true, "Saved as draft. Open it below to review and publish."); setEd(null); setTab("review"); void load(); };
   const status = async (id: string, s: string) => { const { error } = await sb.from("study_packs").update({ status: s }).eq("id", id); say(!error, error ? "That did not save. Try again." : s === "published" ? "Published. Learners get it on their next sync." : s === "archived" ? "Archived. The built-in drafts are back in use." : "Back to draft."); void load(); refresh(); };
   if (missing) return <Notice tone="due">Study files need the expedition database update, which has not been applied yet. Until then the built-in drafts stay in use.</Notice>;
-  const list = rows?.filter(r => stateOf(r) === tab);
+  const list = rows?.filter(r => reviewState(r) === tab);
   return <div className="space-y-5">{!ed ? <ul className="grid gap-3 md:grid-cols-3">{(Object.keys(PACK) as PackKind[]).map(k => <li key={k} className="card flex flex-col gap-3 p-4"><h2 className="heading">{PACK[k].label}</h2><p className="flex-1 text-sm text-muted">{PACK[k].how}</p><button className="btn btn-small" onClick={() => setEd({ title: "", kind: k, text: "", replace: true })}>Add</button></li>)}</ul>
       : <section className="card motion-reveal space-y-4 p-4"><h2 className="heading">{PACK[ed.kind].label}</h2><p className="text-sm text-muted">{PACK[ed.kind].how}</p><label className="block font-bold">Name<input className="field mt-1 font-normal" maxLength={80} value={ed.title} onChange={e => setEd({ ...ed, title: e.target.value })} /></label>
           <div className="flex flex-wrap items-end gap-3"><label className="text-sm font-bold">Start from what is in use<select className="field mt-1 font-normal" value={cert} onChange={e => setCert(e.target.value as Cert)}>{TRACKS.map(t => <option key={t.code} value={t.code}>{t.name}</option>)}</select></label><button className="btn btn-small" onClick={() => setEd({ ...ed, title: ed.title || `${nameOf(cert)} ${PACK[ed.kind].label.toLowerCase()}`, text: current(ed.kind, cert) })}>Load it</button><OpenFile onText={t => setEd({ ...ed, text: t })} /></div>
           <label className="block font-bold">Text<textarea spellCheck={false} className="field mt-1 h-80 font-mono text-sm font-normal" value={ed.text} onChange={e => setEd({ ...ed, text: e.target.value })} /></label>{c && (c.errors.length ? <Errors list={c.errors} /> : <Notice tone="ok">{c.note}</Notice>)}
           {ed.kind === "almanac" && <label className="flex min-h-11 items-center gap-3"><input type="checkbox" className="size-6 accent-primary" checked={ed.replace} onChange={e => setEd({ ...ed, replace: e.target.checked })} />Replace the built-in drafts for every objective this file covers with 4 or more terms</label>}
           <div className="flex flex-wrap gap-2"><button disabled={!c || !!c.errors.length} className="btn btn-primary" onClick={save}>Save as draft</button><button className="btn" onClick={() => setEd(null)}>Cancel</button></div></section>}
-    <Tabs rows={rows} tab={tab} setTab={setTab} />{!list ? <StudioSkeleton label="Loading study files" /> : list.length ? <ul className="space-y-3">{list.map(r => <Fold key={`${r.id}-${r.version}`} r={r} title={r.title} note={`${PACK[r.kind].label}, version ${r.version}. ${check(r.kind, r.payload.text).note}`}><Preview r={r} /><SignOff r={r} checks={P_CHECKS} onStatus={s => void status(r.id, s)}><button className="btn btn-small" onClick={() => { setEd({ slug: r.slug, title: r.title, kind: r.kind, text: r.payload.text, replace: !!r.payload.replace }); window.scrollTo(0, 0); }}>Edit</button></SignOff></Fold>)}</ul> : <p className="text-muted">Nothing here.</p>}</div>;
+    <Tabs rows={rows} tab={tab} setTab={setTab} />{!list ? <StudioSkeleton label="Loading study files" /> : list.length ? <ul className="space-y-3">{list.map(r => <Fold key={`${r.id}-${r.version}`} r={r} title={r.title} note={`${PACK[r.kind].label}, version ${r.version}. ${checkPack(r.kind, r.payload.text).note}`}><Preview r={r} /><SignOff r={r} checks={P_CHECKS} onStatus={s => void status(r.id, s)}><button className="btn btn-small" onClick={() => { setEd({ slug: r.slug, title: r.title, kind: r.kind, text: r.payload.text, replace: !!r.payload.replace }); window.scrollTo(0, 0); }}>Edit</button></SignOff></Fold>)}</ul> : <p className="text-muted">Nothing here.</p>}</div>;
 }
 function Preview({ r }: { r: PackRow }) {
   if (r.kind === "outline") { const p = parsePointers(r.payload.text); return p.ok ? <ul className="max-h-96 space-y-3 overflow-y-auto">{p.value.domains.map(d => <li key={d.id}><b>{d.id}. {d.name}, {d.weight}%</b><ul className="ml-5 list-disc text-sm">{d.objectives.map(o => <li key={o.id}>{o.id} {o.title}</li>)}</ul></li>)}</ul> : null; }
@@ -93,10 +83,7 @@ function Preview({ r }: { r: PackRow }) {
 /** Builds every activity of an exam the way a learner would get it, and lists what falls outside the rules. */
 function Coverage() {
   const [cert, setCert] = useState<Cert>("CC"); const { lib, campaigns, outlines, quarantine } = useStudy(cert); const held = quarantine.filter(x => CERT_OF[x.track] === cert); const k = campaigns[cert];
-  const { sizes, bad } = useMemo(() => { const runs = [...k.levels.map(l => ({ name: `Level ${l.n}: ${l.title}`, qs: l.checkpoint ? checkpointQuestions(lib, k, l.n, `check${l.n}`) : levelQuestions(lib, l, `check${l.n}`) })), { name: "Retention Exam", qs: retentionQuestions(lib, k, k.total, "check") }]; const n = runs.map(x => x.qs.length);
-    return { sizes: [runs.length, Math.min(...n), Math.max(...n)], bad: runs.map(x => ({ name: x.name, problems: activityProblems(x.qs) })).filter(x => x.problems.length) }; }, [lib, k]);
-  const rows = outlines[cert].domains.flatMap(d => d.objectives.map(o => { const ref = refOf(cert, o.id); const es = entriesAt(lib, ref); const qs = lib.questions.filter(q => q.cert_code === cert && q.payload.at?.includes(ref)); const l = lessonAt(lib, ref);
-    return { o, terms: es.length, based: es.length, written: qs.length, signed: es.filter(e => lib.reviewed.has(e.id)).length + qs.filter(q => q.reviewed_by).length, points: l?.points?.length ?? 0, src: l?.src }; }));
+  const { sizes, bad, rows } = useMemo(() => coverage(cert, lib, k, outlines[cert]), [cert, lib, k, outlines]);
   return <div className="space-y-5"><label className="block max-w-xs text-sm font-bold">Exam<select className="field mt-1 font-normal" value={cert} onChange={e => setCert(e.target.value as Cert)}>{TRACKS.map(t => <option key={t.code} value={t.code}>{t.name}</option>)}</select></label>
     {bad.length ? <Notice tone="miss"><b>{bad.length} of {sizes[0]} activities need work</b><ul className="ml-5 list-disc">{bad.slice(0, 20).map(x => <li key={x.name}>{x.name}. {x.problems.join(". ")}</li>)}</ul></Notice> : <Notice tone="ok">All {sizes[0]} activities hold {sizes[1]} to {sizes[2]} questions and use all eight formats.</Notice>}
     {held.length ? <Notice tone="due"><b>{held.length} held back</b><p>These rest on another exam's reviewer or name no section, so learners never see them.</p><ul className="ml-5 list-disc">{held.slice(0, 20).map(x => <li key={x.kind + x.id}>{x.id.replaceAll("-", " ")} ({x.kind}). {x.reasons.join(". ")}</li>)}</ul></Notice> : <Notice tone="ok">Nothing on this exam comes from another exam's reviewer.</Notice>}

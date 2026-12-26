@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { between, gap, lit, place, scrollFor, sheets, type Box } from "../src/lib/spot";
+import { between, gap, lit, place, scrollFor, sheets, type Box } from "../packages/shared/spot";
 
 const card = { w: 296, h: 250 }; const over = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 test("the card is always on screen and never covers what it describes", () => {

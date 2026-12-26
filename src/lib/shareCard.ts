@@ -1,5 +1,5 @@
 import { encode } from "uqr";
-import type { ShareStats } from "../../shared/shareStats";
+import type { ShareStats } from "@bytesized/shared/shareStats";
 
 /** Draws the progress image on the device. Nothing is uploaded, and it works offline. */
 export type Shape = "square" | "story"; export type Format = "png" | "jpg";
@@ -13,7 +13,7 @@ const font = (px: number, weight = 700, family = DISPLAY) => `${weight} ${px}px 
 const picture = (src: string) => new Promise<HTMLImageElement | null>(done => { const i = new Image(); i.onload = () => done(i); i.onerror = () => done(null); i.src = src; });
 /** Turns the character on screen into a picture. Page styles do not reach inside it, so the one themed color is written in. */
 export function snapshot(svg: SVGSVGElement): Promise<HTMLImageElement | null> {
-  const copy = svg.cloneNode(true) as SVGSVGElement; copy.setAttribute("xmlns", "http://www.w3.org/2000/svg"); copy.setAttribute("viewBox", "-4 -8 128 132"); copy.setAttribute("width", "768"); copy.setAttribute("height", "792"); copy.querySelectorAll(".fill-stage").forEach(e => e.setAttribute("fill", C.stage));
+  const copy = svg.cloneNode(true) as SVGSVGElement; copy.setAttribute("xmlns", "http://www.w3.org/2000/svg"); copy.setAttribute("viewBox", "-12 -18 144 148.5"); copy.setAttribute("width", "864"); copy.setAttribute("height", "891"); copy.querySelectorAll(".fill-stage").forEach(e => e.setAttribute("fill", C.stage));
   return picture(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(copy))}`);
 }
 let ready: Promise<HTMLImageElement | null> | null = null;
@@ -35,8 +35,8 @@ export async function drawCard(canvas: HTMLCanvasElement, shape: Shape, d: CardD
   // Middle: character, name and level count.
   const big = String(s.cleared), of = ` / ${s.total}`; const count = (x: number, y: number, px: number, align: "left" | "center") => { c.font = font(px); const a = c.measureText(big).width; c.font = font(px * 0.5); const b = c.measureText(of).width; const from = align === "left" ? x : x - (a + b) / 2; say(big, from, y, font(px), C.cyan); say(of, from + a, y, font(px * 0.5), C.muted); };
   let y: number;
-  if (tall) { if (who) c.drawImage(who, W / 2 - 260, 330, 520, 536); fit(d.name, W / 2, 960, inner, 84, 40, C.ink, "center"); count(W / 2, 1130, 170, "center"); say("levels cleared", W / 2, 1186, font(38, 400, SANS), C.muted, "center"); y = 1232; }
-  else { if (who) c.drawImage(who, M - 14, 176, 368, 380); const x = 452; fit(d.name, x, 266, W - M - x, 68, 34); count(x, 430, 160, "left"); say("levels cleared", x, 484, font(36, 400, SANS), C.muted); y = 592; }
+  if (tall) { if (who) c.drawImage(who, W / 2 - 292, 289, 585, 603); fit(d.name, W / 2, 960, inner, 84, 40, C.ink, "center"); count(W / 2, 1130, 170, "center"); say("levels cleared", W / 2, 1186, font(38, 400, SANS), C.muted, "center"); y = 1232; }
+  else { if (who) c.drawImage(who, M - 37, 147, 414, 427); const x = 452; fit(d.name, x, 266, W - M - x, 68, 34); count(x, 430, 160, "left"); say("levels cleared", x, 484, font(36, 400, SANS), C.muted); y = 592; }
 
   // Progress, with a mark at every Checkpoint.
   box(M, y, inner, 26, 13, C.line); const done = Math.max(0, Math.min(1, s.cleared / s.total)); if (done > 0) { c.save(); c.beginPath(); c.roundRect(M, y, inner, 26, 13); c.clip(); c.fillStyle = C.green; c.fillRect(M, y, inner * done, 26); c.restore(); } c.fillStyle = C.back; for (let n = 5; n < s.total; n += 5) c.fillRect(M + (inner * n) / s.total - 1.5, y, 3, 26);

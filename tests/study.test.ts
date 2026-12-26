@@ -1,11 +1,11 @@
 import { expect, test } from "vitest";
-import { activityProblems, backed, checkpointLevels, checkpointQuestions, effortOf, entriesAt, entryResults, lessonAt, levelEntries, levelQuestions, recallQuestions, retentionQuestions } from "../shared/compose";
-import { topicOf, whyOthers } from "../shared/feedback";
-import { isCorrect, isReady, modelAnswer } from "../shared/grade";
-import { buildStudy, taught } from "../shared/library";
-import { problems } from "../shared/schema";
-import { entryText, lessonText, parseAlmanac, parseLessons, parseQuestions, questionText, refOf } from "../shared/study";
-import { KINDS, type Cert, type ScenarioRow } from "../shared/types";
+import { activityProblems, backed, checkpointLevels, checkpointQuestions, effortOf, entriesAt, entryResults, lessonAt, levelEntries, levelQuestions, recallQuestions, retentionQuestions } from "../packages/shared/compose";
+import { topicOf, whyOthers } from "../packages/shared/feedback";
+import { isCorrect, isReady, modelAnswer } from "../packages/shared/grade";
+import { buildStudy, taught } from "../packages/shared/library";
+import { problems } from "../packages/shared/schema";
+import { entryText, lessonText, parseAlmanac, parseLessons, parseQuestions, questionText, refOf } from "../packages/shared/study";
+import { KINDS, type Cert, type ScenarioRow } from "../packages/shared/types";
 import { almanac, CERTS, base, campaigns, lessons, libs, questions, study } from "./lib";
 
 const outlineRefs = (c: Cert) => study.outlines[c].domains.flatMap(d => d.objectives.map(o => refOf(c, o.id)));

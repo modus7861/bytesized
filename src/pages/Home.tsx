@@ -1,28 +1,30 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
-import { dueIds, health, newTrack, nextCheckpoint, termsMet, termStrength } from "../../shared/campaign";
-import { lessonAt } from "../../shared/compose";
-import { isCert } from "../../shared/prefs";
-import { questTitle } from "../../shared/social";
-import type { Cert } from "../../shared/types";
+import { dueIds, health, newTrack, nextCheckpoint, termsMet, termStrength } from "@bytesized/shared/campaign";
+import { lessonAt } from "@bytesized/shared/compose";
+import { isCert } from "@bytesized/shared/prefs";
+import { questTitle } from "@bytesized/shared/social";
+import type { Cert } from "@bytesized/shared/types";
+import { hub } from "@bytesized/shared/copy/words";
 import Buddy from "../components/Buddy";
-import { HOSTS, type Mood } from "../components/Character";
+import { HOSTS } from "../components/Character";
 import ShareProgress from "../components/ShareProgress";
 import Decay from "../components/Decay";
 import Icon, { type IconName } from "../components/Icon";
 import { CardSkeleton, ListSkeleton } from "../components/Skeleton";
 import { Arc, Burst } from "../components/Status";
-import { STAGES, useSync } from "../components/SyncPill";
+import { useSync } from "../components/SyncPill";
 import TelemetryChoice from "../components/TelemetryChoice";
-import { nameOf, TRACKS } from "../data/tracks";
-import { useAuth } from "../lib/auth";
-import { takeParty } from "../lib/onboarding";
-import { useAvatar } from "../lib/prefs";
-import { useShownPath } from "../lib/tour";
-import { useSquad } from "../lib/social";
+import { nameOf, TRACKS } from "@bytesized/shared/copy/tracks";
+import { useAuth } from "@bytesized/shared/app/auth";
+import { takeParty } from "@bytesized/shared/app/onboarding";
+import { useAvatar } from "@bytesized/shared/app/prefs";
+import { useShownPath } from "@bytesized/shared/app/tour";
+import { useSquad } from "@bytesized/shared/app/social";
 import { play } from "../lib/sound";
-import { nextIncident, useStudy } from "../lib/study";
-import { refresher, Resume } from "./Play";
+import { nextIncident, useStudy } from "@bytesized/shared/app/study";
+import { refresher } from "@bytesized/shared/app/session";
+import { Resume } from "./Play";
 
 let pinged = false; // the decay or refresher cue plays once a visit
 /** Study starts here. With no path active, choosing one comes first. */
@@ -41,11 +43,7 @@ function Hub({ cert }: { cert: Cert }) {
   const st = useStudy(cert); const { user, member, name } = useAuth(); const [party] = useState(takeParty); useEffect(() => { if (party) { const t = setTimeout(() => play("milestone"), 250); return () => clearTimeout(t); } }, [party]); const look = useAvatar(); const sync = useSync(); const { quests, squad } = useSquad(); const quest = quests?.find(q => q.track_id === cert); const cheers = squad?.cheers.filter(c => !c.seen).length ?? 0; const nav = useNavigate(); const [find, setFind] = useState(""); const k = st.campaigns[cert]; const t = st.tracks[cert] ?? newTrack(); const h = health(t); const level = k.levels[Math.min(k.total, t.cleared + 1) - 1]; const done = t.cleared >= k.total;
   const deck = st.ready ? refresher(st, cert, t, "count").length : 0; const incident = st.ready ? nextIncident(st, cert) : null; const due = dueIds(t).length; const gate = Math.min(k.total, nextCheckpoint(t)); const shaky = termsMet(t).filter(id => termStrength(t, id) === "shaky").flatMap(id => st.terms.get(id) ?? []).slice(0, 6); const paused = TRACKS.filter(x => x.code !== cert && st.tracks[x.code]);
   useEffect(() => { if (!st.ready || pinged) return; if (h.state !== "fresh") { pinged = true; play("decay"); } else if (deck > 1) { pinged = true; play("ready"); } }, [st.ready, deck, h.state]);
-  const [mood, line]: [Mood, string] = party ? ["hyped", "You are in. Your first level is ready below."] : sync.status === "offline" ? ["offline", "No signal, no problem. Everything here still works."] : h.state === "exam" ? ["skeptical", "It has been a while. Let's see what stuck."] : h.state === "fading" ? ["encouraging", `Good to see you. ${h.left} ${h.left === 1 ? "day" : "days"} before this path needs an exam.`] : !!user && sync.stage && sync.status === "syncing" && !sync.lastSync ? ["focused", `${STAGES[sync.stage]}. You can start now.`]
-    : done ? ["proud", "Every level cleared. Refreshers keep it that way."] : t.cleared === 0 ? ["idle", "First stop: level 1. It takes about six minutes."] : ["idle", "A few minutes is enough for today."];
-  const next = h.state === "exam" ? { tag: "Due now, 6 minutes", title: "Retention Exam", text: `10 questions across your ${t.cleared} cleared levels. Pass with 7 and you keep all of them.`, to: "/play?mode=retention", cta: "Start the exam", icon: "gate" as IconName, tone: "s-miss" }
-    : done ? { tag: "2 minutes", title: "Keep it fresh", text: deck ? `${deck} questions are ready.` : "Nothing is due. Browse the Almanac or replay a level.", to: deck ? "/play?mode=refresher" : "/map", cta: deck ? "Start refresher" : "Open the map", icon: "cards" as IconName, tone: "s-ok" }
-    : { tag: `Level ${level.n}, 6 minutes`, title: level.checkpoint ? level.title : lessonAt(st.lib, level.ref)?.title ?? level.title, text: level.checkpoint ? `10 questions on levels ${level.n - 4} to ${level.n - 1}.` : `${level.title}${level.parts > 1 ? `, part ${level.part} of ${level.parts}` : ""}. A short lesson, then 8 questions.`, to: `/lesson/${level.n}`, cta: level.checkpoint ? "Open the Checkpoint" : "Open lesson", icon: "bolt" as IconName, tone: "s-learn" };
+  const { mood, line, next } = hub({ t, h, k, deck, party, offline: sync.status === "offline", stage: !!user && sync.stage && sync.status === "syncing" && !sync.lastSync ? sync.stage : undefined, titleOf: ref => lessonAt(st.lib, ref)?.title });
   const search = (e: FormEvent) => { e.preventDefault(); nav(`/almanac?q=${encodeURIComponent(find.trim())}`); };
   return <main className="page wide">{party && <span aria-hidden className="party"><Burst /><Burst /></span>}
     <section className="flex flex-col gap-5 md:flex-row md:items-center"><div className="flex flex-1 items-center gap-4"><Buddy look={look} mood={mood} act={!!user && !party && sync.stage && sync.status === "syncing" && !sync.lastSync ? "run" : undefined} size={104} name="your character" /><div className="min-w-0"><h1 className="title break-words !text-3xl md:!text-5xl">{name ? `Hello, ${name}` : "Ready when you are"}</h1><p role="status" className="mt-2">{line}</p></div></div>

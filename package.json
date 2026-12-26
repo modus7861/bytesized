@@ -12,9 +12,16 @@
     "test": "vitest run",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "db:bundle": "node scripts/build-sql.mjs"
+    "moves": "node scripts/moves.mjs",
+    "emails": "node scripts/emails.mjs",
+    "db:bundle": "node scripts/build-sql.mjs",
+    "parity": "node scripts/parity.mjs",
+    "parity:accept": "node scripts/parity.mjs accept",
+    "packs:live": "node scripts/live-packs.mjs",
+    "mobile:manifest": "node scripts/mobile-manifest.mjs"
   },
   "dependencies": {
+    "@bytesized/shared": "*",
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "@fontsource/ibm-plex-sans": "^5.3.1",
     "@fontsource/ibm-plex-sans-condensed": "^5.3.1",
@@ -40,5 +47,8 @@
     "vitest": "^5.1.2",
     "workbox-build": "^7.4.1",
     "workbox-window": "^7.4.1"
-  }
+  },
+  "workspaces": [
+    "packages/*"
+  ]
 }

@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { decodeAvatar, encodeAvatar, FRAMES } from "../shared/avatar";
-import { buildCampaign, newTrack } from "../shared/campaign";
-import { currentStreak } from "../shared/feats";
-import { shareStats } from "../shared/shareStats";
-import { FRAME_AT, handleProblem, PHRASES, questTitle, suggestHandle } from "../shared/social";
+import { decodeAvatar, encodeAvatar, FRAMES } from "../packages/shared/avatar";
+import { buildCampaign, newTrack } from "../packages/shared/campaign";
+import { currentStreak } from "../packages/shared/feats";
+import { shareStats } from "../packages/shared/shareStats";
+import { FRAME_AT, handleProblem, PHRASES, questTitle, suggestHandle } from "../packages/shared/social";
 import { outline } from "./lib";
 
 const sql = readFileSync("supabase/migrations/0008_social.sql", "utf8");

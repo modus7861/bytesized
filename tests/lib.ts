@@ -1,7 +1,7 @@
 import { readMaterial } from "../scripts/material";
-import { buildStudy } from "../shared/library";
-import type { Cert } from "../shared/types";
-import { CERTS } from "../shared/vendor";
+import { buildStudy } from "../packages/shared/library";
+import type { Cert } from "../packages/shared/types";
+import { CERTS } from "../packages/shared/vendor";
 export const material = readMaterial(); export const { almanac, lessons, questions, base, seedRows } = material; export { CERTS };
 export const outline = (c: Cert) => base.outlines[c];
 /** The same four closed libraries the app builds. */

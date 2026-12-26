@@ -1,10 +1,10 @@
 import { expect, test } from "vitest";
 import { materialProblems } from "../scripts/material";
-import { backed, checkpointQuestions, levelQuestions, recallQuestions, retentionQuestions } from "../shared/compose";
-import { buildStudy, overlaps } from "../shared/library";
-import { parseAlmanac, parseLessons, parseQuestions } from "../shared/study";
-import type { ScenarioRow } from "../shared/types";
-import { breaches, CERTS, reviewerOf, REVIEWERS, TRACK_OF } from "../shared/vendor";
+import { backed, checkpointQuestions, levelQuestions, recallQuestions, retentionQuestions } from "../packages/shared/compose";
+import { buildStudy, overlaps } from "../packages/shared/library";
+import { parseAlmanac, parseLessons, parseQuestions } from "../packages/shared/study";
+import type { ScenarioRow } from "../packages/shared/types";
+import { breaches, CERTS, reviewerOf, REVIEWERS, TRACK_OF } from "../packages/shared/vendor";
 import { base, campaigns, libs, material, study } from "./lib";
 
 test("the build check finds nothing to refuse", () => { expect(materialProblems(material)).toEqual([]); expect(study.quarantine).toEqual([]); expect(overlaps(libs)).toEqual([]); });

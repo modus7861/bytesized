@@ -7,3 +7,24 @@ dist/
 supabase/.temp/
 .env*
 !.env.example
+
+# Native app: build output, signing files and store keys never go in the repository
+mobile/android/
+mobile/ios/
+mobile/dist/
+.expo/
+expo-env.d.ts
+*.apk
+*.aab
+*.ipa
+*.jks
+*.keystore
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision
+credentials.json
+google-services.json
+GoogleService-Info.plist
+*service-account*.json

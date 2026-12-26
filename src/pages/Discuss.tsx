@@ -1,20 +1,19 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { sb } from "../lib/supabase";
-import type { Cert } from "../../shared/types";
-import { usePath } from "../lib/prefs";
-import { useAuth } from "../lib/auth";
+import { sb } from "@bytesized/shared/app/supabase";
+import type { Cert } from "@bytesized/shared/types";
+import { usePath } from "@bytesized/shared/app/prefs";
+import { useAuth } from "@bytesized/shared/app/auth";
+import { ago, DOMAINS } from "@bytesized/shared/copy/words";
 import Character, { HOSTS } from "../components/Character";
 import CertTabs from "../components/CertTabs";
 import { ListSkeleton } from "../components/Skeleton";
 import { Notice } from "../components/Status";
 import Notes from "../components/Notes";
-import { nameOf } from "../data/tracks";
-import { envOk } from "../lib/env";
+import { nameOf } from "@bytesized/shared/copy/tracks";
+import { envOk } from "@bytesized/shared/app/env";
 
-const DOMAINS = ["General", "Threats and attacks", "Access control", "Logs and monitoring", "Incident response", "Testing and scope"];
 type Post = { id: string; user_id: string; cert_code: string; domain: string | null; body: string; created_at: string };
-const ago = (iso: string) => { const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000)); return m < 1 ? "just now" : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
 
 export default function Discuss() {
   const path = usePath(); const [view, setCert] = useState<Cert | null>(null); const cert = view ?? path ?? "CC"; const [domain, setDomain] = useState("All"); const [posts, setPosts] = useState<Post[]>([]);

@@ -1,30 +1,29 @@
-import { termsMet, termStrength } from "../../shared/campaign";
-import { label } from "../../shared/text";
+import { termsMet, termStrength } from "@bytesized/shared/campaign";
+import { label } from "@bytesized/shared/text";
 import { type FormEvent, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { clearUserData, discardFailed, flush, syncAll } from "../lib/bytesizedDb";
-import { sb } from "../lib/supabase";
-import { useAuth } from "../lib/auth";
+import { clearUserData, discardFailed, flush, syncAll } from "@bytesized/shared/app/bytesizedDb";
+import { sb } from "@bytesized/shared/app/supabase";
+import { useAuth } from "@bytesized/shared/app/auth";
 import { eraseDevice, repairApp } from "../lib/reset";
 import TelemetryChoice from "../components/TelemetryChoice";
 import ShareProgress from "../components/ShareProgress";
-import SyncPill, { STAGES, useSync } from "../components/SyncPill";
+import SyncPill, { useSync } from "../components/SyncPill";
 import { Notice } from "../components/Status";
 import { Link } from "react-router-dom";
+import { ROLE, STAGES, when } from "@bytesized/shared/copy/words";
 import Character from "../components/Character";
 import Icon, { type IconName } from "../components/Icon";
 import { StatsSkeleton, AvatarWait } from "../components/Skeleton";
-import { useOnboarded } from "../lib/onboarding";
-import { startTour } from "../lib/tour";
-import { forgetPrefs, useAvatar, usePath } from "../lib/prefs";
+import { useOnboarded } from "@bytesized/shared/app/onboarding";
+import { startTour } from "@bytesized/shared/app/tour";
+import { forgetPrefs, useAvatar, usePath } from "@bytesized/shared/app/prefs";
 import { play } from "../lib/sound";
-import { useStudy } from "../lib/study";
+import { useStudy } from "@bytesized/shared/app/study";
 import { CardForm } from "./Squad";
 import Settings from "../components/Settings";
 
-const fmt = (ms?: number | string | null) => { if (!ms) return "Unknown"; const d = new Date(typeof ms === "number" ? ms : ms); return isNaN(+d) ? "Unknown" : d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }); };
 
-const ROLE = { learner: "Learner", reviewer: "Reviewer", admin: "Admin" } as const;
 export default function Account() {
   const nav = useNavigate(); const { user, member, id, session, profile, refreshProfile, leave, ready } = useAuth(); const toured = useOnboarded(id); const sync = useSync(); const st = useStudy(); const look = useAvatar(); const path = usePath();
   const [name, setName] = useState(profile?.display_name ?? ""); const [msg, setMsg] = useState<{ k: "ok" | "err"; t: string } | null>(null);
@@ -62,13 +61,13 @@ export default function Account() {
     {msg && <Notice tone={msg.k === "err" ? "miss" : "ok"} alert={msg.k === "err"}>{msg.t}</Notice>}
     <div className="space-y-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
     <section className={card}><div className="flex items-center gap-3 flex-wrap"><h2 className="heading flex-1">Profile</h2><span className="text-sm font-bold text-muted">{ROLE[role]}</span></div>
-      <dl>{row("Email", user.email ?? "Unknown")}{row("Email confirmed", user.email_confirmed_at ? fmt(user.email_confirmed_at) : "Not yet")}{row("Sign-in method", label(user.app_metadata?.provider ?? "email"))}{row("Session expires", fmt(session?.expires_at ? session.expires_at * 1000 : null))}{row("Member since", fmt(profile?.created_at ?? user.created_at))}</dl>
+      <dl>{row("Email", user.email ?? "Unknown")}{row("Email confirmed", user.email_confirmed_at ? when(user.email_confirmed_at) : "Not yet")}{row("Sign-in method", label(user.app_metadata?.provider ?? "email"))}{row("Session expires", when(session?.expires_at ? session.expires_at * 1000 : null))}{row("Member since", when(profile?.created_at ?? user.created_at))}</dl>
       <form onSubmit={saveName} className="space-y-3"><div><label htmlFor="dn" className="mb-1 block text-sm font-bold">Display name</label><p className="mb-2 text-sm text-muted">Only you see this. Other learners see your handle.</p>
         <input id="dn" className="field" value={name} maxLength={60} onChange={e => setName(e.target.value)} /></div>
         <button disabled={busy === "name"} className="btn btn-primary action">{busy === "name" ? "Saving" : "Save"}</button></form></section>
     <CardForm tell={r => say(r.ok ? "ok" : "err", r.text)} />
     <section className={card}><h2 className="heading">Sync</h2><div className="flex flex-wrap items-center gap-3"><SyncPill s={sync} /><span role="status" className="flex-1 text-sm text-muted">{step}</span><span className="size-14">{sync.status === "syncing" && <AvatarWait size={56} />}</span></div>
-      <dl>{row("Waiting to upload", String(sync.pending))}{row("Last sync", fmt(sync.lastSync))}{sync.failed ? row("Could not be saved", String(sync.failed)) : null}</dl>
+      <dl>{row("Waiting to upload", String(sync.pending))}{row("Last sync", when(sync.lastSync))}{sync.failed ? row("Could not be saved", String(sync.failed)) : null}</dl>
       {sync.status === "error" && <p className="text-sm text-muted">The last sync did not finish. Everything is saved here and will be sent again.</p>}{!!sync.held && <p className="text-sm text-muted">Some of your work, such as activities you have not finished, is saved on this device. It joins your account after the next server update, with nothing for you to do.</p>}
       <button disabled={busy === "sync"} onClick={syncNow} className="btn action">{busy === "sync" ? "Syncing" : "Sync now"}</button>
       {sync.failed > 0 && <button className="link text-miss" onClick={() => void discardFailed()}>Clear them</button>}</section>

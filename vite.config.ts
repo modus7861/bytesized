@@ -1,10 +1,13 @@
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import { materialProblems } from "./scripts/material.ts";
-import { describeEnvProblem, isSecretKey } from "./shared/keyCheck.ts";
+import { packFiles } from "./scripts/packs.ts";
+import { describeEnvProblem, isSecretKey } from "./packages/shared/keyCheck.ts";
 
+const at = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 const json = (p: string) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
 
 /**
@@ -26,11 +29,25 @@ function publicSettings(mode: string, building: boolean) {
 /** Stops the build when an item rests on another exam's reviewer, two exams share a sentence, or an activity can no longer be filled. */
 const sealedMaterial = (): Plugin => ({ name: "bytesized-sealed-material", apply: "build", buildStart() { const bad = materialProblems(); if (bad.length) this.error(`Study material is not sealed per exam:\n- ${bad.slice(0, 20).join("\n- ")}`); } });
 
+/** Publishes the phone app's offline packs with every web build, so a content change reaches phones the moment it is deployed. The web app never loads them. */
+const offlinePacks = (): Plugin => ({ name: "bytesized-offline-packs",
+  generateBundle() { const { files, manifest } = packFiles(json("./package.json").version); for (const [name, source] of files) this.emitFile({ type: "asset", fileName: `packs/${name}`, source }); console.log(`Offline packs ${manifest.version}: ${files.size} files`); },
+  configureServer(server) { let files: Map<string, string> | undefined; server.middlewares.use("/packs", (req, res, next) => { files ??= packFiles(json("./package.json").version).files; const text = files.get((req.url ?? "").split("?")[0].slice(1)); if (!text) return next(); res.setHeader("content-type", "application/json"); res.end(text); }); } });
+
+/** Tells Android and iPhone that the app may open this site's sign-in links. A phone checks these files when the app is installed. */
+const appLinks = (): Plugin => ({ name: "bytesized-app-links", generateBundle() {
+  const { appId, appleTeamId, androidCerts } = json("./config/public.json"); const emit = (name: string, body: unknown) => this.emitFile({ type: "asset", fileName: `.well-known/${name}`, source: JSON.stringify(body, null, 2) });
+  emit("assetlinks.json", [{ relation: ["delegate_permission/common.handle_all_urls"], target: { namespace: "android_app", package_name: appId, sha256_cert_fingerprints: Object.values(androidCerts) } }]);
+  if (appleTeamId) emit("apple-app-site-association", { applinks: { details: [{ appIDs: [`${appleTeamId}.${appId}`], components: [{ "/": "/auth/confirm" }] }] } });
+} });
+
 export default defineConfig(({ mode, command }) => {
   if (mode !== "test") publicSettings(mode, command === "build");
   return {
+    // What the shared code asks of the web app. See packages/shared/app/platform.ts.
+    resolve: { alias: { "@bytesized/platform": at("./src/platform.ts"), "@bytesized/material": at("./src/data/material.ts") }, dedupe: ["react", "react-dom"] },
     define: { __ACCOUNT_REQUIRED__: JSON.stringify(process.env.ACCOUNT_REQUIRED ? process.env.ACCOUNT_REQUIRED === "1" : json("./config/public.json").accountRequired === true), __APP_VERSION__: JSON.stringify(json("./package.json").version) },
-    plugins: [sealedMaterial(), react(), VitePWA({
+    plugins: [sealedMaterial(), offlinePacks(), appLinks(), react(), VitePWA({
       registerType: "autoUpdate", includeAssets: ["icon.svg", "apple-touch-icon.png"],
       workbox: { globPatterns: ["**/*.{js,css,html,svg,png,woff2}"], cleanupOutdatedCaches: true, skipWaiting: true, clientsClaim: true, navigateFallback: "/index.html" },
       manifest: {

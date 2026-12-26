@@ -1,12 +1,14 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter, type Location, Navigate, Route, Routes, useLocation } from "react-router-dom";
-import { AuthProvider, RequireAuth, useAuth } from "./lib/auth";
-import { isFresh, useOnboarded } from "./lib/onboarding";
-import { useTour } from "./lib/tour";
+import { AuthProvider, useAuth } from "@bytesized/shared/app/auth";
+import RequireAuth from "./components/RequireAuth";
+import { isFresh, useOnboarded } from "@bytesized/shared/app/onboarding";
+import { useTour } from "@bytesized/shared/app/tour";
 import PublicShell from "./components/PublicShell";
 import { page } from "./lib/page";
 import Shell from "./components/Shell";
 import Auth from "./pages/Auth";
+import Confirm from "./pages/Confirm";
 import Views from "./components/Views";
 import { LandingSkeleton, ListSkeleton, PathsSkeleton } from "./components/Skeleton";
 
@@ -28,7 +30,7 @@ function Guide({ at }: { at: string }) {
 const pages = (shown: Location) => <><Routes location={shown}>
     <Route element={<PublicShell />}>
       <Route path="/" element={<Suspense fallback={<LandingSkeleton />}><Landing /></Suspense>} />
-      <Route path="/login" element={<Auth />} /><Route path="/signup" element={<Auth />} /><Route path="/auth" element={<Alias to="/login" />} />
+      <Route path="/login" element={<Auth />} /><Route path="/signup" element={<Auth />} /><Route path="/auth/confirm" element={<Confirm />} /><Route path="/auth" element={<Alias to="/login" />} />
       <Route path="/welcome" element={<Suspense fallback={<main className="page"><ListSkeleton rows={3} label="Getting your welcome ready" /></main>}><Welcome /></Suspense>} />
       <Route path="/paths" element={<Suspense fallback={<PathsSkeleton />}><Paths /></Suspense>} /><Route path="/onboarding/paths" element={<Alias to="/paths" />} /><Route path="/paths/import" element={<Alias to="/paths" />} />
     </Route>

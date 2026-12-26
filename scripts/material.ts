@@ -1,10 +1,10 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { activityProblems, checkpointQuestions, levelQuestions, retentionQuestions } from "../shared/compose";
-import { buildStudy, overlaps, withReasons, type Base } from "../shared/library";
-import { parsePointers, type Pointers } from "../shared/pointers";
-import { parseAlmanac, parseLessons, parseQuestions } from "../shared/study";
-import type { Cert, ScenarioRow } from "../shared/types";
-import { CERTS, tagsFor, TRACK_OF, VENDOR_TRACKS } from "../shared/vendor";
+import { activityProblems, checkpointQuestions, levelQuestions, retentionQuestions } from "../packages/shared/compose";
+import { buildStudy, overlaps, withReasons, type Base } from "../packages/shared/library";
+import { parsePointers, type Pointers } from "../packages/shared/pointers";
+import { parseAlmanac, parseLessons, parseQuestions } from "../packages/shared/study";
+import type { Cert, ScenarioRow } from "../packages/shared/types";
+import { CERTS, tagsFor, TRACK_OF, VENDOR_TRACKS } from "../packages/shared/vendor";
 
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 /** Everything in content/, read the way the app reads it. Used by the build and by the tests. */

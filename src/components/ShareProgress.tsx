@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from "react";
-import type { Cert } from "../../shared/types";
+import type { Cert } from "@bytesized/shared/types";
 import { play } from "../lib/sound";
 import Icon from "./Icon";
 import { Signal } from "./Skeleton";

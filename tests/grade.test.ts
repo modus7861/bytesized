@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
-import { cleanAnswer, isCorrect, modelAnswer } from "../shared/grade";
-import { newProgress, returnsIn, review, stageOf } from "../shared/srs";
-import type { ScenarioRow } from "../shared/types";
+import { cleanAnswer, isCorrect, modelAnswer } from "../packages/shared/grade";
+import { newProgress, returnsIn, review, stageOf } from "../packages/shared/srs";
+import type { ScenarioRow } from "../packages/shared/types";
 import seeds from "../content/seed-scenarios.json";
 const all = seeds.map(s => ({ ...s, id: s.slug, status: "published" })) as ScenarioRow[];
 test("every bundled scenario accepts its own model answer and rejects an empty one", () => { for (const s of all) { expect(isCorrect(s, modelAnswer(s)), s.slug).toBe(true); expect(isCorrect(s, []), s.slug).toBe(false); } });
