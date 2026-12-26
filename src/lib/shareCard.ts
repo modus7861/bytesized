@@ -1,5 +1,5 @@
 import { encode } from "uqr";
-import type { ShareStats } from "../../shared/shareStats";
+import type { ShareStats } from "@bytesized/shared/shareStats";
 
 /** Draws the progress image on the device. Nothing is uploaded, and it works offline. */
 export type Shape = "square" | "story"; export type Format = "png" | "jpg";

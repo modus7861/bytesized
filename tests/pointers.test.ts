@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import seeds from "../content/seed-scenarios.json";
-import { parsePointers, toMarkdown, type Pointers } from "../shared/pointers";
+import { parsePointers, toMarkdown, type Pointers } from "../packages/shared/pointers";
 const FILES = [["CC", "cc.md", 5, 19], ["SEC+", "security-plus.md", 5, 28], ["CYSA+", "cysa-plus.md", 4, 15], ["PT+", "pentest-plus.md", 5, 26]] as const;
 const load = (f: string) => readFileSync(`content/official-pointers/${f}`, "utf8"); const must = (t: string): Pointers => { const r = parsePointers(t); if (!r.ok) throw new Error(r.errors.join("; ")); return r.value; };
 test.each(FILES)("%s pointers are complete", (cert, file, domains, objectives) => {

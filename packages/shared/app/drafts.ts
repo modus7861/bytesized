@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
-import { isRun, isView, pickDraft, readDraft, stale, type Draft, type RunDraft, type ViewDraft } from "../../shared/draft";
-import type { Cert } from "../../shared/types";
+import { platform } from "@bytesized/platform";
+import { isRun, isView, pickDraft, readDraft, stale, type Draft, type RunDraft, type ViewDraft } from "../draft";
+import type { Cert } from "../types";
 import { deleteDraftRow, flush, getDraftRows, onDraftRows, onWipe, putDraftRow, queueDraft } from "./bytesizedDb";
 
 /**
@@ -11,8 +12,8 @@ const LAST = "bs:draft", PLACE = "bs:place"; const UPLOAD = 4000;
 let all = new Map<string, Draft>(); const subs = new Set<() => void>(); const tell = () => { all = new Map(all); subs.forEach(f => f()); };
 const watch = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 /** The last activity and the last page place, written before the tap handler returns. */
-const mirror = (d: Draft) => { try { localStorage.setItem(isView(d) ? PLACE : LAST, JSON.stringify(d)); } catch { /* storage full or blocked: IndexedDB still has it */ } };
-const mirrored = () => [LAST, PLACE].map(k => { try { return readDraft(JSON.parse(localStorage.getItem(k) ?? "null")); } catch { return null; } });
+const mirror = (d: Draft) => { try { platform.store.setItem(isView(d) ? PLACE : LAST, JSON.stringify(d)); } catch { /* storage full or blocked: IndexedDB still has it */ } };
+const mirrored = () => [LAST, PLACE].map(k => { try { return readDraft(JSON.parse(platform.store.getItem(k) ?? "null")); } catch { return null; } });
 
 let writing: Promise<unknown> = Promise.resolve(); const dirty = new Set<string>(); const unsent = new Set<string>(); let timer: ReturnType<typeof setTimeout> | undefined;
 /** One write at a time. A burst of taps ends as one write of the newest state. */
@@ -50,15 +51,7 @@ export async function loadDrafts() {
 const before = new Set<() => void>();
 /** Runs f just before everything is written out, so an open activity can add the time spent on it. */
 export const onLeave = (f: () => void) => { before.add(f); return () => { before.delete(f); }; };
-export async function flushDrafts() { before.forEach(f => f()); await store(); await send(); if (navigator.onLine) await flush(); }
-type AppPlugin = { addListener?: (name: string, f: (s: { isActive: boolean }) => void) => unknown };
-if (typeof window !== "undefined") {
-  const leave = () => { void flushDrafts().catch(() => {}); };
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") leave(); });
-  for (const name of ["pagehide", "beforeunload"]) window.addEventListener(name, leave);
-  for (const name of ["freeze", "pause"]) document.addEventListener(name, leave); // "freeze": a tab put to sleep. "pause": an Android or iOS wrapper going to the background.
-  const app = (window as { Capacitor?: { Plugins?: { App?: AppPlugin } } }).Capacitor?.Plugins?.App; // present only inside a Capacitor wrapper
-  try { app?.addListener?.("appStateChange", s => { if (!s.isActive) leave(); }); app?.addListener?.("pause", leave); } catch { /* the wrapper has no App plugin: the browser events above still fire */ }
-  onWipe(() => { all = new Map(); dirty.clear(); unsent.clear(); try { localStorage.removeItem(LAST); localStorage.removeItem(PLACE); } catch { /* storage blocked */ } tell(); });
-  onDraftRows(() => void loadDrafts());
-}
+export async function flushDrafts() { before.forEach(f => f()); await store(); await send(); if (platform.online()) await flush(); }
+platform.onLeave(() => { void flushDrafts().catch(() => {}); });
+onWipe(() => { all = new Map(); dirty.clear(); unsent.clear(); try { platform.store.removeItem(LAST); platform.store.removeItem(PLACE); } catch { /* storage blocked */ } tell(); });
+onDraftRows(() => void loadDrafts());

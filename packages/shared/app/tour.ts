@@ -1,14 +1,15 @@
 import { useSyncExternalStore } from "react";
-import type { Cert } from "../../shared/types";
+import { platform } from "@bytesized/platform";
+import type { Cert } from "../types";
 import { intent } from "./onboarding";
 import { activePath, usePath } from "./prefs";
 
 /** Where the guided tour is. It survives a reload in the same tab, and nothing in it is ever written to a path. */
 export type TourState = { on: boolean; step: number };
 const KEY = "bs:tour"; const OFF: TourState = { on: false, step: 0 };
-const read = (): TourState => { try { const t = JSON.parse(sessionStorage.getItem(KEY) ?? "null"); return t && t.on === true && Number.isInteger(t.step) ? t : OFF; } catch { return OFF; } };
+const read = (): TourState => { try { const t = JSON.parse(platform.session.getItem(KEY) ?? "null"); return t && t.on === true && Number.isInteger(t.step) ? t : OFF; } catch { return OFF; } };
 let state = read(); const subs = new Set<() => void>();
-const put = (s: TourState) => { state = s; try { if (s.on) sessionStorage.setItem(KEY, JSON.stringify(s)); else sessionStorage.removeItem(KEY); } catch { /* storage blocked: kept for this visit */ } subs.forEach(f => f()); };
+const put = (s: TourState) => { state = s; try { if (s.on) platform.session.setItem(KEY, JSON.stringify(s)); else platform.session.removeItem(KEY); } catch { /* storage blocked: kept for this visit */ } subs.forEach(f => f()); };
 const watch = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 export const useTour = () => useSyncExternalStore(watch, () => state);
 export const touring = () => state.on;

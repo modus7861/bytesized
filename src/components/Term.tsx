@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
-import { LETTER, sourceLabel, type Entry } from "../../shared/study";
-import { ENTRY_KIND, nameOf } from "../data/tracks";
-import { usePath } from "../lib/prefs";
-import { useStudy } from "../lib/study";
+import { LETTER, sourceLabel, type Entry } from "@bytesized/shared/study";
+import { ENTRY_KIND, nameOf } from "@bytesized/shared/copy/tracks";
+import { usePath } from "@bytesized/shared/app/prefs";
+import { useStudy } from "@bytesized/shared/app/study";
 import Icon from "./Icon";
 
 /** The body of one almanac entry: meaning, a situation, the myth it is usually mixed up with, and where it sits: parent framework, lessons and source. */

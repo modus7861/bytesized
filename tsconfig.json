@@ -1,7 +1,8 @@
 {
   "compilerOptions": {
     "target": "ES2022", "module": "ESNext", "moduleResolution": "bundler", "lib": ["ES2023", "DOM", "DOM.Iterable"],
-    "jsx": "react-jsx", "strict": true, "skipLibCheck": true, "resolveJsonModule": true, "allowJs": true, "noEmit": true, "allowImportingTsExtensions": true, "types": ["vite/client", "node"]
+    "jsx": "react-jsx", "strict": true, "skipLibCheck": true, "resolveJsonModule": true, "allowJs": true, "noEmit": true, "allowImportingTsExtensions": true, "types": ["vite/client", "node"],
+    "paths": { "@bytesized/platform": ["./src/platform.ts"], "@bytesized/material": ["./src/data/material.ts"], "@bytesized/shared/*": ["./packages/shared/*"] }
   },
-  "include": ["src", "shared", "tests", "vite.config.ts"]
+  "include": ["src", "packages/shared", "scripts/*.ts", "tests", "vite.config.ts"]
 }

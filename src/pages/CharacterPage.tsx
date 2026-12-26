@@ -1,22 +1,15 @@
 import { type ReactNode, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { PARTS, type Avatar } from "../../shared/avatar";
+import { PARTS, type Avatar } from "@bytesized/shared/avatar";
+import { GROUPS, MOODS } from "@bytesized/shared/copy/words";
 import Buddy from "../components/Buddy";
-import Character, { type Mood } from "../components/Character";
-import { FRAME_AT } from "../../shared/social";
-import { useSquad } from "../lib/social";
-import { useAuth } from "../lib/auth";
-import { saveAvatar, useAvatar } from "../lib/prefs";
+import Character from "../components/Character";
+import { FRAME_AT } from "@bytesized/shared/social";
+import { useSquad } from "@bytesized/shared/app/social";
+import { useAuth } from "@bytesized/shared/app/auth";
+import { saveAvatar, useAvatar } from "@bytesized/shared/app/prefs";
 import { play, voice } from "../lib/sound";
 
-const GROUPS: { [K in keyof Avatar]-?: { title: string; names: Record<NonNullable<Avatar[K]>, string> } } = {
-  kind: { title: "Companion", names: { bot: "Terminal bot", tortoise: "Tortoise", owl: "Owl", octopus: "Octopus" } },
-  tint: { title: "Color", names: { cyan: "Cyan", cobalt: "Cobalt", phosphor: "Phosphor", amber: "Amber", coral: "Coral" } },
-  eyewear: { title: "Eyewear", names: { none: "None", glasses: "Glasses", visor: "Visor" } },
-  gear: { title: "Gear", names: { none: "None", headset: "Headset", badge: "Access badge", cap: "Cap" } },
-  frame: { title: "Frame", names: { none: "None", ring: "Signal ring", circuit: "Circuit", crest: "Crest", aurora: "Aurora" } },
-};
-const MOODS: [Mood, string][] = [["idle", "Calm"], ["curious", "Curious"], ["focused", "Focused"], ["hyped", "Hyped"], ["skeptical", "Skeptical"], ["relieved", "Relieved"]];
 const any = <T,>(a: readonly T[]) => a[Math.floor(Math.random() * a.length)];
 
 /** Preview and parts. Each pick is saved on the device at once, and to the account when signed in. The welcome brings its own buttons. */

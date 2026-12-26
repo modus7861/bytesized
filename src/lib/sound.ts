@@ -1,13 +1,14 @@
-import type { Avatar } from "../../shared/avatar";
-import type { Bus } from "../../shared/prefs";
-import { mixNow, soundOn } from "./prefs";
+import type { Avatar } from "@bytesized/shared/avatar";
+import type { Bus } from "@bytesized/shared/prefs";
+import type { Cue } from "@bytesized/shared/art/cues";
+import { mixNow, soundOn } from "@bytesized/shared/app/prefs";
 
 /**
  * Every cue is synthesized on the device, so sound costs no download and works offline. Cues are layered (a body, a
  * sparkle, a tail of room) and vary a little in pitch and force each time, so repetition never sounds like a machine.
  * Nothing plays before the first tap or key press.
  */
-export type Cue = "tap" | "lock" | "correct" | "miss" | "mastered" | "checkpoint" | "milestone" | "decay" | "ready" | "synced" | "page" | "grab" | "boing" | "beam" | "spark";
+export type { Cue };
 let ctx: AudioContext | null = null; let touched = false; const buses = {} as Record<Bus, GainNode>; let hush: AudioBuffer | null = null;
 function start() { touched = true; if (soundOn()) void engine()?.resume(); }
 if (typeof window !== "undefined") for (const e of ["pointerdown", "keydown"]) window.addEventListener(e, start, { capture: true, passive: true });

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { problems } from "../shared/schema";
+import { problems } from "../packages/shared/schema";
 import seeds from "../content/seed-scenarios.json";
 import { buildSql } from "../scripts/build-sql.mjs";
 test.each(seeds.map(s => [s.slug, s] as const))("%s is a valid scenario with sources", (_slug, s) => {

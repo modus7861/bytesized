@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { setTelemetry, telemetryChoice } from "../lib/bytesizedDb";
+import { setTelemetry, telemetryChoice } from "@bytesized/shared/app/bytesizedDb";
 
 /** Consent for the study data. Nothing is uploaded until the learner says yes. */
 export default function TelemetryChoice({ once = false }: { once?: boolean }) {

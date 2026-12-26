@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { buildCampaign, dueIds, dueKeys, termStrength, fallback, finishLevel, finishRetention, health, isOpen, mergeTracks, newTrack, pause, readTrack, recallAfter, resume, type Track } from "../shared/campaign";
+import { buildCampaign, dueIds, dueKeys, termStrength, fallback, finishLevel, finishRetention, health, isOpen, mergeTracks, newTrack, pause, readTrack, recallAfter, resume, type Track } from "../packages/shared/campaign";
 import { CERTS, outline } from "./lib";
 const T = Date.UTC(2026, 0, 1); const DAY = 864e5; const at = (cleared: number, extra: Partial<Track> = {}): Track => ({ ...newTrack(T), cleared, ...extra });
 

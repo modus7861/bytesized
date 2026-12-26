@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
-import { backoffMs, classify, notReady, outboxKey } from "../shared/outbox";
-import { describeEnvProblem, isSecretKey } from "../shared/keyCheck";
+import { backoffMs, classify, notReady, outboxKey } from "../packages/shared/outbox";
+import { describeEnvProblem, isSecretKey } from "../packages/shared/keyCheck";
 test("backoff doubles and is capped", () => {
   expect([1, 2, 3, 4].map(n => backoffMs(n, 0))).toEqual([2000, 4000, 8000, 16000]); expect(backoffMs(40, 1)).toBe(375_000);
 });

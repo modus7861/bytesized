@@ -1,11 +1,12 @@
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
+import { platform } from "@bytesized/platform";
 import { envOk } from "./env";
-import { backoffMs, classify, notReady, outboxKey, type OutboxItem } from "../../shared/outbox";
-import { mergeTracks, readTrack, type Track } from "../../shared/campaign";
-import { pickDraft, readDraft, type Draft } from "../../shared/draft";
-import type { Miscon, Progress } from "../../shared/srs";
+import { backoffMs, classify, notReady, outboxKey, type OutboxItem } from "../outbox";
+import { mergeTracks, readTrack, type Track } from "../campaign";
+import { pickDraft, readDraft, type Draft } from "../draft";
+import type { Miscon, Progress } from "../srs";
 import { sb } from "./supabase";
-import type { AttemptEvent, Note, ScenarioRow } from "../../shared/types";
+import type { AttemptEvent, Note, ScenarioRow } from "../types";
 
 export type SyncState = { status: "idle" | "syncing" | "offline" | "error"; error?: string; pending: number; failed: number; held?: number; lastSync?: string; signedOut?: boolean; stage?: "content" | "upload" | "download" };
 export type TrackRow = { cert_code: string; data: Track; updated_at: string };
@@ -40,7 +41,7 @@ const db: Promise<IDBPDatabase<DB>> = openDB<DB>("bytesized", 4, {
 db.catch(() => {}); // storage can be blocked in private mode; callers handle their own rejections
 export const closeDb = async () => (await db).close();
 
-const online = () => navigator.onLine !== false;
+const online = () => platform.online();
 /** The status with nothing in progress. Opening the app offline must say so straight away, not after the first failed sync. */
 const resting = () => (online() ? "idle" : "offline");
 let state: SyncState = { status: resting(), pending: 0, failed: 0 };
@@ -72,10 +73,10 @@ function ensureOwner(uid: string) {
   const run = owning.then(async () => {
     const d = await db;
     let prev: string | undefined = await d.get("meta", "uid");
-    if (!prev) try { prev = localStorage.getItem("bs:uid") ?? undefined; } catch { /* storage blocked */ }
+    if (!prev) try { prev = platform.store.getItem("bs:uid") ?? undefined; } catch { /* storage blocked */ }
     if (prev && prev !== uid) await clearUserData();
     if (prev !== uid) await d.put("meta", uid, "uid");
-    try { localStorage.removeItem("bs:uid"); } catch { /* storage blocked */ }
+    try { platform.store.removeItem("bs:uid"); } catch { /* storage blocked */ }
   });
   owning = run.catch(() => {});
   return run;
@@ -144,8 +145,7 @@ let running: Promise<void> | null = null;
 /** Uploads queued changes. One run at a time per tab, and one tab at a time where Web Locks exist. */
 export function flush(force = false): Promise<void> {
   if (running) return running;
-  const locks = typeof navigator !== "undefined" ? navigator.locks : undefined;
-  const run = async () => { try { if (locks) await locks.request("bs-flush", () => drain(force)); else await drain(force); } catch (e) { fail(e); } };
+  const run = async () => { try { await platform.exclusive("bs-flush", () => drain(force)); } catch (e) { fail(e); } };
   running = run().finally(() => { running = null; });
   return running;
 }
@@ -236,10 +236,8 @@ export function syncAll(force = false): Promise<void> {
   syncing = (async () => { set({ stage: "content" }); await syncContent(force); set({ stage: "upload" }); await flush(force); set({ stage: "download" }); await pullUserData(); })().finally(() => { syncing = null; set({ stage: undefined }); });
   return syncing;
 }
-if (typeof window !== "undefined") {
-  window.addEventListener("online", () => { void syncAll(true); });
-  window.addEventListener("offline", () => set({ status: "offline" }));
-}
+platform.onOnline(() => { void syncAll(true); });
+platform.onOffline(() => set({ status: "offline" }));
 
 // ---------- local reads and writes ----------
 const clean = (r: object) => { const { id: _i, user_id: _u, k: _k, ...x } = r as Record<string, unknown>; return x; };
@@ -300,8 +298,8 @@ export const putSquad = async (v: unknown) => { await (await db).put("meta", v, 
 
 // ---------- telemetry ----------
 /** Attempt data always stays on the device, and is uploaded only after the learner opts in. */
-export const telemetryChoice = (): "on" | "off" | null => { try { const v = localStorage.getItem("bs:telemetry"); return v === "on" || v === "off" ? v : null; } catch { return null; } };
-export const setTelemetry = (v: "on" | "off") => { try { localStorage.setItem("bs:telemetry", v); } catch { /* storage blocked */ } };
+export const telemetryChoice = (): "on" | "off" | null => { try { const v = platform.store.getItem("bs:telemetry"); return v === "on" || v === "off" ? v : null; } catch { return null; } };
+export const setTelemetry = (v: "on" | "off") => { try { platform.store.setItem("bs:telemetry", v); } catch { /* storage blocked */ } };
 export async function saveEvent(e: AttemptEvent) {
   await (await db).put("events", e);
   if (telemetryChoice() === "on") await queue("attempt_events", { ...e }, "id");

@@ -1,5 +1,5 @@
 import { Component, type ReactNode } from "react";
-import { DEFAULT_AVATAR } from "../../shared/avatar";
+import { DEFAULT_AVATAR } from "@bytesized/shared/avatar";
 import Character from "./Character";
 import { repairApp } from "../lib/reset";
 export default class ErrorBoundary extends Component<{ children: ReactNode }, { err?: Error }> {

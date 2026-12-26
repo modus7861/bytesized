@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
-import { decodeAvatar, DEFAULT_AVATAR, encodeAvatar } from "../shared/avatar";
-import { milestone, practiceDays } from "../shared/feats";
-import { decodeMix, DEFAULT_MIX, encodeMix, isCert, pickPref, PREF_OK } from "../shared/prefs";
+import { decodeAvatar, DEFAULT_AVATAR, encodeAvatar } from "../packages/shared/avatar";
+import { milestone, practiceDays } from "../packages/shared/feats";
+import { decodeMix, DEFAULT_MIX, encodeMix, isCert, pickPref, PREF_OK } from "../packages/shared/prefs";
 const owl = "v3.owl.cobalt.glasses.headset"; const at = (n: number) => `2026-01-0${n}T00:00:00.000Z`; const on = (d: number) => ({ finished_at: new Date(2026, 0, d, 12).toISOString() });
 test("an avatar survives a round trip and unknown parts are refused", () => {
   expect(encodeAvatar(decodeAvatar(owl)!)).toBe(owl); expect(decodeAvatar(encodeAvatar(DEFAULT_AVATAR))).toEqual(DEFAULT_AVATAR);

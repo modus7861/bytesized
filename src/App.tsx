@@ -1,8 +1,9 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter, type Location, Navigate, Route, Routes, useLocation } from "react-router-dom";
-import { AuthProvider, RequireAuth, useAuth } from "./lib/auth";
-import { isFresh, useOnboarded } from "./lib/onboarding";
-import { useTour } from "./lib/tour";
+import { AuthProvider, useAuth } from "@bytesized/shared/app/auth";
+import RequireAuth from "./components/RequireAuth";
+import { isFresh, useOnboarded } from "@bytesized/shared/app/onboarding";
+import { useTour } from "@bytesized/shared/app/tour";
 import PublicShell from "./components/PublicShell";
 import { page } from "./lib/page";
 import Shell from "./components/Shell";

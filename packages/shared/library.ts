@@ -7,7 +7,7 @@ import { breaches, CERTS, tagsFor, TRACK_OF, type Quarantined, type Tagged } fro
 
 /** Joins the bundled drafts with what reviewers have published. Published material always wins, so replacing a draft never needs a code change. */
 export type PackInput = { kind: "outline" | "lessons" | "almanac"; payload: { text: string; replace?: boolean }; reviewed_by: string | null };
-export type Base = { outlines: Record<Cert, Pointers>; entries: Entry[]; lessons: Lesson[]; questions: ScenarioRow[]; place: Record<string, { at: string[]; src: string[] }> };
+export type Base = { outlines: Record<Cert, Pointers>; entries: Entry[]; lessons: Lesson[]; questions: ScenarioRow[]; place: Record<string, { at: string[]; src: string[] }>; /** Objectives known to have material, for an app that holds only part of it. The map is drawn from these, so it never depends on what is downloaded. */ taught?: Partial<Record<Cert, string[]>> };
 export type Study = { libs: Record<Cert, Library>; quarantine: Quarantined[]; outlines: Record<Cert, Pointers>; campaigns: Record<Cert, Campaign> };
 const without = <T extends { at: string[] }>(items: T[], refs: Set<string>) => items.map(x => ({ ...x, at: x.at.filter(a => !refs.has(a)) })).filter(x => x.at.length);
 
@@ -49,7 +49,7 @@ export function buildStudy(base: Base, packs: PackInput[], rows: ScenarioRow[], 
   const order = new Map(base.questions.map((q, i) => [q.slug, i])); const questions = [...placed, ...base.questions.filter(q => !have.has(q.slug))].sort((a, b) => (order.get(a.slug) ?? 1e6) - (order.get(b.slug) ?? 1e6) || a.title.localeCompare(b.title))
     .filter(q => { const track = TRACK_OF[q.cert_code]; const reasons = breaches(track, q.payload, wordsOf(q)); if (reasons.length) quarantine.push({ track, kind: "question", id: q.slug, reasons }); return !reasons.length; });
   const libs = Object.fromEntries(CERTS.map(c => [c, { cert: c, reviewed: shelf[c].reviewed, entries: clean(shelf[c].entries, c, "term"), lessons: clean(shelf[c].lessons, c, "lesson"), questions: questions.filter(q => q.cert_code === c) }])) as Record<Cert, Library>;
-  return { outlines, libs, quarantine, campaigns: Object.fromEntries(CERTS.map(c => [c, buildCampaign(outlines[c], taught(libs[c]))])) as Record<Cert, Campaign> };
+  return { outlines, libs, quarantine, campaigns: Object.fromEntries(CERTS.map(c => [c, buildCampaign(outlines[c], new Set([...(base.taught?.[c] ?? []), ...taught(libs[c])]))])) as Record<Cert, Campaign> };
 }
 /** The objectives an exam's own reviewer covers. The rest wait for one, and their levels go to the objectives that have material. */
 export const taught = (lib: Library) => new Set(lib.lessons.flatMap(l => l.at));
@@ -58,4 +58,9 @@ export function overlaps(libs: Record<Cert, Library>): string[] {
   const seen = new Map<string, string>(); const out: string[] = []; const add = (c: Cert, where: string, texts: (string | undefined)[]) => { for (const t of texts) { const k = t?.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); if (!k || k.split(" ").length < 3) continue; const was = seen.get(k); if (was && !was.startsWith(`${c}:`)) out.push(`${c}: ${where} repeats ${was}`); else seen.set(k, `${c}: ${where}`); } };
   for (const c of CERTS) { for (const e of libs[c].entries) add(c, e.id, [e.is, e.seen, e.myth, e.truth]); for (const l of libs[c].lessons) add(c, l.id, [l.title, l.model, l.trap, l.example, ...(l.points ?? [])]); for (const q of libs[c].questions) add(c, q.slug, [q.payload.explanation]); }
   return out;
+}
+/** What a campaign holds today, counted from the material itself. */
+export function contents(lib: Library, k: Campaign) {
+  const refs = new Set(k.levels.map(l => l.ref)); const on = (at?: string[]) => !!at?.some(a => refs.has(a)); const terms = lib.entries.filter(e => on(e.at));
+  return { terms: terms.length, lessons: lib.lessons.filter(l => on(l.at)).length, questions: lib.questions.filter(q => q.cert_code === k.cert).length, checked: terms.filter(e => lib.reviewed.has(e.id)).length + lib.questions.filter(q => q.cert_code === k.cert && q.reviewed_by).length };
 }

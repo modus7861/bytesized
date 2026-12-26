@@ -1,19 +1,17 @@
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
-import { newTrack, pause, readTrack, resume, type Track } from "../../shared/campaign";
-import { practiceDays } from "../../shared/feats";
-import { buildStudy, type Study } from "../../shared/library";
-import { stageOf, weight, WEAK, type Miscon, type Progress } from "../../shared/srs";
-import type { Cert } from "../../shared/types";
-import { ENTRIES, LESSONS, PLACE, QUESTIONS } from "../data/material";
-import { OFFICIAL_POINTERS } from "../data/officialPointers";
+import { material } from "@bytesized/material";
+import { newTrack, pause, readTrack, resume, type Track } from "../campaign";
+import { practiceDays } from "../feats";
+import { buildStudy, type Study } from "../library";
+import { stageOf, weight, WEAK, type Miscon, type Progress } from "../srs";
+import type { Cert } from "../types";
 import { getEvents, getMisc, getPacks, getProgress, getScenarios, getTracks, getWithdrawn, onSynced, onWipe, saveTrack, syncAll } from "./bytesizedDb";
 import { loadDrafts } from "./drafts";
 import { activePath, savePath } from "./prefs";
 
 /** One store for everything study needs: material, campaigns and this learner's tracks. Local first, refreshed in the background. */
 type State = Study & { ready: boolean; tracks: Partial<Record<Cert, Track>>; progress: Map<string, Progress>; weak: Miscon[]; days: number };
-const base = { outlines: OFFICIAL_POINTERS, entries: ENTRIES, lessons: LESSONS, questions: QUESTIONS, place: PLACE };
-let state: State = { ...buildStudy(base, [], [], []), ready: false, tracks: {}, progress: new Map(), weak: [], days: 0 };
+let state: State = { ...buildStudy(material.base(), [], [], []), ready: false, tracks: {}, progress: new Map(), weak: [], days: 0 };
 const subs = new Set<() => void>(); const put = (p: Partial<State>) => { state = { ...state, ...p }; subs.forEach(f => f()); };
 let known = ""; let writing: Promise<unknown> = Promise.resolve();
 
@@ -21,11 +19,11 @@ export async function reload() {
   await writing.catch(() => {}); // never read an older copy over a change that is still being saved
   const none = <T,>(p: Promise<T[]>) => p.catch(() => [] as T[]);
   const [rows, gone, packs, tracks, prog, misc, events] = await Promise.all([none(getScenarios()), none(getWithdrawn()), none(getPacks()), none(getTracks()), none(getProgress()), none(getMisc()), none(getEvents()), loadDrafts()]);
-  const stamp = JSON.stringify([rows.map(r => [r.slug, r.version]), gone, packs]); const study = stamp === known ? {} : buildStudy(base, packs, rows, gone); known = stamp;
+  const stamp = JSON.stringify([rows.map(r => [r.slug, r.version]), gone, packs]); const study = stamp === known ? {} : buildStudy(material.base(), packs, rows, gone); known = stamp;
   put({ ...study, ready: true, tracks: Object.fromEntries(tracks.map(t => [t.cert_code, readTrack(t.data)])), progress: new Map(prog.map(p => [p.scenario_id, p])), weak: misc.filter(m => weight(m) >= WEAK).sort((a, b) => weight(b) - weight(a)), days: practiceDays(events) });
 }
 let begun = false;
-function begin() { if (begun) return; begun = true; onSynced(() => void reload()); onWipe(() => void reload()); void reload().then(() => syncAll()).then(reload).catch(() => {}); }
+function begin() { if (begun) return; begun = true; onSynced(() => void reload()); onWipe(() => void reload()); material.watch(() => { known = ""; void reload(); }); void reload().then(() => syncAll()).then(reload).catch(() => {}); }
 const watch = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 
 /** Material always comes from one exam at a time: the one asked for, or the active path. */

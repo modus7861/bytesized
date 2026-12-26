@@ -1,21 +1,21 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
-import { health, isOpen, keyOf, LEG, newTrack, strength } from "../../shared/campaign";
-import { runKey, whereAt } from "../../shared/draft";
-import { lessonAt, levelEntries } from "../../shared/compose";
-import { sourceLabel, type Lesson as LessonT } from "../../shared/study";
-import { label } from "../../shared/text";
-import type { Cert } from "../../shared/types";
+import { health, isOpen, keyOf, LEG, newTrack, strength } from "@bytesized/shared/campaign";
+import { runKey, whereAt } from "@bytesized/shared/draft";
+import { lessonAt, levelEntries } from "@bytesized/shared/compose";
+import { sourceLabel, type Lesson as LessonT } from "@bytesized/shared/study";
+import { label } from "@bytesized/shared/text";
+import type { Cert } from "@bytesized/shared/types";
 import Buddy from "../components/Buddy";
 import { HOSTS } from "../components/Character";
 import Icon from "../components/Icon";
 import { LessonSkeleton } from "../components/Skeleton";
 import { DraftBadge, TrackBadge, StrengthBadge } from "../components/Status";
 import Term from "../components/Term";
-import { touring, useShownPath } from "../lib/tour";
+import { touring, useShownPath } from "@bytesized/shared/app/tour";
 import { play } from "../lib/sound";
-import { onLeave, saveView, useRuns, viewOf } from "../lib/drafts";
-import { useStudy } from "../lib/study";
+import { onLeave, saveView, useRuns, viewOf } from "@bytesized/shared/app/drafts";
+import { useStudy } from "@bytesized/shared/app/study";
 
 /** One page per level: the idea, how it flows, the trap, a worked example, the terms, then straight into practice. */
 export default function Lesson() { const path = useShownPath(); const { n } = useParams(); return path ? <Page key={`${path}${n}`} cert={path} n={Number(n)} /> : <Navigate to="/paths" replace />; }

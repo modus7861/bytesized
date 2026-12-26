@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from "react";
-import { shareStats } from "../../shared/shareStats";
-import type { Cert } from "../../shared/types";
-import { nameOf } from "../data/tracks";
-import { getEvents } from "../lib/bytesizedDb";
-import { useAvatar } from "../lib/prefs";
+import { shareStats } from "@bytesized/shared/shareStats";
+import type { Cert } from "@bytesized/shared/types";
+import { nameOf } from "@bytesized/shared/copy/tracks";
+import { getEvents } from "@bytesized/shared/app/bytesizedDb";
+import { useAvatar } from "@bytesized/shared/app/prefs";
 import { download, drawCard, share, SIZES, snapshot, toFile, type Format, type Outcome, type Shape } from "../lib/shareCard";
-import { useSquad } from "../lib/social";
+import { useSquad } from "@bytesized/shared/app/social";
 import { play } from "../lib/sound";
-import { trackOf, useStudy } from "../lib/study";
+import { trackOf, useStudy } from "@bytesized/shared/app/study";
 import Character from "./Character";
+import { shareAlt } from "@bytesized/shared/copy/words";
 import Icon from "./Icon";
 import { Signal } from "./Skeleton";
 
@@ -25,7 +26,7 @@ export default function ShareDialog({ cert, onClose }: { cert: Cert; onClose: ()
   useEffect(() => () => { if (held) URL.revokeObjectURL(held); }, [held]);
   const done = (o: Outcome) => { setSaid(SAID[o]); if (o === "hold" && file) setHeld(URL.createObjectURL(file)); if (o === "saved" || o === "shared") play("lock"); };
   const pick = <T extends string>(label: string, now: T, set: (v: T) => void, all: readonly (readonly [T, string])[]) => <div role="group" aria-label={label} className="grid grid-cols-2 gap-2">{all.map(([v, l]) => <button key={v} type="button" aria-pressed={now === v} onClick={() => { set(v); setSaid(""); play("tap"); }} className={`btn btn-small ${now === v ? "on" : ""}`}>{l}</button>)}</div>;
-  const alt = `${name}, ${nameOf(cert)}: ${s.cleared} of ${s.total} levels cleared, ${s.checkpoints} Checkpoints passed, ${s.days} study days${s.accuracy === null ? "" : `, ${s.accuracy}% mastery accuracy`}${s.strongest ? `, strongest in ${s.strongest}` : ""}.`;
+  const alt = shareAlt(name, nameOf(cert), s);
   return <dialog ref={box} aria-labelledby="share" onClose={onClose} onClick={e => { if (e.target === e.currentTarget) box.current?.close(); }} className="share m-auto w-[min(56rem,calc(100vw-1.5rem))] max-w-none overflow-y-auto rounded-xl border border-line bg-surface p-0 text-ink">
     <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-2"><h2 id="share" className="heading">Share your progress</h2><button type="button" aria-label="Close" className="press grid size-12 place-items-center rounded-lg" onClick={() => box.current?.close()}><Icon name="close" /></button></div>
     <div className="grid gap-5 p-5 md:grid-cols-[minmax(0,1fr)_17rem]"><div className="relative h-[36dvh] min-h-56 rounded-lg bg-canvas md:h-[min(66dvh,34rem)]">{held ? <img src={held} alt={alt} className="absolute inset-3 h-[calc(100%-1.5rem)] w-[calc(100%-1.5rem)] object-contain" /> : <canvas ref={canvas} width={W} height={H} role="img" aria-label={alt} className={`absolute inset-3 h-[calc(100%-1.5rem)] w-[calc(100%-1.5rem)] object-contain transition-opacity ${file ? "" : "opacity-40"}`} />}{!file && !held && <span className="motion-late pointer-events-none absolute inset-0 grid place-items-center"><span className="signal-card"><Signal label="Drawing your card" /></span></span>}</div>

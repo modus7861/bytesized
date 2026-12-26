@@ -1,19 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { DECAY, health } from "../../shared/campaign";
-import type { Cert } from "../../shared/types";
+import { DECAY, health } from "@bytesized/shared/campaign";
+import type { Cert } from "@bytesized/shared/types";
 import Buddy from "../components/Buddy";
 import Character, { HOSTS } from "../components/Character";
-import { decayLine } from "../components/Decay";
+import { decayLine } from "@bytesized/shared/copy/words";
 import Icon from "../components/Icon";
 import PathDetail from "../components/PathDetail";
 import { Arc } from "../components/Status";
-import { nameOf, TRACKS } from "../data/tracks";
-import { useAuth } from "../lib/auth";
-import { intent, planParty, setIntent } from "../lib/onboarding";
-import { usePath } from "../lib/prefs";
+import { nameOf, TRACKS } from "@bytesized/shared/copy/tracks";
+import { useAuth } from "@bytesized/shared/app/auth";
+import { intent, planParty, setIntent } from "@bytesized/shared/app/onboarding";
+import { usePath } from "@bytesized/shared/app/prefs";
 import { play } from "../lib/sound";
-import { activate, pauseActive, useStudy } from "../lib/study";
+import { activate, pauseActive, useStudy } from "@bytesized/shared/app/study";
 
 /** Choose what to study. One path is active at a time, so starting another always goes through a clear pause. */
 export default function Paths() {

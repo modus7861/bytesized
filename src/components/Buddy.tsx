@@ -1,5 +1,5 @@
 import { type PointerEvent, useEffect, useRef, useState } from "react";
-import type { Avatar } from "../../shared/avatar";
+import type { Avatar } from "@bytesized/shared/avatar";
 import { play, voice } from "../lib/sound";
 import Character, { type Act, HOSTS, type Feat, type Mood } from "./Character";
 

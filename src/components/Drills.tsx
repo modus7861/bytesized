@@ -1,7 +1,7 @@
 import { createContext, type PointerEvent, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { seeded, shuffle } from "../../shared/compose";
-import { isCorrect, type Answer } from "../../shared/grade";
-import type { CommandP, FillP, LogP, MatchP, ScenarioRow, SequenceP } from "../../shared/types";
+import { seeded, shuffle } from "@bytesized/shared/compose";
+import { isCorrect, type Answer } from "@bytesized/shared/grade";
+import type { CommandP, FillP, LogP, MatchP, ScenarioRow, SequenceP } from "@bytesized/shared/types";
 import Icon, { type IconName } from "./Icon";
 
 /** `locked` shows the answer marked in place, after lock-in or in a reviewer's preview. */

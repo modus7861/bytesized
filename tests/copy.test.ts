@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { make } from "../shared/compose";
-import { label, midTerm } from "../shared/text";
+import { make } from "../packages/shared/compose";
+import { label, midTerm } from "../packages/shared/text";
 import { CERTS, libs, outline } from "./lib";
 
 // The house style for words. docs/design-system.md explains it.
@@ -32,7 +32,7 @@ test("a term keeps its name in the middle of a sentence", () => {
 
 // Words the app itself says. Text between tags and in quotes; comments, imports and links are left out.
 const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(f => (f.isDirectory() ? files(`${dir}/${f.name}`) : /\.tsx?$/.test(f.name) ? [`${dir}/${f.name}`] : []));
-const says = files("src").concat("shared/social.ts", "shared/shareCard.ts").flatMap(f => { let src = ""; try { src = readFileSync(f, "utf8"); } catch { return []; } const code = src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|\s)\/\/.*$/gm, "").replace(/^import .*$/gm, "");
+const says = files("src").concat(files("packages/shared")).flatMap(f => { let src = ""; try { src = readFileSync(f, "utf8"); } catch { return []; } const code = src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|\s)\/\/.*$/gm, "").replace(/^import .*$/gm, "");
   return [...code.matchAll(/>([^<>{}]*[A-Za-z][^<>{}]*)</g), ...code.matchAll(/"([^"\n]*)"/g), ...code.matchAll(/`([^`]*)`/g)].map(m => [f, m[1].replace(/\$\{[^}]*\}/g, "0")] as const).filter(([, s]) => /[A-Za-z]{2,} [a-zA-Z]{2,}/.test(s) && !/[;=]|=>|\b(px|py|flex|text|border|rounded|bg|size|w|h|mt|grid|space|motion|min|max|btn|card|badge)-|^(M|m)\d/.test(s)); });
 test("the app writes its own features one way", () => {
   expect(says.length).toBeGreaterThan(200);

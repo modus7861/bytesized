@@ -1,4 +1,4 @@
-import type { Mood } from "../components/Character";
+import type { Mood } from "../art/character";
 
 /** What the learner's own character says, and where it points. Targets are marked with data-tour in the pages. */
 export type Ctx = { name: string; levels: number; closed: boolean };

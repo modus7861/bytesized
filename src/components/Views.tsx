@@ -1,8 +1,8 @@
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { type Location, useLocation, useNavigationType } from "react-router-dom";
-import { calm } from "../lib/prefs";
-import { touring } from "../lib/tour";
+import { calm } from "@bytesized/shared/app/prefs";
+import { touring } from "@bytesized/shared/app/tour";
 
 const can = typeof document !== "undefined" && "startViewTransition" in document; if (can) document.documentElement.classList.add("vt");
 const DOORS = ["/login", "/signup"]; const depth = (p: string) => p.startsWith("/play") ? 3 : p.startsWith("/lesson") ? 2 : ["/", ...DOORS].includes(p) ? 0 : 1;

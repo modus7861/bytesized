@@ -1,16 +1,12 @@
-import type { Campaign } from "../../shared/campaign";
-import type { Library } from "../../shared/compose";
-import type { Pointers } from "../../shared/pointers";
-import { refOf } from "../../shared/study";
-import { label } from "../../shared/text";
-import { KIND } from "../data/tracks";
+import type { Campaign } from "@bytesized/shared/campaign";
+import type { Library } from "@bytesized/shared/compose";
+import type { Pointers } from "@bytesized/shared/pointers";
+import { contents } from "@bytesized/shared/library";
+import { refOf } from "@bytesized/shared/study";
+import { label } from "@bytesized/shared/text";
+import { KIND } from "@bytesized/shared/copy/tracks";
 import Icon from "./Icon";
 
-/** What a campaign holds today, counted from the material itself. */
-export function contents(lib: Library, k: Campaign) {
-  const refs = new Set(k.levels.map(l => l.ref)); const on = (at?: string[]) => !!at?.some(a => refs.has(a)); const terms = lib.entries.filter(e => on(e.at));
-  return { terms: terms.length, lessons: lib.lessons.filter(l => on(l.at)).length, questions: lib.questions.filter(q => q.cert_code === k.cert).length, checked: terms.filter(e => lib.reviewed.has(e.id)).length + lib.questions.filter(q => q.cert_code === k.cert && q.reviewed_by).length };
-}
 /** Everything about one exam: scope, format, pointers, and the campaign built on them. */
 export default function PathDetail({ p, k, lib }: { p: Pointers; k: Campaign; lib: Library }) {
   const n = contents(lib, k); const fact = (k: string, v: string) => <div className="py-2 sm:flex sm:gap-4"><dt className="shrink-0 font-bold sm:w-32">{k}</dt><dd>{v}</dd></div>;

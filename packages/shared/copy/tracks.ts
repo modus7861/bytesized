@@ -1,5 +1,5 @@
-import type { Cert, Kind } from "../../shared/types";
-import type { IconName } from "../components/Icon";
+import type { Cert, Kind } from "../types";
+import type { IconName } from "../art/icons";
 
 export const TRACKS: { code: Cert; name: string; blurb: string }[] = [
   { code: "CC", name: "ISC2 CC", blurb: "The entry point: core ideas, access, networks and response." },

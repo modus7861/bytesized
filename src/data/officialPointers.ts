@@ -1,5 +1,5 @@
-import { parsePointers, type Pointers } from "../../shared/pointers";
-import type { Cert } from "../../shared/types";
+import { parsePointers, type Pointers } from "@bytesized/shared/pointers";
+import type { Cert } from "@bytesized/shared/types";
 import cc from "../../content/official-pointers/cc.md?raw";
 import cysa from "../../content/official-pointers/cysa-plus.md?raw";
 import pentest from "../../content/official-pointers/pentest-plus.md?raw";

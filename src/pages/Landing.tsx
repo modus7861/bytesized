@@ -1,28 +1,25 @@
 import { useState } from "react";
 import { Link, Navigate } from "react-router-dom";
+import { DEAL, demoSays, LOG_LINES, SHORT } from "@bytesized/shared/copy/words";
 import Buddy from "../components/Buddy";
 import Character, { HOSTS, type Mood } from "../components/Character";
 import Icon, { type IconName } from "../components/Icon";
-import { TRACKS } from "../data/tracks";
+import { TRACKS } from "@bytesized/shared/copy/tracks";
 import { LandingSkeleton } from "../components/Skeleton";
-import { useAuth } from "../lib/auth";
-import { entryFor, usePath } from "../lib/prefs";
+import { useAuth } from "@bytesized/shared/app/auth";
+import { entryFor, usePath } from "@bytesized/shared/app/prefs";
 import { play } from "../lib/sound";
-import { arrival } from "../lib/supabase";
+import { arrival } from "@bytesized/shared/app/supabase";
 
-const LINES = ["22:14:03 login ok       ana   from 10.0.4.21", "22:14:40 login failed   root  from 203.0.113.9", "22:14:41 login failed   root  from 203.0.113.9", "22:14:42 login ok       root  from 203.0.113.9"];
 /** A taste of the real thing. The same tap, the same feedback, no account. */
 function Demo() {
   const [pick, setPick] = useState<number | null>(null); const right = pick === 3; const mood: Mood = pick === null ? "focused" : right ? "hyped" : "encouraging";
-  const say = pick === null ? "Four log lines. Which one worries you most?" : right ? "Yes. Two failures, then root gets in from the same address. That is a guess that worked." : pick === 0 ? "That one is routine: a known user on an internal address. Look for what follows the failures." : "Good eye, that is an attack in progress. One line is worse, though: the one where it works.";
-  return <section aria-labelledby="demo" className="card p-5 md:p-6"><div className="flex items-center gap-4"><Buddy look={HOSTS["CYSA+"].look} mood={mood} size={96} name={HOSTS["CYSA+"].name} /><div className="min-w-0"><h2 id="demo" className="heading">Try one now</h2><p aria-live="polite">{say}</p></div></div>
-    <ol aria-label="Sample log" className="mt-4 divide-y divide-line overflow-hidden rounded-xl border border-line font-mono text-sm">{LINES.map((l, i) => <li key={l}><button aria-pressed={pick === i} onClick={() => { setPick(i); play("lock"); play(i === 3 ? "correct" : "miss", 2); }} className="sweep flex min-h-12 w-full items-center gap-3 px-3 py-2 text-left"><span className="min-w-0 flex-1 break-words">{l}</span>
+  return <section aria-labelledby="demo" className="card p-5 md:p-6"><div className="flex items-center gap-4"><Buddy look={HOSTS["CYSA+"].look} mood={mood} size={96} name={HOSTS["CYSA+"].name} /><div className="min-w-0"><h2 id="demo" className="heading">Try one now</h2><p aria-live="polite">{demoSays(pick)}</p></div></div>
+    <ol aria-label="Sample log" className="mt-4 divide-y divide-line overflow-hidden rounded-xl border border-line font-mono text-sm">{LOG_LINES.map((l, i) => <li key={l}><button aria-pressed={pick === i} onClick={() => { setPick(i); play("lock"); play(i === 3 ? "correct" : "miss", 2); }} className="sweep flex min-h-12 w-full items-center gap-3 px-3 py-2 text-left"><span className="min-w-0 flex-1 break-words">{l}</span>
       {pick === i && <span className={`badge font-sans ${right ? "s-ok" : "s-due"}`}><Icon name={right ? "mastered" : "missed"} className="size-4" />{right ? "That's it" : "Look again"}</span>}</button></li>)}</ol></section>;
 }
 const Point = ({ icon, title, children }: { icon: IconName; title: string; children: React.ReactNode }) => <li className="flex gap-4"><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-tint text-primary"><Icon name={icon} /></span><div><h3 className="font-display text-xl font-bold">{title}</h3><p className="max-w-prose text-muted">{children}</p></div></li>;
 
-const SHORT: [IconName, string, string, string][] = [["log", "3 minutes", "Incidents", "A small case from a real shift. Read the evidence, decide what it shows, and see why the other answers fail."], ["cards", "2 minutes", "Refreshers", "A quick round on the ideas you mixed up, mostly the myths behind common wrong answers."], ["offline", "Any time", "No signal needed", "Lessons, questions and your progress are saved on your device. They sync when you reconnect."]];
-const DEAL: [IconName, string, string][] = [["book", "60 to 90 levels per exam", "Every level opens with a short lesson: the mental model, how it flows, the usual trap and one worked example. Two minutes, then you practice."], ["bolt", "Eight kinds of question", "Mark log lines, build commands, order steps, match pairs, fill in values, and more."], ["gate", "Checkpoints you can skip to", "Every fifth level is a Checkpoint. Pass it early and the levels before it are credited."], ["clock", "Memory that stays honest", "Leave a path too long and a short Retention Exam checks what stuck. You can lose one Checkpoint, never everything."]];
 /** The public intro. It says what the app is, shows it working, and is plain about what is not finished. */
 export default function Landing() {
   const { ready, member, user } = useAuth(); const path = usePath();

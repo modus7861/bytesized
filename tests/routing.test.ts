@@ -5,9 +5,9 @@ import { beforeEach, expect, test, vi } from "vitest";
 const store = new Map<string, string>(); const sent: unknown[] = []; let online = true;
 vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) });
 vi.stubGlobal("navigator", { get onLine() { return online; } });
-vi.mock("../src/lib/supabase", () => ({ sb: { auth: { updateUser: async (x: unknown) => { sent.push(x); return {}; } } } }));
+vi.mock("../packages/shared/app/supabase", () => ({ sb: { auth: { updateUser: async (x: unknown) => { sent.push(x); return {}; } } } }));
 const user = (meta: Record<string, unknown> = {}, id = "u1") => ({ id, user_metadata: meta }) as unknown as User;
-const load = async () => { vi.resetModules(); return { ...(await import("../src/lib/prefs")), ...(await import("../src/lib/onboarding")) }; };
+const load = async () => { vi.resetModules(); return { ...(await import("../packages/shared/app/prefs")), ...(await import("../packages/shared/app/onboarding")) }; };
 beforeEach(() => { store.clear(); sent.length = 0; online = true; });
 
 test("a guest gets the intro, whatever is saved on the device", async () => { const m = await load(); expect(m.entryFor(false, true, null)).toBe("/"); m.savePath("CC"); expect(m.entryFor(false, true, null)).toBe("/"); });
