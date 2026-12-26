@@ -66,7 +66,7 @@ export function useSession(cert: Cert, st: Study, asked: Asked, does: { play: (c
 }
 
 /** Everything the result screen says, and where it leads. */
-export function summary(cert: Cert, mode: Mode, n: number, results: Result[], end: End | null, total: number) {
+export function summary(mode: Mode, n: number, results: Result[], end: End | null, total: number) {
   const right = results.filter(r => r.ok).length; const of = results.length; const good = end ? end.pass : right >= of / 2; const missed = [...new Set(results.flatMap(r => r.missed))];
   const { before, after } = end ?? { before: newTrack(), after: newTrack() }; const skipped = after.cleared - before.cleared - 1; const done = after.cleared >= total; const again = `/play?mode=${mode === "checkpoint" ? "level" : mode}${n ? `&n=${n}` : ""}`;
   const [title, text, mood]: [string, string, Mood] = mode === "retention" ? (good ? ["You kept every level", `${right} of ${of}. All ${after.cleared} levels stay cleared and the clock starts over.`, "relieved"] : [`Back to level ${after.cleared}`, `${right} of ${of}, and 7 was the line. You go back one Checkpoint, from level ${before.cleared}. Your best scores and Almanac progress stay, and the next Checkpoint can bring the levels back in one go.`, "encouraging"])

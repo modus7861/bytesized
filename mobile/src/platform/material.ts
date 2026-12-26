@@ -123,3 +123,4 @@ export const stretch = (s: State, cert: Cert, n: number) => clusterOf(s.manifest
 export const useDownloads = () => useSyncExternalStore(watch, () => state, () => state);
 export const downloads = () => state;
 export type Downloads = State;
+export const closePacks = async () => (await db).close();

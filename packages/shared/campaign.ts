@@ -14,7 +14,7 @@ export function buildCampaign(p: Pointers, taught?: Set<string>): Campaign {
   const objectives = used.map(x => ({ ...x, share: x.d.weight / used.filter(y => y.d === x.d).length }));
   const total = Math.min(MAX_LEVELS, Math.max(MIN_LEVELS, Math.round((every.length * 3.2) / LEG) * LEG)); const room = total - total / LEG;
   const all = objectives.reduce((n, x) => n + x.share, 0); const want = objectives.map(x => (x.share / all) * room); const parts = want.map(w => Math.max(1, Math.floor(w)));
-  const order = want.map((w, i) => i).sort((a, b) => (want[b] - parts[b]) - (want[a] - parts[a]));
+  const order = want.map((_, i) => i).sort((a, b) => (want[b] - parts[b]) - (want[a] - parts[a]));
   for (let left = room - parts.reduce((a, b) => a + b, 0), i = 0; left !== 0; i++) { const k = order[left > 0 ? i % order.length : order.length - 1 - (i % order.length)]; if (left > 0) { parts[k]++; left--; } else if (parts[k] > 1) { parts[k]--; left++; } }
   const levels: Level[] = [];
   const push = (l: Omit<Level, "n" | "leg">) => { const n = levels.length + 1; levels.push({ ...l, n, leg: Math.ceil(n / LEG) }); };

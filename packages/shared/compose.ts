@@ -34,7 +34,6 @@ function others(lib: Library, e: Entry, n: number, r: Rand, near: Entry[] = []):
   for (const x of [...shuffle(near.filter(ok), r), ...shuffle(sibling, r), ...shuffle(lib.entries.filter(ok), r)]) { if (out.length === n) break; if (!seen.has(x.id)) { seen.add(x.id); out.push(x); } }
   return out;
 }
-const plain = (s: string) => s.replace(/\.$/, "");
 
 export const make = {
   map(lib: Library, c: Cert, e: Entry, r: Rand, near: Entry[], from: "situation" | "definition" = r() < 0.5 ? "situation" : "definition") {
