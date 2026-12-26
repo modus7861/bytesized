@@ -14,6 +14,21 @@ export function fits(typed: string, accept: string[]): boolean {
   const t = tidy(typed); if (!t) return false;
   return accept.some(a => { const x = tidy(a); return t === x || (x.length > 3 && /^[a-z][a-z0-9 -]*$/.test(x) && t.replace(/[ -]/g, "") === x.replace(/[ -]/g, "")); });
 }
+const bare = (s: string) => tidy(s).replace(/[ -]/g, "");
+/** How many letters were added, dropped, changed or swapped with a neighbour. */
+export function slips(a: string, b: string): number {
+  let two: number[] = [], one = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const row = [i]; for (let j = 1; j <= b.length; j++) { row[j] = Math.min(one[j] + 1, row[j - 1] + 1, one[j - 1] + Number(a[i - 1] !== b[j - 1])); if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) row[j] = Math.min(row[j], two[j - 2] + 1); } two = one; one = row; }
+  return one[b.length];
+}
+export const apart = (a: string, b: string) => slips(bare(a), bare(b));
+/** Knowing the word matters more than spelling it: one slip in a word of five letters, two from nine. Never in short tokens or numbers, never in the first letter, and never when the slip lands as near to another term. */
+export function nearly(typed: string, accept: string[], not: string[] = []): boolean {
+  const t = bare(typed);
+  return accept.some(a => { const x = bare(a); if (x.length < 5 || !/^[a-z]+$/.test(x) || !/^[a-z]+$/.test(t) || t[0] !== x[0]) return false; const n = slips(t, x); return n <= (x.length < 9 ? 1 : 2) && not.every(o => slips(t, bare(o)) > n); });
+}
+/** The exact wording, when an answer counted as right without matching it. */
+export const wording = (typed: string, accept: string[]): string | null => (accept.some(a => tidy(a) === tidy(typed)) ? null : accept[0]);
 export function isCorrect(s: ScenarioRow, a: Answer): boolean {
   switch (s.kind) {
     case "log": return same(a, s.payload.answers);
@@ -22,7 +37,7 @@ export function isCorrect(s: ScenarioRow, a: Answer): boolean {
     case "truth": return a.length === 1 && a[0] === Number(s.payload.answer);
     case "match": return a.length === s.payload.pairs.length && a.every((x, i) => x === i || s.payload.pairs[x as number]?.[1] === s.payload.pairs[i][1]);
     case "sequence": return a.length === s.payload.steps.length && a.every((x, i) => x === i);
-    case "fill": return fits(String(a[0] ?? ""), s.payload.accept);
+    case "fill": { const typed = String(a[0] ?? ""); return fits(typed, s.payload.accept) || nearly(typed, s.payload.accept, s.payload.not); }
     case "command": { const { tokens, answer, alternatives = [] } = s.payload; const words = a.map(i => tokens[i as number]); return [answer, ...alternatives].some(x => x.length === words.length && x.every((t, i) => t === words[i])); }
   }
 }

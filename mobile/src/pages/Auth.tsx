@@ -17,7 +17,7 @@ export default function Auth() { const came = useCame(); return <Form key={came.
 function Form() {
   const at = usePathname(); const { from } = useLocalSearchParams<{ from?: string }>(); const { user, ready, member } = useAuth(); const look = useAvatar(); const came = useCame(); const [first] = useState(came.error); useEffect(() => { if (first) settled(); }, [first]);
   const [link, setLink] = useState(false); const [show, setShow] = useState(false); const mode: Mode = at === "/signup" ? "signup" : link ? "link" : "signin"; const pwBox = useRef<Input>(null), pw2Box = useRef<Input>(null);
-  const { email, setEmail, pw, setPw, pw2, setPw2, name, setName, errs, checkEmail, busy, note, sentTo, cool, clear, submit, resend, forgot } = useAuthForm(mode, first); const back = from?.startsWith("/") ? from : null; // only ever a page of this app
+  const { email, setEmail, pw, setPw, pw2, setPw2, name, setName, errs, checkEmail, busy, note, sentTo, cool, clear, submit, resend, confirmed, forgot } = useAuthForm(mode, first); const back = from?.startsWith("/") ? from : null; // only ever a page of this app
   const asked = new URLSearchParams(back?.startsWith("/paths") ? back.split("?")[1] : "").get("cert") ?? intent(); const chosen = TRACKS.find(t => t.code === asked)?.name; const to = ready && user ? (came.recovery ? "/account" : back && !isFresh(user) ? back : homeFor(user)) : null;
   useEffect(() => { if (to) settled(); }, [to]);
   const waiting = (label: string) => <Screen at={at} top="public"><Page><ListSkeleton rows={2} label={label} /></Page></Screen>;
@@ -38,5 +38,5 @@ function Form() {
         <Btn disabled={busy} c="btn-primary w-full" onPress={() => void submit()}>{busy ? <Dots label={mode === "signin" ? "Signing you in" : mode === "signup" ? "Creating your account" : "Sending your link"} /> : mode === "signin" ? "Log in" : mode === "signup" ? "Sign up" : "Email me a link"}</Btn></V>
       {mode === "signin" && <V c="flex-row flex-wrap gap-x-6"><Link disabled={busy} onPress={() => void forgot()}>Forgot password?</Link><Link onPress={() => switchMode("link")}>Email me a link instead</Link></V>}
       {mode === "link" && <Link onPress={() => switchMode("signin")}>Use a password instead</Link>}{note && <Notice tone={note.kind === "err" ? "miss" : "ok"} alert={note.kind === "err"}>{note.text}</Notice>}
-      {!!sentTo && <Btn disabled={cool > 0 || busy} onPress={() => void resend()}>{cool > 0 ? `Resend in ${cool}s` : "Resend email"}</Btn>}</V></Page></Screen>;
+      {confirmed && <Btn disabled={busy} c="btn-primary" onPress={() => void confirmed()}>I tapped the link</Btn>}{!!sentTo && <Btn disabled={cool > 0 || busy} onPress={() => void resend()}>{cool > 0 ? `Resend in ${cool}s` : "Resend email"}</Btn>}</V></Page></Screen>;
 }

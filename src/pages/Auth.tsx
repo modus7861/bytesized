@@ -16,7 +16,7 @@ export default function Auth() {
   const { user, ready, member } = useAuth(); const look = useAvatar(); const loc = useLocation(); const nav = useNavigate();
   const back = (loc.state as { from?: { pathname: string; search?: string } } | null)?.from; const [came] = useState({ ...arrival }); useEffect(() => { Object.assign(arrival, { fromEmail: false, recovery: false, error: "" }); }, []);
   const [link, setLink] = useState(false); const [show, setShow] = useState(false); const mode: Mode = loc.pathname === "/signup" ? "signup" : link ? "link" : "signin"; // the address decides, so Back and Forward work and nothing typed is lost
-  const { email, setEmail, pw, setPw, pw2, setPw2, name, setName, errs, checkEmail, busy, note, sentTo, cool, clear, submit, resend, forgot } = useAuthForm(mode, came.error);
+  const { email, setEmail, pw, setPw, pw2, setPw2, name, setName, errs, checkEmail, busy, note, sentTo, cool, clear, submit, resend, confirmed, forgot } = useAuthForm(mode, came.error);
   const asked = new URLSearchParams(back?.pathname === "/paths" ? back.search : "").get("cert") ?? intent(); const chosen = TRACKS.find(t => t.code === asked)?.name;
   if (ready && user) return <Navigate to={came.recovery ? "/account" : back && !isFresh(user) ? `${back.pathname}${back.search ?? ""}` : homeFor(user)} replace />; // back to the page that asked, straight to study, or on to choosing a path
   if (!ready && (came.fromEmail || member && !entryFor(member, ready, user))) return <main className="page"><ListSkeleton rows={2} label="Signing you in" /></main>;
@@ -44,6 +44,7 @@ export default function Auth() {
         <button type="button" className="link" onClick={() => switchMode("link")}>Email me a link instead</button></div>}
       {mode === "link" && <button type="button" className="link" onClick={() => switchMode("signin")}>Use a password instead</button>}
       {note && <Notice tone={note.kind === "err" ? "miss" : "ok"} alert={note.kind === "err"}>{note.text}</Notice>}
+      {confirmed && <button type="button" disabled={busy} className="btn btn-primary" onClick={() => void confirmed()}>I tapped the link</button>}
       {sentTo && <button type="button" disabled={cool > 0 || busy} className={"btn"} onClick={resend}>{cool > 0 ? `Resend in ${cool}s` : "Resend email"}</button>}
     </section></main>;
 }

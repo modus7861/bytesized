@@ -15,7 +15,7 @@ export type TruthP = Base & { claim: string; answer: boolean };
 /** Steps are stored in the right order. */
 export type SequenceP = Base & { steps: string[] };
 /** `___` in the text marks the blank. */
-export type FillP = Base & { text: string; accept: string[]; hint?: string };
+export type FillP = Base & { text: string; accept: string[]; hint?: string; /** Other terms spelled almost the same, which a spelling slip must never be taken for. */ not?: string[] };
 export type Payloads = { policy: PolicyP; log: LogP; command: CommandP; match: MatchP; map: MapP; truth: TruthP; sequence: SequenceP; fill: FillP };
 type Common = { id: string; slug: string; cert_code: Cert; title: string; status: string; reviewed_by?: string | null; reviewed_at?: string | null; version?: number };
 export type ScenarioRow = { [K in Kind]: Common & { kind: K; payload: Payloads[K] } }[Kind];

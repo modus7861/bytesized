@@ -61,7 +61,7 @@ Between `ask` and `why`, by type:
 | `map` | `clue:`, `from: situation` or `definition`, then options as in `policy` |
 | `truth` | `claim:` and `answer: myth` or `reality` |
 | `sequence` | `1.` `2.` `3.` in the right order |
-| `fill` | `text:` with `___` once, `accept: one; another`, `hint:` optional |
+| `fill` | `text:` with `___` once, `accept: one; another`, `hint:` optional. The app draws one blank per letter of the first accepted answer and sometimes fills in a few letters |
 
 ## Sources
 

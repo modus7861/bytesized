@@ -40,8 +40,8 @@
     "native": [
       "mobile/src/parts/Drills.tsx"
     ],
-    "web": "ad73ce3c426d12c4",
-    "phone": "8174ea6dfd2f3c95"
+    "web": "051e27153332e5f7",
+    "phone": "67012a47d26d6145"
   },
   "src/components/ErrorBoundary.tsx": {
     "native": [
@@ -278,8 +278,8 @@
     "native": [
       "mobile/src/pages/Auth.tsx"
     ],
-    "web": "a0f90d698034d69c",
-    "phone": "20f01b973b6761b8"
+    "web": "a42d3734f04e1a04",
+    "phone": "31ede524e5518680"
   },
   "src/pages/CharacterPage.tsx": {
     "native": [

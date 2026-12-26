@@ -66,3 +66,7 @@ To change the words, edit `scripts/emails.mjs` and run `npm run emails`.
 ## If the link opens a browser
 
 Android decides when the app is installed. On the phone open Settings, Apps, ByteSized, Set as default, and see that Open supported links is on and `bytesized-alpha.vercel.app` is listed. If it is not, reinstall after the merge. Until then the page's Open the ByteSized app button does the same job.
+
+## When the link opens the wrong page
+
+The link confirms the email on the server before it redirects. If the Site URL is not set, the redirect goes to `localhost:3000`, which opens nothing. The sign-up page covers this: while it waits it asks every five seconds, and again on return, whether the email is confirmed, then signs in with what was typed there. Tapping Sign up again with the same password also signs in. This is a safety net. The link itself can only open ByteSized once the Site URL and redirect URLs are set.

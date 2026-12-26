@@ -1,6 +1,6 @@
 import { idOf, keyOf, LEG, type Campaign, type Level } from "./campaign";
 import { LETTER, letterOf, type Entry, type EntryKind, type Lesson } from "./study";
-import { isCorrect, type Answer } from "./grade";
+import { apart, isCorrect, type Answer } from "./grade";
 import { midSentence, midTerm } from "./text";
 import { KINDS, type Cert, type Kind, type ScenarioRow } from "./types";
 import { breaches, tagsFor, TRACK_OF } from "./vendor";
@@ -52,7 +52,8 @@ export const make = {
   },
   fill(lib: Library, c: Cert, e: Entry) {
     if (e.term.split(/[ -]/).length > 2 || e.term.length > 22) return null; const letters = e.term.replace(/[^A-Za-z0-9]/g, "").length;
-    return row(c, lib, "fill", e.id, "Name it from memory", [e.id], { prompt: "Type the term that fits this definition.", text: `___: ${midSentence(e.is)}`, accept: [e.term], hint: `Starts with ${e.term[0].toUpperCase()}, ${letters} characters`, explanation: `${e.term}: ${e.is}` });
+    const not = lib.entries.filter(x => x.id !== e.id && /^[a-z -]{5,}$/i.test(e.term) && x.term[0].toLowerCase() === e.term[0].toLowerCase() && Math.abs(x.term.length - e.term.length) < 5 && apart(x.term, e.term) < 5).map(x => x.term);
+    return row(c, lib, "fill", e.id, "Name it from memory", [e.id], { prompt: "Type the term that fits this definition.", text: `___: ${midSentence(e.is)}`, accept: [e.term], ...(not.length ? { not } : {}), hint: `Starts with ${e.term[0].toUpperCase()}, ${letters} characters`, explanation: `${e.term}: ${e.is}` });
   },
   sequence(lib: Library, c: Cert, l: Lesson | undefined) {
     if (!l?.ordered || l.flow.length < 4) return null;

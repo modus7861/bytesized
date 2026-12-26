@@ -5,7 +5,8 @@ import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, { type SharedValue, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { seeded, shuffle } from "@bytesized/shared/compose";
-import { isCorrect, type Answer } from "@bytesized/shared/grade";
+import { blanks, spoken } from "@bytesized/shared/clue";
+import { isCorrect, wording, type Answer } from "@bytesized/shared/grade";
 import type { CommandP, FillP, LogP, MatchP, ScenarioRow, SequenceP } from "@bytesized/shared/types";
 import { Btn, Field, Grid, Icon, type IconName, Link, Press, Reveal, Row, type Seat, T, V } from "~/ui/kit";
 import { Badge } from "./Status";
@@ -102,9 +103,10 @@ function SequenceDrill({ p, value, locked, onChange }: Props<SequenceP>) {
 
 function FillDrill({ p, value, locked, ok, onChange }: Props<FillP> & { ok: boolean }) {
   const memory = useContext(DrillMemory); const [hint, setHint] = useState(!!memory.hint); const [a, b] = p.text.split("___"); const typed = String(value[0] ?? "");
-  const blank: ReactNode = <T c={`font-bold underline ${locked ? (ok ? "text-ok" : "text-miss") : "text-primary"}`}>{typed ? ` ${typed} ` : "\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0"}</T>;
-  return <V c="gap-4"><V c="card p-5 font-mono"><T c="leading-relaxed">{a}{blank}{b}</T></V>
-    {locked ? <V c="flex-row flex-wrap items-center gap-3"><Mark k={ok ? "hit" : "wrong"} />{!ok && <T>Answer: <T c="font-mono font-bold text-ok">{p.accept[0]}</T></T>}</V>
+  const blank: ReactNode = <T c={`font-bold underline ${locked ? (ok ? "text-ok" : "text-miss") : "text-primary"}`}>{typed ? ` ${typed} ` : "\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0"}</T>; const words = locked ? [] : blanks(p.accept[0], memory.seed, typed, hint); const exact = locked && ok ? wording(typed, p.accept) : null;
+  const gaps: ReactNode = <T c="font-bold">{words.map((x, i) => <T key={i}>{i > 0 && " \u00a0 "}{x.map((c, k) => <T key={k} c={c.as === "typed" ? "text-primary" : c.as === "blank" ? "text-muted" : ""}>{k > 0 && "\u00a0"}{c.ch}</T>)}</T>)}</T>;
+  return <V c="gap-4"><V c="card p-5 font-mono"><T c="leading-relaxed" accessibilityLabel={words.length ? `${a}${spoken(words)}${b}` : undefined}>{a}{words.length ? gaps : blank}{b}</T></V>
+    {locked ? <V c="flex-row flex-wrap items-center gap-3"><Mark k={ok ? "hit" : "wrong"} />{!ok && <T>Answer: <T c="font-mono font-bold text-ok">{p.accept[0]}</T></T>}{!!exact && <T>Exact wording: <T c="font-mono font-bold text-ok">{exact}</T></T>}</V>
       : <V c="gap-2"><T c="font-bold">Your answer</T><Field accessibilityLabel="Your answer" c="font-mono" autoComplete="off" autoCapitalize="none" autoCorrect={false} spellCheck={false} maxLength={80} returnKeyType="done" value={typed} onChangeText={t => onChange?.(t ? [t] : [])} />
         {!!p.hint && (hint ? <Reveal><T c="text-muted">{p.hint}</T></Reveal> : <Link onPress={() => { setHint(true); memory.onHint?.(); }}>Give me a hint</Link>)}</V>}</V>;
 }
