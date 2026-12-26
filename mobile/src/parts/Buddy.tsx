@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
-import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import { GestureDetector, useExclusiveGestures, usePanGesture, useTapGesture } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import type { Avatar } from "@bytesized/shared/avatar";
@@ -18,8 +18,8 @@ export default function Buddy({ look, mood = "idle", size, name, chatty = true, 
   const react = (ms: number) => { setState("react"); clearTimeout(t.current); t.current = setTimeout(() => setState("rest"), ms); };
   const tap = () => { tick(); voice(look.kind); if ((n + 1) % TRICKS.length === 0) play("mastered"); setThrown(false); setN(n + 1); react(2200); };
   const grab = () => { setState("held"); play("grab"); }; const letGo = () => { play("boing"); tick(); setThrown(true); react(900); };
-  const pan = Gesture.Pan().activeOffsetX([-10, 10]).failOffsetY([-24, 24]).onStart(() => { scheduleOnRN(grab); }).onUpdate(e => { const k = 46 / (46 + Math.hypot(e.translationX, e.translationY) * 0.35); x.value = e.translationX * k; y.value = e.translationY * k; }).onFinalize((_, ok) => { x.value = withSpring(0, { damping: 9, stiffness: 180 }); y.value = withSpring(0, { damping: 9, stiffness: 180 }); if (ok) scheduleOnRN(letGo); });
-  const touch = Gesture.Exclusive(pan, Gesture.Tap().maxDistance(12).onEnd((_, ok) => { if (ok) scheduleOnRN(tap); }));
+  const pan = usePanGesture({ activeOffsetX: [-10, 10], failOffsetY: [-24, 24], onActivate: () => { "worklet"; scheduleOnRN(grab); }, onUpdate: e => { "worklet"; const k = 46 / (46 + Math.hypot(e.translationX, e.translationY) * 0.35); x.value = e.translationX * k; y.value = e.translationY * k; }, onDeactivate: () => { "worklet"; x.value = withSpring(0, { damping: 9, stiffness: 180 }); y.value = withSpring(0, { damping: 9, stiffness: 180 }); scheduleOnRN(letGo); } });
+  const poke = useTapGesture({ maxDistance: 12, onDeactivate: e => { "worklet"; if (!e.canceled) scheduleOnRN(tap); } }); const touch = useExclusiveGestures(pan, poke);
   const pull = useAnimatedStyle(() => { const s = Math.min(0.22, Math.hypot(x.value, y.value) / 400); return { transform: [{ translateX: x.value }, { translateY: y.value }, { rotate: `${x.value / 8}deg` }, { scaleX: 1 - s / 2 }, { scaleY: 1 + s }] }; });
   const shown: Mood = state === "held" ? "surprised" : state === "react" ? (thrown ? "relieved" : face ?? mood) : mood;
   return <View style={{ width: size, height: size, flexShrink: 0 }}>

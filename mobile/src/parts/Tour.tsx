@@ -46,7 +46,7 @@ export default function Tour({ at }: { at: string }) {
     void (async () => {
       const began = Date.now(); const find = async () => { for (const r of spotsOf(s.to, target)) { const b = r.current && await box(r.current); if (b) return b; } return null; }; let t: Box | null = null; let before: Box | null = null;
       while (on && Date.now() - began < GIVE_UP) { t = await find(); if (t && before && gap(t, before) < 2) break; before = t; await wait(60); } if (!on) return; if (!t) return aim(null, GLIDE);
-      const list = listOf(s.to); const area = vh - safe.bottom; const by = list ? scrollFor({ ...t, y: t.y - safe.top }, area - safe.top, sizeNow.current.h) : null;
+      const list = listOf(s.to); const area = vh - safe.bottom; const view = list?.list.current ? await box(list.list.current as unknown as Seat) : null; const above = view?.y ?? safe.top; const by = list ? scrollFor({ ...t, y: t.y - above }, area - above, sizeNow.current.h) : null; // the bars over the page stay put, so only what lies under them counts
       if (list && by !== null && target !== "sync") { list.list.current?.scrollTo({ y: Math.max(0, list.y() + by), animated: false }); await wait(80); t = await find() ?? t; } if (!on) return;
       aim(t, GLIDE); play("beam"); setSparks(n => n + 1); // from here it only follows its target if the page moves under it
       while (on) { await wait(250); const now = await find(); if (on && now && goal.current && gap(lit(now, vw, area, sizeNow.current), goal.current) > 2) aim(now, { ...GLIDE, duration: 180 }); }

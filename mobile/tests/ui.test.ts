@@ -9,6 +9,7 @@ const files = (dir: string): string[] => readdirSync(dir).flatMap(f => { const p
 const src = files(join(__dirname, "../src")); const css = readFileSync(join(__dirname, "../../src/index.css"), "utf8");
 /** Every word inside the class strings of a file. Pieces of a template are read one by one. */
 const classes = (text: string) => { const out = new Set<string>(); const words = (s: string) => s.split(/\s+/).forEach(w => w && out.add(w));
+  text = text.replace(/[!=]==? "[^"]*"/g, ""); // what is compared is not a class
   for (const m of text.matchAll(/\b(?:c|tone|side|color)="([^"]*)"/g)) words(m[1]);
   for (const m of text.matchAll(/\bc=\{`((?:[^`\\]|\\.)*)`\}/g)) { words(m[1].replace(/\$\{[^}]*\}/g, x => (/^\$\{[\w.[\]()]+\}$/.test(x) ? "\u0000" : ` ${[...x.matchAll(/"([^"]*)"/g)].map(q => q[1]).join(" ")} `)).split(/\s+/).filter(w => !w.includes("\u0000")).join(" ")); }
   for (const m of text.matchAll(/\bc=\{([^`{}]*\?[^`{}]*)\}/g)) for (const q of m[1].matchAll(/[?:]\s*"([^"]*)"/g)) words(q[1]); return out; };

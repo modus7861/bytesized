@@ -23,7 +23,7 @@ const config: ExpoConfig = {
     ["expo-audio", { microphonePermission: false, recordAudioAndroid: false }],
     ["expo-media-library", { photosPermission: false, savePhotosPermission: "ByteSized saves your progress image to your photos when you ask it to.", granularPermissions: [] }],
   ],
-  experiments: { typedRoutes: false },
+  experiments: { typedRoutes: false, tsconfigPaths: false },
   runtimeVersion: { policy: "fingerprint" },
   updates: { ...(eas.projectId ? { url: `https://u.expo.dev/${eas.projectId}` } : {}), checkAutomatically: "ON_LOAD", fallbackToCacheTimeout: 0 },
   extra: { supabaseUrl: url, supabaseKey: key, accountRequired: live.accountRequired, packsUrl: process.env.EXPO_PUBLIC_PACKS_URL || "https://bytesized-alpha.vercel.app/packs/", ...(eas.projectId ? { eas: { projectId: eas.projectId } } : {}) },

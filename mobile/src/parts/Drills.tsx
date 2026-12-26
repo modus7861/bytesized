@@ -1,6 +1,6 @@
 import { createContext, type ReactNode, useContext, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { type LayoutChangeEvent, View } from "react-native";
-import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, { type SharedValue, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { seeded, shuffle } from "@bytesized/shared/compose";
@@ -14,7 +14,7 @@ import { Badge } from "./Status";
 type Props<P> = { p: P; value: Answer; locked: boolean; onChange?: (a: Answer) => void };
 const MARKS = { hit: ["Correct", "mastered", "s-ok"], gap: ["Missed", "missed", "s-due"], wrong: ["Not this", "close", "s-miss"] } as const satisfies Record<string, readonly [string, IconName, string]>;
 type MarkKind = keyof typeof MARKS;
-const Mark = ({ k }: { k: MarkKind }) => { const [label, icon, tone] = MARKS[k]; return <Reveal kind="settle"><Badge tone={tone} icon={icon} c="font-sans self-center">{label}</Badge></Reveal>; };
+const Mark = ({ k, left }: { k: MarkKind; left?: boolean }) => { const [label, icon, tone] = MARKS[k]; return <Reveal kind="settle" c={left ? "self-start" : ""}><Badge tone={tone} icon={icon} c="font-sans self-center">{label}</Badge></Reveal>; };
 
 /** What a drill remembers beside the answer. The seed keeps every shuffled list in the same order when a learner comes back. */
 export type Memory = { seed: string; hint?: boolean; onHint?: () => void };
@@ -26,7 +26,7 @@ function LogDrill({ p, value, locked, onChange }: Props<LogP>) {
   return <V accessibilityLabel="Log lines" c="card overflow-hidden font-mono text-sm">{p.lines.map((l, i) => {
     const on = value.includes(i); const key = p.answers.includes(i); const mark: MarkKind | null = !locked ? null : on && key ? "hit" : key ? "gap" : on ? "wrong" : null; const rule = i ? "border-t border-line" : "";
     const text = <><T accessible={false} c="w-5 text-right text-muted">{i + 1}</T><T c="flex-1">{l}</T></>;
-    return locked ? <V key={i} c={`gap-1 px-3 py-2.5 ${rule} ${mark ? "" : "text-muted"}`}><V c="flex-row items-start gap-3">{text}</V>{mark && <V c="pl-8"><Mark k={mark} /></V>}{!!p.why?.[i] && <T c="pl-8 font-sans text-muted">{p.why[i]}</T>}</V>
+    return locked ? <V key={i} c={`gap-1 px-3 py-2.5 ${rule} ${mark ? "" : "text-muted"}`}><V c="flex-row items-start gap-3">{text}</V>{mark && <V c="pl-8"><Mark k={mark} left /></V>}{!!p.why?.[i] && <T c="pl-8 font-sans text-muted">{p.why[i]}</T>}</V>
       : <Press still key={i} accessibilityState={{ selected: on }} onPress={() => onChange?.(on ? value.filter(x => x !== i) : [...value, i])} c={`min-h-12 flex-row items-start gap-3 px-3 py-3 ${rule} ${on ? "bg-tint text-ink" : ""}`}>{text}{on && <Icon name="mastered" c="size-5 text-primary" />}</Press>; })}</V>;
 }
 
@@ -34,24 +34,24 @@ type Box = { x: number; y: number; w: number; h: number };
 const boxOf = (s: Seat | null) => new Promise<Box | null>(done => s ? s.measureInWindow((x, y, w, h) => done({ x, y, w, h })) : done(null));
 /** A part that can be tapped, or held for a moment and then dragged. The short hold keeps the page free to scroll. */
 function Chip({ i, text, verb, onTap, held, onGrab, onDrop, at, keep }: { i: number; text: string; verb: "Add" | "Remove"; onTap: () => void; held: boolean; onGrab: (i: number) => void; onDrop: (i: number, x: number, y: number, ok: boolean) => void; at: { x: SharedValue<number>; y: SharedValue<number> }; keep: (i: number, s: Seat | null) => void }) {
-  const drag = Gesture.Pan().activateAfterLongPress(160).onStart(e => { at.x.value = e.absoluteX; at.y.value = e.absoluteY; scheduleOnRN(onGrab, i); }).onUpdate(e => { at.x.value = e.absoluteX; at.y.value = e.absoluteY; }).onFinalize((e, ok) => { scheduleOnRN(onDrop, i, e.absoluteX, e.absoluteY, ok); });
+  const { x, y } = at; const drag = usePanGesture({ activateAfterLongPress: 160, onActivate: e => { "worklet"; x.value = e.absoluteX; y.value = e.absoluteY; scheduleOnRN(onGrab, i); }, onUpdate: e => { "worklet"; x.value = e.absoluteX; y.value = e.absoluteY; }, onDeactivate: e => { "worklet"; scheduleOnRN(onDrop, i, e.absoluteX, e.absoluteY, !e.canceled); } });
   return <GestureDetector gesture={drag}><View ref={s => keep(i, s)} collapsable={false} style={{ maxWidth: "100%", opacity: held ? 0.4 : 1 }}><Press accessibilityLabel={`${verb} ${text}`} onPress={onTap} c={`token ${verb === "Remove" ? "on" : ""}`}><T style={{ flexShrink: 1 }}>{text}</T></Press></View></GestureDetector>;
 }
 /** Parts are tapped or dragged into place. The answer holds positions, so repeated parts work. */
 function CommandDrill({ p, value, locked, onChange }: Props<CommandP>) {
-  const order = useShuffled(p.tokens.length); const [held, setHeld] = useState<number | null>(null); const zone = useRef<Seat>(null); const area = useRef<Seat>(null); const chips = useRef(new Map<number, Seat>()); const x = useSharedValue(0), y = useSharedValue(0), ox = useSharedValue(0), oy = useSharedValue(0); const now = useRef(value); now.current = value; const holding = useRef(false);
+  const order = useShuffled(p.tokens.length); const [held, setHeld] = useState<number | null>(null); const zone = useRef<Seat>(null); const area = useRef<Seat>(null); const chips = useRef(new Map<number, Seat>()); const x = useSharedValue(0), y = useSharedValue(0), ox = useSharedValue(0), oy = useSharedValue(0); const now = useRef(value); now.current = value; const holding = useRef(false); const dropped = useRef(0);
   const float = useAnimatedStyle(() => ({ transform: [{ translateX: x.value - ox.value - 30 }, { translateY: y.value - oy.value - 68 }] }));
   if (locked) {
     const words = value.map(i => p.tokens[i as number]).join(" "); const ok = [p.answer, ...(p.alternatives ?? [])].some(a => a.join(" ") === words);
-    const line = (text: string, k: MarkKind) => <V c="card gap-2 p-3 font-mono"><T>{text}</T><Mark k={k} /></V>; return <V c="gap-2">{line(words, ok ? "hit" : "wrong")}{!ok && line(p.answer.join(" "), "hit")}</V>;
+    const line = (text: string, k: MarkKind) => <V c="card gap-2 p-3 font-mono"><T>{text}</T><Mark k={k} left /></V>; return <V c="gap-2">{line(words, ok ? "hit" : "wrong")}{!ok && line(p.answer.join(" "), "hit")}</V>;
   }
   const set = (a: Answer) => onChange?.(a); const keep = (i: number, s: Seat | null) => { if (s) chips.current.set(i, s); else chips.current.delete(i); };
   const grab = (i: number) => { holding.current = true; void boxOf(area.current).then(b => { if (!b || !holding.current) return; ox.value = b.x; oy.value = b.y; setHeld(i); tick(); }); };
-  const drop = (i: number, px: number, py: number, ok: boolean) => { if (!holding.current) return; holding.current = false; setHeld(null); if (!ok) return; void (async () => {
+  const drop = (i: number, px: number, py: number, ok: boolean) => { if (!holding.current) return; holding.current = false; dropped.current = Date.now(); setHeld(null); if (!ok) return; void (async () => {
     const z = await boxOf(zone.current); if (!z) return; const v = now.current; const rest = v.filter(k => k !== i); if (px < z.x || px > z.x + z.w || py < z.y - 12 || py > z.y + z.h + 12) { if (rest.length !== v.length) set(rest); return; }
     const boxes = await Promise.all(rest.map(k => boxOf(chips.current.get(k as number) ?? null))); let at = boxes.findIndex(b => b && (py < b.y || (py <= b.y + b.h && px < b.x + b.w / 2))); if (at < 0) at = rest.length; tick(); set([...rest.slice(0, at), i, ...rest.slice(at)]);
   })(); };
-  const chip = (i: number, verb: "Add" | "Remove", tap: () => void) => <Chip key={`${verb}${i}`} i={i} text={p.tokens[i]} verb={verb} onTap={tap} held={held === i} onGrab={grab} onDrop={drop} at={{ x, y }} keep={keep} />;
+  const chip = (i: number, verb: "Add" | "Remove", tap: () => void) => <Chip key={`${verb}${i}`} i={i} text={p.tokens[i]} verb={verb} onTap={() => { if (!holding.current && Date.now() - dropped.current > 80) tap(); }} held={held === i} onGrab={grab} onDrop={drop} at={{ x, y }} keep={keep} />;
   return <V ref={area} collapsable={false} c="gap-4 font-mono"><V ref={zone} collapsable={false} accessibilityLabel="Your answer" c={`card min-h-[72px] flex-row flex-wrap items-center gap-2 p-3 ${held !== null ? "on" : ""}`}>{value.map(i => chip(i as number, "Remove", () => set(value.filter(k => k !== i))))}{!value.length && <T c="font-sans text-muted">Parts go here, in order</T>}</V>
     <V accessibilityLabel="Available parts" c="flex-row flex-wrap gap-2">{order.filter(i => !value.includes(i)).map(i => chip(i, "Add", () => set([...value, i])))}</V>
     {held !== null && <Animated.View pointerEvents="none" style={[{ position: "absolute", left: 0, top: 0, zIndex: 30 }, float]}><V c="token on"><T>{p.tokens[held]}</T></V></Animated.View>}</V>;
@@ -85,8 +85,8 @@ const GAP = 8; type Lift = { from: SharedValue<number>; to: SharedValue<number>;
 /** One step. While one is held, the others slide out of its way on the UI thread, and the order itself changes once, on release. */
 function Step({ i, n, text, lift, swap }: { i: number; n: number; text: string; lift: Lift; swap: (from: number, to: number) => void }) {
   const { from, to, dy, boxes } = lift; const [held, setHeld] = useState(false); const grab = (v: boolean) => { setHeld(v); if (v) tick(); };
-  const drag = Gesture.Pan().minDistance(4).onStart(() => { from.value = i; to.value = i; dy.value = 0; scheduleOnRN(grab, true); }).onUpdate(e => { const b = boxes.value; if (!b[i]) return; dy.value = e.translationY; const mid = b[i].y + b[i].h / 2 + e.translationY; let t = i; for (let k = 0; k < b.length; k++) if (b[k]) { if (k > i && mid > b[k].y + b[k].h / 2) t = k; if (k < i && t === i && mid < b[k].y + b[k].h / 2) t = k; } to.value = t; })
-    .onFinalize(() => { if (from.value !== i) return; const t = to.value; scheduleOnRN(grab, false); if (t === i) { dy.value = withTiming(0, { duration: 120 }); from.value = -1; } else scheduleOnRN(swap, i, t); });
+  const drag = usePanGesture({ minDistance: 4, onActivate: () => { "worklet"; from.value = i; to.value = i; dy.value = 0; scheduleOnRN(grab, true); }, onUpdate: e => { "worklet"; const b = boxes.value; if (!b[i]) return; dy.value = e.translationY; const mid = b[i].y + b[i].h / 2 + e.translationY; let t = i; for (let k = 0; k < b.length; k++) if (b[k]) { if (k > i && mid > b[k].y + b[k].h / 2) t = k; if (k < i && t === i && mid < b[k].y + b[k].h / 2) t = k; } to.value = t; },
+    onDeactivate: () => { "worklet"; if (from.value !== i) return; const t = to.value; scheduleOnRN(grab, false); if (t === i) { dy.value = withTiming(0, { duration: 120 }); from.value = -1; } else scheduleOnRN(swap, i, t); } });
   const style = useAnimatedStyle(() => { const f = from.value, t = to.value; if (f < 0) return { transform: [{ translateY: 0 }], zIndex: 0 }; if (i === f) return { transform: [{ translateY: dy.value }], zIndex: 5 }; const step = (boxes.value[f]?.h ?? 0) + GAP; return { transform: [{ translateY: withTiming(i > f && i <= t ? -step : i < f && i >= t ? step : 0, { duration: 140 }) }], zIndex: 0 }; });
   const measure = (e: LayoutChangeEvent) => { const { y, height: h } = e.nativeEvent.layout; boxes.modify(b => { "worklet"; b[i] = { y, h }; return b; }); }; const arrow = (d: -1 | 1) => <Press accessibilityLabel={`Move ${d < 0 ? "up" : "down"}: ${text}`} disabled={d < 0 ? i === 0 : i === n - 1} onPress={() => swap(i, i + d)} c={`size-11 items-center justify-center rounded-lg ${(d < 0 ? i === 0 : i === n - 1) ? "opacity-30" : ""}`}><Icon name={d < 0 ? "up" : "down"} c="size-5" /></Press>;
   return <Animated.View onLayout={measure} style={style}><V c={`card flex-row items-center gap-2 py-1 pl-1 pr-2 ${held ? "on" : ""}`}><GestureDetector gesture={drag}><V accessible={false} collapsable={false} c="h-12 w-9 items-center justify-center text-muted"><Icon name="grip" /></V></GestureDetector><T c="w-5 text-center font-display text-xl font-bold">{i + 1}</T><T c="flex-1 py-2">{text}</T>{arrow(-1)}{arrow(1)}</V></Animated.View>;
