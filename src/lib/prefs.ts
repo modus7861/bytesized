@@ -3,6 +3,7 @@ import type { User } from "@supabase/supabase-js";
 import { decodeAvatar, DEFAULT_AVATAR, encodeAvatar, type Avatar } from "../../shared/avatar";
 import { decodeMix, DEFAULT_MIX, encodeMix, isCert, type Mix, pickPref, PREF_OK, type Pref, type PrefKey } from "../../shared/prefs";
 import type { Cert } from "../../shared/types";
+import { forgetOnboarding, isFresh } from "./onboarding";
 import { sb } from "./supabase";
 
 // The device copy is what the app uses. The account copy lives in the sign-in metadata, so it needs no table of its own.
@@ -18,7 +19,7 @@ function store(k: PrefKey, v: Pref | null) {
   subs.forEach(f => f());
 }
 const watch = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
-const calm = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const calm = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** On unless the learner said otherwise, or their device asks for less motion. */
 export const soundOn = () => (saved.sound ? saved.sound.value === "on" : !calm());
 /** The one path being studied. A single value, so two can never be active at once. */
@@ -28,7 +29,7 @@ export const useMix = () => useSyncExternalStore(watch, mixNow);
 export const useAvatar = () => useSyncExternalStore(watch, () => avatar);
 export const useSound = () => useSyncExternalStore(watch, soundOn);
 export const usePath = () => useSyncExternalStore(watch, activePath);
-export const forgetPrefs = () => { KEYS.forEach(k => store(k, null)); try { localStorage.removeItem("bs:cert"); } catch { /* storage blocked */ } };
+export const forgetPrefs = () => { KEYS.forEach(k => store(k, null)); forgetOnboarding(); try { localStorage.removeItem("bs:cert"); } catch { /* storage blocked */ } };
 
 let uid: string | null = null; // whose session is open, so a choice is saved under the right account
 async function upload(keys: PrefKey[]) {
@@ -52,8 +53,10 @@ export function syncPrefs(user: User) {
   if (send.length && navigator.onLine) void upload(send);
 }
 export const endPrefsSession = () => { uid = null; };
-/** Where a learner goes after signing in: straight to study, or to choose a path first. */
-export const homeFor = (user: User) => (activePath() && saved.path?.owner !== undefined && (saved.path!.owner === null || saved.path!.owner === user.id)) || (!saved.path && isCert(user.user_metadata?.path)) ? "/home" : "/paths";
+/** Where a learner goes after signing in: a new account to its welcome, everyone else straight to study, or to choose a path first. */
+export const homeFor = (user: User) => isFresh(user) ? "/welcome" : (activePath() && saved.path?.owner !== undefined && (saved.path!.owner === null || saved.path!.owner === user.id)) || (!saved.path && isCert(user.user_metadata?.path)) ? "/home" : "/paths";
+/** The front door for someone this device remembers. Null means wait a moment: the session is still being checked and nothing saved here answers it. */
+export const entryFor = (member: boolean, ready: boolean, user: User | null): string | null => !member ? "/" : user ? homeFor(user) : activePath() ? "/home" : ready || !navigator.onLine ? "/paths" : null;
 
 // The theme stays on the device: a phone and a desktop can differ. index.html applies it before the first paint.
 export type Theme = "dark" | "light";

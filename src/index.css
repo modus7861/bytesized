@@ -107,13 +107,40 @@
   .lift { transition: transform var(--base) var(--ease); } .lift:hover { transform: translateY(-3px); }
 }
 
+/* Loading. A signal runs along a small network, over a skeleton shaped like the page to come. */
+.signal { display: inline-flex; align-items: center; gap: .75rem; font-size: .875rem; font-weight: 700; }
+.signal svg { overflow: visible; flex: none; } .signal .node { fill: rgb(var(--signal)); transform-box: fill-box; transform-origin: center; animation: node 1.5s var(--ease) infinite; }
+.signal-dot { fill: rgb(var(--phosphor)); animation: signal 1.5s linear infinite; }
+.signal-seat { position: absolute; inset: 0; display: grid; place-items: start center; padding-top: min(8rem, 30%); pointer-events: none; animation: fade var(--base) linear 200ms both; }
+.signal-seat .signal, .signal-card { @apply rounded-xl border border-line bg-raised px-4 py-3 text-ink; box-shadow: 0 10px 30px rgb(5 9 13 / .3); }
+.dots { display: inline-flex; gap: 4px; } .dots i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: blip 900ms ease-in-out infinite; } .dots i:nth-child(2) { animation-delay: 150ms; } .dots i:nth-child(3) { animation-delay: 300ms; }
+
+/* The guided tour: a dim, blurred layer with a window cut in it, a glowing ring around the window, and the card. */
+.tour { position: fixed; inset: 0; z-index: 60; touch-action: none; animation: fade var(--base) linear both; } .tour-out { pointer-events: none; opacity: 0; transition: opacity var(--quick) linear; }
+.tour-scrim { position: absolute; inset: 0; background: rgb(5 9 13 / .74); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); transition: clip-path var(--slow) var(--ease); }
+.tour-ring { position: absolute; transform-origin: 0 0; border-radius: 16px; box-shadow: 0 0 0 3px rgb(var(--signal)), 0 0 26px 4px rgb(var(--signal) / .55), 0 0 60px 8px rgb(var(--phosphor) / .28); pointer-events: none; }
+.tour-ring::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 3px rgb(var(--phosphor)); animation: glow 2s var(--ease) infinite; }
+.tour-sparks { position: absolute; left: 50%; top: 50%; }
+.tour-beam { position: absolute; left: 0; top: -2px; width: 0; height: 4px; border-radius: 2px; opacity: 0; transform-origin: 0 50%; background: linear-gradient(90deg, transparent, rgb(var(--signal)), rgb(var(--phosphor))); pointer-events: none; }
+.tour-card { @apply rounded-xl border border-primary bg-surface p-4 text-ink; position: absolute; left: 0; top: 0; width: min(25rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 1.5rem); overflow-y: auto; touch-action: pan-y; box-shadow: 0 18px 50px rgb(5 9 13 / .5); transition: transform var(--slow) var(--ease); }
+.tour-badge { background: rgb(var(--tint)); box-shadow: 0 0 0 4px rgb(var(--phosphor)), 0 0 40px 6px rgb(var(--signal) / .5); }
+.tour-veil { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgb(5 9 13 / .6); animation: fade var(--quick) linear 120ms both; }
+.party { position: fixed; left: 50%; top: 34%; z-index: 40; pointer-events: none; } .party .burst + .burst i { animation-delay: 260ms !important; animation-duration: 1400ms; }
+
+/* Moving between pages. The menu stays still while the page changes under it. */
+.vt .page, .vt .motion-page { animation: none; } .touring .page { animation: none; }
+.vt-rail { view-transition-name: rail; } .vt-top { view-transition-name: top; } .vt-tabs { view-transition-name: tabs; } .vt-pub { view-transition-name: pub; }
+::view-transition { pointer-events: none; }
+::view-transition-group(*) { animation-duration: var(--base); animation-timing-function: var(--ease); }
+::view-transition-old(root) { animation: leave var(--base) var(--ease) both; } ::view-transition-new(root) { animation: arrive var(--base) var(--ease) both; }
+:root[data-nav="deep"]::view-transition-new(root) { animation-name: rise; } :root[data-nav="back"]::view-transition-old(root) { animation-name: sink; }
+
 /* Motion. Only transform and opacity move, so the browser can run all of it off the main thread. */
 .motion-page { animation: fade var(--base) linear both; } /* no transform, which would unpin a dock inside it */
 .motion-step { animation: step-in var(--slow) var(--ease) both; }
 .motion-reveal { animation: reveal var(--slow) var(--ease) both; }
 .motion-settle { animation: settle var(--base) var(--spring) both; }
 .motion-late { animation: fade var(--quick) linear 120ms both; } /* skeletons stay hidden when data arrives at once */
-.motion-caption { animation: fade var(--quick) linear 700ms both; }
 .stagger > * { animation: reveal var(--slow) var(--ease) both; }
 .stagger > :nth-child(2) { animation-delay: 55ms; } .stagger > :nth-child(3) { animation-delay: 110ms; } .stagger > :nth-child(4) { animation-delay: 165ms; }
 .stagger > :nth-child(5) { animation-delay: 220ms; } .stagger > :nth-child(6) { animation-delay: 275ms; } .stagger > :nth-child(n+7) { animation-delay: 330ms; }
@@ -166,6 +193,13 @@
 .feat-hop { animation: hop 520ms var(--ease) 2; } .feat-spin { animation: spin 640ms var(--ease); } .feat-peek { animation: peek 720ms var(--ease); }
 .feat-wiggle { transform-origin: 50% 100%; animation: wiggle 180ms ease-in-out 4; }
 
+@keyframes node { 0%, 60%, 100% { transform: none; opacity: .55; } 20% { transform: scale(1.35); opacity: 1; } }
+@keyframes signal { 0% { transform: translate(8px, 26px); } 25% { transform: translate(32px, 10px); } 50% { transform: translate(56px, 30px); } 75% { transform: translate(80px, 12px); } 100% { transform: translate(104px, 24px); } }
+@keyframes glow { from { opacity: .7; transform: none; } to { opacity: 0; transform: scale(1.06); } }
+@keyframes leave { to { opacity: 0; } }
+@keyframes arrive { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes sink { to { opacity: 0; transform: translateY(18px); } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes pop { from { opacity: 0; transform: scale(.85); } }
 @keyframes step-in { from { opacity: 0; transform: translateX(24px); } }
@@ -198,4 +232,4 @@
 @keyframes peek { 35%, 55% { transform: translateY(38%) scaleY(.9); } }
 @keyframes blink { 0%, 95%, 100% { transform: none; } 97.500% { transform: scaleY(.08); } }
 @keyframes wait { 50% { opacity: .5; } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .burst, .here::before, .here::after { display: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .burst, .here::before, .here::after { display: none; } .signal-dot { display: none; } }

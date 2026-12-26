@@ -8,15 +8,15 @@ import type { Cert } from "../../shared/types";
 import Buddy from "../components/Buddy";
 import { HOSTS } from "../components/Character";
 import Icon from "../components/Icon";
-import { ListSkeleton } from "../components/Skeleton";
+import { LessonSkeleton } from "../components/Skeleton";
 import { DraftBadge, StrengthBadge } from "../components/Status";
 import Term from "../components/Term";
-import { usePath } from "../lib/prefs";
+import { useShownPath } from "../lib/tour";
 import { play } from "../lib/sound";
 import { useStudy } from "../lib/study";
 
 /** One page per level: the idea, how it flows, the trap, a worked example, the terms, then straight into practice. */
-export default function Lesson() { const path = usePath(); const { n } = useParams(); return path ? <Page key={`${path}${n}`} cert={path} n={Number(n)} /> : <Navigate to="/paths" replace />; }
+export default function Lesson() { const path = useShownPath(); const { n } = useParams(); return path ? <Page key={`${path}${n}`} cert={path} n={Number(n)} /> : <Navigate to="/paths" replace />; }
 
 /** The steps light up in turn. Tapping one holds it. */
 function Flow({ l }: { l: LessonT }) {
@@ -26,8 +26,8 @@ function Flow({ l }: { l: LessonT }) {
 }
 function Page({ cert, n }: { cert: Cert; n: number }) {
   const st = useStudy(); const k = st.campaigns[cert]; const l = k.levels[n - 1]; const t = st.tracks[cert] ?? newTrack(); const guide = HOSTS[cert];
-  if (!st.ready) return <main className="page"><ListSkeleton label="Opening the lesson" /></main>; if (!l) return <Navigate to="/map" replace />;
-  const blocked = health(t).state === "exam" && n > t.cleared; const open = isOpen(t, n) && !blocked; const start = (label: string) => <div className="dock bg-surface md:!border-0 md:!bg-transparent"><div className="p-4 md:p-0">{open ? <Link className="btn btn-primary action" to={`/play?mode=level&n=${n}`} onClick={() => play("ready")}><Icon name="bolt" className="size-5" />{label}</Link> : <Link className="btn action" to={blocked ? "/play?mode=retention" : `/lesson/${t.cleared + 1}`}>{blocked ? "Take the Retention Exam first" : `Locked. Go to level ${t.cleared + 1}`}</Link>}</div></div>;
+  if (!st.ready) return <main className="page"><LessonSkeleton /></main>; if (!l) return <Navigate to="/map" replace />;
+  const blocked = health(t).state === "exam" && n > t.cleared; const open = isOpen(t, n) && !blocked; const start = (label: string) => <div className="dock bg-surface md:!border-0 md:!bg-transparent"><div data-tour="practice" className="p-4 md:w-fit md:p-0">{open ? <Link className="btn btn-primary action" to={`/play?mode=level&n=${n}`} onClick={() => play("ready")}><Icon name="bolt" className="size-5" />{label}</Link> : <Link className="btn action" to={blocked ? "/play?mode=retention" : `/lesson/${t.cleared + 1}`}>{blocked ? "Take the Retention Exam first" : `Locked. Go to level ${t.cleared + 1}`}</Link>}</div></div>;
   const back = <Link className="link" to="/map"><Icon name="map" className="size-5" />Map</Link>;
   if (l.checkpoint) { const covered = k.levels.filter(x => !x.checkpoint && x.n < n && x.n > n - LEG); const skip = n > t.cleared + 1 && n > t.cleared; return <main className="page max-md:pb-48"><div>{back}<h1 className="title mt-2">{l.title}</h1></div>
     <div className="flex items-end gap-3"><Buddy look={guide.look} mood="skeptical" size={112} name={guide.name} /><p className="bubble">{skip ? "Confident? Good. Prove it and skip the walk." : "Everything from this stretch, mixed together. Take your time."}</p></div>
@@ -38,7 +38,7 @@ function Page({ cert, n }: { cert: Cert; n: number }) {
   const checked = lesson && st.lib.reviewed.has(lesson.id);
   return <main className="page wide max-md:pb-48"><div>{back}<p className="mt-2 text-sm text-muted">Level {n}. Objective {l.objective}{l.parts > 1 ? `, part ${l.part} of ${l.parts}` : ""}</p><h1 className="title mt-1">{lesson?.title ?? l.title}</h1>{!checked && <p className="mt-3"><DraftBadge /></p>}</div>
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start"><div className="stagger space-y-8">
-      {lesson ? <><section className="space-y-3"><h2 className="heading">The mental model</h2><div className="flex items-end gap-3"><Buddy look={guide.look} size={96} name={guide.name} /><p className="bubble text-lg">{lesson.model}</p></div></section>
+      {lesson ? <><section data-tour="model" className="space-y-3"><h2 className="heading">The mental model</h2><div className="flex items-end gap-3"><Buddy look={guide.look} size={96} name={guide.name} /><p className="bubble text-lg">{lesson.model}</p></div></section>
         <section className="space-y-3"><h2 className="heading">{lesson.ordered ? "How it flows" : "The moving parts"}</h2><Flow l={lesson} /></section>
         <section className="card space-y-2 border-l-4 border-l-coral p-5"><h2 className="heading flex items-center gap-2"><Icon name="flag" className="text-miss" />Common traps</h2><p>{lesson.trap}</p><ul className="space-y-2 border-t border-line pt-3">{traps.map(e => <li key={e.id}><b>{e.term}.</b> <span className="text-muted">People say: {e.myth}</span> {e.truth}</li>)}</ul></section>
         {!!takeaways.length && <section className="card space-y-2 border-l-4 border-l-cobalt p-5"><h2 className="heading flex items-center gap-2"><Icon name="mastered" className="text-primary" />Takeaways</h2><ul className="ml-5 list-disc space-y-1">{takeaways.map(p => <li key={p}>{p}</li>)}</ul></section>}

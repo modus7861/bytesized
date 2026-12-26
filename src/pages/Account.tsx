@@ -14,7 +14,10 @@ import { Link } from "react-router-dom";
 import Character from "../components/Character";
 import Icon, { type IconName } from "../components/Icon";
 import { StatsSkeleton } from "../components/Skeleton";
+import { useOnboarded } from "../lib/onboarding";
+import { startTour } from "../lib/tour";
 import { forgetPrefs, useAvatar, usePath } from "../lib/prefs";
+import { play } from "../lib/sound";
 import { useStudy } from "../lib/study";
 import { CardForm } from "./Squad";
 import Settings from "../components/Settings";
@@ -23,17 +26,23 @@ const fmt = (ms?: number | string | null) => { if (!ms) return "Unknown"; const 
 
 const ROLE = { learner: "Learner", reviewer: "Reviewer", admin: "Admin" } as const;
 export default function Account() {
-  const nav = useNavigate(); const { user, session, profile, refreshProfile } = useAuth(); const sync = useSync(); const st = useStudy(); const look = useAvatar(); const path = usePath();
+  const nav = useNavigate(); const { user, member, id, session, profile, refreshProfile, leave, ready } = useAuth(); const toured = useOnboarded(id); const sync = useSync(); const st = useStudy(); const look = useAvatar(); const path = usePath();
   const [name, setName] = useState(profile?.display_name ?? ""); const [msg, setMsg] = useState<{ k: "ok" | "err"; t: string } | null>(null);
   const [pw, setPw] = useState(""); const [pw2, setPw2] = useState(""); const [busy, setBusy] = useState(""); const [confirm, setConfirm] = useState("");
   useEffect(() => { if (profile) setName(profile.display_name ?? ""); }, [profile]); // the profile can arrive after this page opens
   const levels = Object.values(st.tracks).reduce((n, t) => n + t.cleared, 0); const strong = Object.values(st.tracks).reduce((n, t) => n + termsMet(t).filter(id => termStrength(t, id) === "strong").length, 0);
   const stat = (n: number, label: string, icon: IconName, tone: string) => <li className="card p-4"><span className="flex items-center gap-2 font-display text-3xl font-bold"><span className={`grid size-8 shrink-0 place-items-center rounded-lg ${tone}`}><Icon name={icon} className="size-5" /></span>{n}</span><span className="text-sm text-muted">{label}</span></li>;
-  const head = <><div className="flex items-center gap-4"><Character look={look} size={96} /><div className="min-w-0"><h1 className="title">Account</h1><Link className="link" to="/character">Edit your character</Link></div>{path && <ShareProgress cert={path} className="btn btn-small ml-auto max-sm:hidden" />}</div>{path && <ShareProgress cert={path} className="btn action sm:hidden" />}
+  const head = <><div className="flex items-center gap-4"><Character look={look} size={96} /><div className="min-w-0"><h1 className="title">Account</h1>{toured && <p className="badge s-ok mt-1"><Icon name="mastered" className="size-4" />Explorer</p>}<Link className="link" to="/character">Edit your character</Link></div>{path && <ShareProgress cert={path} className="btn btn-small ml-auto max-sm:hidden" />}</div>{path && <ShareProgress cert={path} className="btn action sm:hidden" />}
     <section aria-label="Your progress">{!st.ready ? <StatsSkeleton /> : <ul className="stagger grid grid-cols-3 gap-3">{stat(levels, "Levels cleared", "gate", "bg-signal text-on-fill")}{stat(strong, "Strong terms", "mastered", "bg-phosphor text-on-fill")}{stat(st.days, "Days practiced", "bolt", "bg-amber text-on-fill")}</ul>}</section></>;
+  const tour = <section className="card space-y-3 p-5"><h2 className="heading">Help</h2><p className="text-sm">Your character walks you through the app again. It takes about two minutes and changes nothing.</p><button className="btn action" onClick={() => { play("ready"); startTour(); nav("/home"); }}>Replay tour</button></section>;
+  const signOut = async (wipe: boolean, to = "/") => { setBusy("out"); await flush(true).catch(() => {}); if (wipe) { await clearUserData().catch(() => {}); forgetPrefs(); } await leave(); nav(to, { replace: true }); };
+  const trouble = <section className="card space-y-4 p-5"><h2 className="heading">App trouble?</h2><p className="text-sm">Repair reloads fresh app files and keeps your progress.</p><button className="btn action" onClick={repairApp}>Repair app</button></section>;
+  const exit = <section className="card space-y-4 p-5"><h2 className="heading">Sign out</h2><p className="text-sm">Unsynced changes are uploaded first when you are online. Your progress stays on this device.</p><div className="flex flex-col gap-3 sm:flex-row"><button disabled={busy === "out"} className="btn action !min-w-0" onClick={() => signOut(false, "/login")}>Switch account</button><button disabled={busy === "out"} className="btn action !min-w-0" onClick={() => signOut(false)}>Sign out</button></div></section>;
+  // Logged in, but the server is out of reach. Studying goes on, and so does signing out.
+  if (!user && member) return <main className="page md:max-w-5xl">{head}<Notice tone="info" icon="offline">{ready ? "Your account could not be reached. Everything you do is saved here and joins it when you reconnect." : "Checking your account. Everything you do is saved here meanwhile."}</Notice><div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start"><Settings /><div className="space-y-6">{tour}{exit}{trouble}</div></div></main>;
   // Guests get the same settings, with an invitation where the account would be.
-  if (!user) return <main className="page md:max-w-5xl">{head}<section className="card space-y-3 p-5"><h2 className="heading">Keep your progress</h2><p>You are practicing as a guest, so everything lives on this device. A free account carries it to every device.</p><div className="flex flex-col gap-3 md:flex-row"><Link className="btn btn-primary action" to="/signup">Sign up</Link><Link className="btn action" to="/login" state={{ from: { pathname: "/account" } }}>Log in</Link></div></section>
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start"><Settings /><section className="card space-y-4 p-5"><h2 className="heading">App trouble?</h2><p className="text-sm">Repair reloads fresh app files and keeps your progress.</p><button className="btn action" onClick={repairApp}>Repair app</button></section></div></main>;
+  if (!user) return <main className="page md:max-w-5xl">{head}<section className="card space-y-3 p-5"><h2 className="heading">Keep your progress</h2><p>You are looking around as a guest, so anything you do lives on this device. A free account carries it to every device.</p><div className="flex flex-col gap-3 md:flex-row"><Link className="btn btn-primary action" to="/signup">Sign up</Link><Link className="btn action" to="/login" state={{ from: { pathname: "/account" } }}>Log in</Link></div></section>
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start"><Settings /><div className="space-y-6">{tour}{trouble}</div></div></main>;
   const role = profile?.role ?? "learner";
   const say = (k: "ok" | "err", t: string) => setMsg({ k, t });
   const saveName = async (e: FormEvent) => { e.preventDefault(); setBusy("name");
@@ -42,9 +51,8 @@ export default function Account() {
   const syncNow = async () => { setBusy("sync"); await syncAll(true); setBusy(""); };
   const changePw = async (e: FormEvent) => { e.preventDefault(); if (pw.length < 8) return say("err", "Use at least 8 characters."); if (pw !== pw2) return say("err", "Passwords do not match.");
     setBusy("pw"); const { error } = await sb.auth.updateUser({ password: pw }); setBusy(""); if (error) return say("err", "That did not save. Check your connection and try again."); setPw(""); setPw2(""); say("ok", "Password updated."); };
-  const signOut = async (wipe: boolean) => { setBusy("out"); await flush(true); if (wipe) { await clearUserData().catch(() => {}); forgetPrefs(); } await sb.auth.signOut({ scope: "local" }); nav("/", { replace: true }); };
   const deleteAccount = async () => { setBusy("del"); const { error } = await sb.rpc("delete_my_account"); setBusy(""); if (error) return say("err", "That did not save. Check your connection and try again.");
-    await clearUserData().catch(() => {}); forgetPrefs(); await sb.auth.signOut({ scope: "local" }); nav("/", { replace: true }); };
+    await clearUserData().catch(() => {}); forgetPrefs(); await leave(); nav("/", { replace: true }); };
   const row = (k: string, v: string) => <div className="flex justify-between gap-4 py-2 border-b border-line last:border-0"><dt className="font-bold">{k}</dt><dd className="text-right [overflow-wrap:anywhere]">{v}</dd></div>;
   const card = "card p-5 space-y-4";
   const step = sync.stage && sync.status !== "offline" ? STAGES[sync.stage] : "";
@@ -70,9 +78,7 @@ export default function Account() {
         <button disabled={busy === "pw"} className="btn action">{busy === "pw" ? "Updating" : "Update password"}</button></form></section>
     <div className="space-y-6"><Settings />
       <TelemetryChoice />
-      <section className={card}><h2 className="heading">App trouble?</h2><p className="text-sm">Repair reloads fresh app files and keeps your progress.</p><button className="btn action" onClick={repairApp}>Repair app</button></section>
-      <section className={card}><h2 className="heading">Sign out</h2><p className="text-sm">Unsynced changes are uploaded first when you are online.</p>
-        <button disabled={busy === "out"} className="btn action" onClick={() => signOut(false)}>Sign out</button></section></div></div>
+      {tour}{exit}{trouble}</div></div>
 
     {/* Anything that removes data lives here, away from the everyday buttons, and asks again before it acts. */}
     <section aria-labelledby="remove" className="mt-10 space-y-4 border-t border-line pt-8"><h2 id="remove" className="heading">Remove data</h2>

@@ -25,7 +25,7 @@ function publicSettings(mode: string, building: boolean) {
 export default defineConfig(({ mode, command }) => {
   if (mode !== "test") publicSettings(mode, command === "build");
   return {
-    define: { __APP_VERSION__: JSON.stringify(json("./package.json").version) },
+    define: { __ACCOUNT_REQUIRED__: JSON.stringify(process.env.ACCOUNT_REQUIRED ? process.env.ACCOUNT_REQUIRED === "1" : json("./config/public.json").accountRequired === true), __APP_VERSION__: JSON.stringify(json("./package.json").version) },
     plugins: [react(), VitePWA({
       registerType: "autoUpdate", includeAssets: ["icon.svg", "apple-touch-icon.png"],
       workbox: { globPatterns: ["**/*.{js,css,html,svg,png,woff2}"], cleanupOutdatedCaches: true, skipWaiting: true, clientsClaim: true, navigateFallback: "/index.html" },

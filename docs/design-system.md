@@ -78,6 +78,12 @@ IBM Plex Sans Condensed for titles, IBM Plex Sans for everything people read or 
 
 160ms for a press, 240ms for small arrivals, 420ms for content and results. Only `transform` and `opacity` move, plus the dash offset of progress arcs and the live stretch of the map trail. Lists arrive one after another with `.stagger`. An animated wrapper around a `.dock` may only fade, because a transform would unpin it. `prefers-reduced-motion` turns all of it off, eye tracking included.
 
+Pages cross-fade in 240ms while the menu stays still. A page that leads deeper rises a little, and going back lets it sink. `Views.tsx` does this, and browsers without view transitions get a plain fade.
+
+Loading: use a skeleton from `Skeleton.tsx` with the shape of the page to come, and a label that says what is being prepared. The signal network appears on its own. Nothing shows for the first 120ms, and nothing ever waits for an animation to end.
+
+The tour: steps live in `src/data/tour.ts`, and each points at an element marked `data-tour`. Escape or Skip ends it, arrow keys move it, and a tap shows the whole line. While it is up the page behind cannot be reached. With no path chosen, pages show a preview and nothing is saved.
+
 ## Layout
 
 Phones: a six-tab bar, and one action dock above it within thumb reach. During practice only the question shows. Desktop: a left rail, two columns and actions in place. Targets are at least 44px.

@@ -7,7 +7,7 @@ import { mixNow, soundOn } from "./prefs";
  * sparkle, a tail of room) and vary a little in pitch and force each time, so repetition never sounds like a machine.
  * Nothing plays before the first tap or key press.
  */
-export type Cue = "tap" | "lock" | "correct" | "miss" | "mastered" | "checkpoint" | "milestone" | "decay" | "ready" | "synced" | "page" | "grab" | "boing";
+export type Cue = "tap" | "lock" | "correct" | "miss" | "mastered" | "checkpoint" | "milestone" | "decay" | "ready" | "synced" | "page" | "grab" | "boing" | "beam" | "spark";
 let ctx: AudioContext | null = null; let touched = false; const buses = {} as Record<Bus, GainNode>; let hush: AudioBuffer | null = null;
 function start() { touched = true; if (soundOn()) void engine()?.resume(); }
 if (typeof window !== "undefined") for (const e of ["pointerdown", "keydown"]) window.addEventListener(e, start, { capture: true, passive: true });
@@ -47,6 +47,8 @@ const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]; const note = (semi: numbe
 const CUES: Record<Cue, (step: number) => void> = {
   tap: () => { air({ bus: "touch", f: 2600, to: 1400, len: 0.03, vol: 0.3, q: 2 }); tone({ bus: "touch", f: 620, to: 500, len: 0.05, vol: 0.16 }); },
   page: () => air({ bus: "touch", f: 500, to: 1800, len: 0.16, vol: 0.12, q: 0.8, attack: 0.05 }),
+  beam: () => { air({ bus: "touch", f: 700, to: 3200, len: 0.26, vol: 0.12, q: 1.4, attack: 0.08 }); tone({ bus: "touch", f: 392, to: 784, len: 0.24, vol: 0.12, attack: 0.05 }); },
+  spark: () => [0, 4, 9].forEach((s, i) => bell({ bus: "rewards", at: i * 0.05, f: note(s, 1046.5), len: 0.3, vol: 0.09, bright: 1.2 })),
   grab: () => tone({ bus: "touch", f: 260, to: 420, len: 0.12, vol: 0.25 }),
   boing: () => { tone({ bus: "touch", f: 240, to: 620, len: 0.12, vol: 0.3 }); tone({ bus: "touch", at: 0.11, f: 560, to: 400, len: 0.16, vol: 0.2 }); },
   lock: () => { air({ bus: "answers", f: 3400, to: 900, len: 0.045, vol: 0.5, q: 3 }); tone({ bus: "answers", f: 210, to: 90, len: 0.12, vol: 0.5 }); bell({ bus: "answers", at: 0.05, f: 440, len: 0.1, vol: 0.14, bright: 3 }); },

@@ -8,13 +8,13 @@ import Icon from "../components/Icon";
 import { ListSkeleton } from "../components/Skeleton";
 import { STRENGTH, StrengthBadge } from "../components/Status";
 import { nameOf } from "../data/tracks";
-import { usePath } from "../lib/prefs";
+import { useShownPath } from "../lib/tour";
 import { play } from "../lib/sound";
 import { change, useStudy } from "../lib/study";
 
 type Show = "due" | "cleared" | "all" | Strength; const PAGE = 24;
 /** Two retention lists over the same terms: say the meaning, or name the situation. Honest self-marking sets when each one returns. */
-export default function RecallPage() { const path = usePath(); return path ? <Lists key={path} cert={path} /> : <Navigate to="/paths" replace />; }
+export default function RecallPage() { const path = useShownPath(); return path ? <Lists key={path} cert={path} /> : <Navigate to="/paths" replace />; }
 
 function Lists({ cert }: { cert: Cert }) {
   const st = useStudy(); const [params, setParams] = useSearchParams(); const situations = params.get("list") === "situations"; const key = (e: Entry) => keyOf(e.id, situations ? "situation" : "definition"); const only = st.campaigns[cert].levels[Number(params.get("level")) - 1]; const level = only && !only.checkpoint ? only : null; const t = st.tracks[cert] ?? newTrack(); const [pick, setPick] = useState<Show | null>(null); const [n, setN] = useState(PAGE); const [marked, setMarked] = useState<Record<string, boolean>>({});
@@ -24,7 +24,7 @@ function Lists({ cert }: { cert: Cert }) {
   if (!st.ready) return <main className="page"><ListSkeleton label="Shuffling the cards" /></main>;
   const drill = list.slice(0, 8).map(key).join(","); const choices: [Show, string][] = [["due", "Due"], ["cleared", "Up to my level"], ["shaky", STRENGTH.shaky.label], ["learning", STRENGTH.learning.label], ["strong", STRENGTH.strong.label], ["all", "All"]];
   return <main className="page wide"><div className="space-y-2"><h1 className="title">Recall</h1><p className="max-w-prose">{nameOf(cert)}. Answer in your head first, then flip and mark yourself honestly. What you miss comes back in hours, what you know in days. {situations ? "Situations show transfer: can you spot it in real life?" : "Definitions show recall: can you say what it means?"}</p>{level && <p className="flex flex-wrap items-center gap-3"><b>Level {level.n}: {level.title}</b><Link className="link text-sm" to={`/recall${situations ? "?list=situations" : ""}`}>Show the whole path</Link></p>}</div>
-    <div role="group" aria-label="List" className="grid max-w-md grid-cols-2 gap-2">{([[false, "Definitions"], [true, "Situations"]] as const).map(([v, l]) => <button key={l} aria-pressed={situations === v} onClick={() => { play("page"); setMarked({}); setParams({ ...(v ? { list: "situations" } : {}), ...(level ? { level: String(level.n) } : {}) }, { replace: true }); }} className={`btn ${situations === v ? "on" : ""}`}>{l}</button>)}</div>
+    <div data-tour="lists" role="group" aria-label="List" className="grid max-w-md grid-cols-2 gap-2">{([[false, "Definitions"], [true, "Situations"]] as const).map(([v, l]) => <button key={l} aria-pressed={situations === v} onClick={() => { play("page"); setMarked({}); setParams({ ...(v ? { list: "situations" } : {}), ...(level ? { level: String(level.n) } : {}) }, { replace: true }); }} className={`btn ${situations === v ? "on" : ""}`}>{l}</button>)}</div>
     <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Show">{choices.map(([v, l]) => <button key={v} aria-pressed={show === v} onClick={() => { play("tap"); setPick(v); setN(PAGE); setMarked({}); }} className={`btn btn-small ${show === v ? "on" : ""}`}>{l} <span className="text-muted">{count(v)}</span></button>)}</div>
     {list.length ? <><Link className="btn btn-primary action" to={`/play?mode=recall&ids=${drill}`}><Icon name="bolt" className="size-5" />Quiz me on {Math.min(8, list.length)}</Link>
       <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{list.slice(0, n).map(e => <Card key={`${e.id}${situations}`} e={e} situation={situations} k={strength(t.recall[key(e)])} done={marked[e.id]} onMark={r => mark(e, r)} />)}</ul>{list.length > n && <button className="btn action" onClick={() => setN(n + PAGE)}>Show more</button>}</>

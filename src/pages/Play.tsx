@@ -39,7 +39,7 @@ function Session({ cert }: { cert: Cert }) {
     setResults(r.results.length < list.length ? r.results : []); setQ(list);
   }, [st, q, away, cert, graded, mode, n, k, key, params]);
 
-  if (away) return <Navigate to={away} replace />; if (!q) return <DrillSkeleton refresher={mode === "refresher"} />;
+  if (away) return <Navigate to={away} replace />; if (!q) return <DrillSkeleton mode={mode} n={n} />;
   if (!q.length) return <main className="page"><Buddy look={HOSTS[cert].look} mood="relieved" size={120} name={HOSTS[cert].name} /><h1 className="title">Nothing to go over</h1><p>The refresher fills up when a term trips you up or comes due for review.</p><Link className="btn btn-primary action" to="/home">Back to Home</Link></main>;
   if (end || results.length >= q.length) return <Summary cert={cert} mode={mode} n={n} results={results} end={end} total={k.total} />;
   const i = results.length; let streak = 0; for (let j = i - 1; j >= 0 && results[j].ok; j--) streak++;

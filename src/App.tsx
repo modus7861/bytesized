@@ -1,10 +1,13 @@
-import { Suspense, useLayoutEffect } from "react";
-import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigationType } from "react-router-dom";
-import { AuthProvider, RequireAuth } from "./lib/auth";
+import { lazy, Suspense } from "react";
+import { BrowserRouter, type Location, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { AuthProvider, RequireAuth, useAuth } from "./lib/auth";
+import { isFresh, useOnboarded } from "./lib/onboarding";
+import { useTour } from "./lib/tour";
 import PublicShell from "./components/PublicShell";
 import { page } from "./lib/page";
 import Shell from "./components/Shell";
 import Auth from "./pages/Auth";
+import Views from "./components/Views";
 import { LandingSkeleton, ListSkeleton, PathsSkeleton } from "./components/Skeleton";
 
 // Each page loads on its own, so the front page does not wait for the study material. All of them are cached for offline use.
@@ -14,18 +17,22 @@ const Landing = page(() => import("./pages/Landing")), Paths = page(() => import
 /** Older links keep working, with their query, email tokens and return address. */
 function Alias({ to }: { to: string }) { const { search, hash, state } = useLocation(); return <Navigate to={{ pathname: to, search, hash }} state={state} replace />; }
 
-/** A new page opens at its top. Going back keeps the place the browser remembers. */
-function ScrollTop() { const { pathname } = useLocation(); const how = useNavigationType(); useLayoutEffect(() => { if (how !== "POP") window.scrollTo(0, 0); }, [pathname, how]); return null; }
-const wait = <main className="page"><ListSkeleton label="Opening" /></main>;
+const Welcome = page(() => import("./pages/Welcome")), Tour = lazy(() => import("./components/Tour"));
 
-export default function App() {
-  return <BrowserRouter><AuthProvider><ScrollTop /><Routes>
+/** A new account starts with its welcome, wherever its first link leads, until that is finished or skipped. */
+function Guide({ at }: { at: string }) {
+  const { user, id } = useAuth(); const { on } = useTour(); useOnboarded(id); const due = !!user && isFresh(user) && !on && !["/welcome", "/login", "/signup"].includes(at);
+  return due ? <Navigate to="/welcome" replace /> : on ? <Suspense fallback={null}><Tour at={at} /></Suspense> : null;
+}
+
+const pages = (shown: Location) => <><Routes location={shown}>
     <Route element={<PublicShell />}>
       <Route path="/" element={<Suspense fallback={<LandingSkeleton />}><Landing /></Suspense>} />
-      <Route path="/login" element={<Auth key="login" />} /><Route path="/signup" element={<Auth key="signup" />} /><Route path="/auth" element={<Alias to="/login" />} />
+      <Route path="/login" element={<Auth />} /><Route path="/signup" element={<Auth />} /><Route path="/auth" element={<Alias to="/login" />} />
+      <Route path="/welcome" element={<Suspense fallback={<main className="page"><ListSkeleton rows={3} label="Getting your welcome ready" /></main>}><Welcome /></Suspense>} />
       <Route path="/paths" element={<Suspense fallback={<PathsSkeleton />}><Paths /></Suspense>} /><Route path="/onboarding/paths" element={<Alias to="/paths" />} /><Route path="/paths/import" element={<Alias to="/paths" />} />
     </Route>
-    <Route element={<Shell wait={wait} />}>
+    <Route element={<Shell />}>
       <Route path="/home" element={<Home />} /><Route path="/map" element={<MapPage />} /><Route path="/menu" element={<Alias to="/map" />} />
       <Route path="/lesson/:n" element={<Lesson />} /><Route path="/play" element={<Play />} /><Route path="/drill" element={<Alias to="/home" />} />
       <Route path="/almanac" element={<Almanac />} /><Route path="/guide" element={<Alias to="/almanac" />} /><Route path="/recall" element={<Recall />} />
@@ -34,5 +41,6 @@ export default function App() {
       <Route path="/admin" element={<RequireAuth><Studio /></RequireAuth>} />
     </Route>
     <Route path="*" element={<Navigate to="/home" replace />} />
-  </Routes></AuthProvider></BrowserRouter>;
-}
+  </Routes><Guide at={shown.pathname} /></>;
+
+export default function App() { return <BrowserRouter><AuthProvider><Views>{pages}</Views></AuthProvider></BrowserRouter>; }

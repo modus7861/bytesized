@@ -1,0 +1,22 @@
+import type { User } from "@supabase/supabase-js";
+import { beforeEach, expect, test, vi } from "vitest";
+
+// The four kinds of visitor and where each one lands. Storage and the network are stand-ins, everything else is the app's own code.
+const store = new Map<string, string>(); const sent: unknown[] = []; let online = true;
+vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) });
+vi.stubGlobal("navigator", { get onLine() { return online; } });
+vi.mock("../src/lib/supabase", () => ({ sb: { auth: { updateUser: async (x: unknown) => { sent.push(x); return {}; } } } }));
+const user = (meta: Record<string, unknown> = {}, id = "u1") => ({ id, user_metadata: meta }) as unknown as User;
+const load = async () => { vi.resetModules(); return { ...(await import("../src/lib/prefs")), ...(await import("../src/lib/onboarding")) }; };
+beforeEach(() => { store.clear(); sent.length = 0; online = true; });
+
+test("a guest gets the intro, whatever is saved on the device", async () => { const m = await load(); expect(m.entryFor(false, true, null)).toBe("/"); m.savePath("CC"); expect(m.entryFor(false, true, null)).toBe("/"); });
+test("a new account starts with its welcome, even with progress from before", async () => { const m = await load(); m.savePath("CC"); expect(m.entryFor(true, true, user({ onboarding_completed: false }))).toBe("/welcome"); });
+test("a returning learner goes to study, or to choose a path first", async () => { const m = await load(); expect(m.homeFor(user())).toBe("/paths"); expect(m.homeFor(user({ path: "SEC+" }))).toBe("/home"); m.savePath("CC"); expect(m.homeFor(user())).toBe("/home"); });
+test("a remembered learner with no signal goes straight to study", async () => { const m = await load(); m.savePath("CC"); online = false; expect(m.entryFor(true, false, null)).toBe("/home"); m.savePath(null); expect(m.entryFor(true, false, null)).toBe("/paths"); online = true; expect(m.entryFor(true, false, null)).toBe(null); });
+test("finishing the welcome is remembered here at once and sent to the account", async () => {
+  const m = await load(); const u = user({ onboarding_completed: false }); m.syncOnboarding(u); expect(m.isFresh(u)).toBe(true); online = false; m.finishOnboarding("u1"); expect(m.isFresh(u)).toBe(false); expect(sent).toEqual([]);
+  online = true; m.syncOnboarding(u); await Promise.resolve(); expect(sent).toEqual([{ data: { onboarding_completed: true } }]); expect((await load()).isFresh(u)).toBe(false); // still so after a reload
+});
+test("a welcome finished elsewhere does not repeat, and a new account on a shared device gets its own", async () => { const m = await load(); m.syncOnboarding(user({ onboarding_completed: true })); expect(m.isFresh(user({ onboarding_completed: false }))).toBe(false); expect(m.isFresh(user({ onboarding_completed: false }, "u2"))).toBe(true); });
+test("the exam picked before signing up is kept for a week", async () => { const m = await load(); m.setIntent("CYSA+"); expect((await load()).intent()).toBe("CYSA+"); store.set("bs:intent", JSON.stringify({ cert: "CYSA+", at: Date.now() - 8 * 864e5 })); expect(m.intent()).toBe(null); });

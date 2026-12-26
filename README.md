@@ -61,7 +61,18 @@ The rules live in `shared/campaign.ts` and are tested in `tests/campaign.test.ts
 
 ## Pages
 
-`/` is the public intro. `/paths` is where a path is chosen, paused or switched. Study happens in `/home`, `/map`, `/lesson/:n`, `/play`, `/almanac` and `/recall`. Older links redirect.
+`/` is the intro, for guests only. `/signup` and `/login` are one form. `/welcome` greets a new account, and `/paths` is where a path is chosen, paused or switched. Study happens in `/home`, `/map`, `/lesson/:n`, `/play`, `/almanac` and `/recall`. Older links redirect.
+
+| Visitor | `/` | `/login`, `/signup` | `/home` with no path |
+| --- | --- | --- | --- |
+| Guest | Intro | The form | Intro |
+| New account | `/welcome` | `/welcome` | `/welcome` |
+| Returning learner | `/home`, or `/paths` with no path | Where they were headed, else `/home` | `/paths` |
+| Logged in, no signal | The same, from what is saved on the device | The same | `/paths` |
+
+`src/lib/auth.tsx` remembers who is logged in, so a slow or missing connection never shows a learner the guest side. The welcome ends when the tour is finished or skipped. That is saved on the device first and then in the account as `onboarding_completed`, so it needs no table.
+
+`accountRequired` in `config/public.json` decides if a guest needs an account to start a path. Progress already on the device stays usable either way. New accounts need the Supabase site address, redirect addresses and an email service to be set up. Set it to `false` if sign-up has to be closed for a while.
 
 ## Offline and sync
 
