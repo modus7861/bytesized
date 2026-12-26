@@ -1,9 +1,87 @@
-# Building a mobile client on this backend
+# The native app
 
-The Supabase project is the shared backend. A mobile app needs no new server code, only the same public URL and publishable key from `config/public.json`.
+`mobile/` is a standalone app for Android and iOS, in React Native, Expo Router and EAS. It is not a web view. App name ByteSized, identifier `app.bytesized.exam` on both systems, link scheme `bytesized://`.
 
-## Reuse
-`shared/` has no browser APIs, so React Native or Expo can import it directly. `content/` is the offline pack, read by the parsers in `shared/study.ts`. A native Swift or Kotlin app would port `shared/campaign.ts`, `shared/compose.ts`, `shared/srs.ts` and `shared/outbox.ts`, and can use the tests as the spec.
+It has not run on a phone yet. It was checked by its tests, by bundling for both systems, and by using every screen in a browser build.
+
+## What each part does
+
+| Path | What it holds |
+| --- | --- |
+| `packages/shared/` | Everything both apps must agree on: types, checks, grading for the eight formats, campaign rules, sync, wording, colors, characters. The phone app reads it straight from the repository, so there is nothing to publish or copy |
+| `mobile/src/app/` | Addresses. The same ones as the web app, plus `/downloads` |
+| `mobile/src/pages/`, `mobile/src/parts/` | Screens and their pieces, one for each web file |
+| `mobile/src/platform/` | Storage on SQLite, downloads, sounds, links and app start |
+| `mobile/src/ui/` | Class names from the design system turned into native styles, sound and movement |
+| `mobile/parity.json` | Which native files answer which web file |
+
+## Run it
+
+```
+npm ci && cd mobile && npm ci
+npx expo start --go        # shows a QR code. Scan it with Expo Go
+npm run typecheck && npm test
+npm run doctor
+npm run bundle             # Android and iOS bundles, no account needed
+```
+
+The app reads its packs from the live site. Before the web release that first contains them, point it at a local build: run `npm run build && npx vite preview --host` in the root, then start the app with `EXPO_PUBLIC_PACKS_URL=http://<your computer>:4173/packs/ npx expo start --go --clear`.
+
+## Build it
+
+These need a free Expo account. Do them once, from `mobile/`:
+
+1. `npx eas-cli login`, then `npx eas-cli init`. Copy the project id and the account name into `mobile/eas-project.json` and commit it.
+2. `npx eas-cli build -p android --profile preview`. Say yes when it offers to make a keystore. It ends with a link and a QR code to an APK that installs directly.
+3. Make an access token at expo.dev, under Account settings, Access tokens. Save it in this GitHub repository as the Actions secret `EXPO_TOKEN`. Never put it in a file.
+4. For store releases, run `npx eas-cli build -p android --profile production` once as well.
+5. For iPhone, a paid Apple Developer account is needed. Run the build with `-p ios` once, then set the Actions variable `MOBILE_PLATFORMS` to `android,ios`.
+
+| Profile | What it makes | Update channel |
+| --- | --- | --- |
+| `development` | Development client, APK | `development` |
+| `preview` | APK that installs directly | `preview` |
+| `production` | App bundle for the stores | `production` |
+
+## How a web release reaches phones
+
+1. **Study material.** Every web build writes offline packs to `/packs/`, each named by its checksum, with one manifest. Phones compare it with what they hold and show Update Available. No app release is involved, and it needs no Expo account.
+2. **Rules, wording and fixes in JavaScript.** When Vercel reports a finished deployment, `.github/workflows/mobile-release.yml` checks parity, tests, types and the packs the live site serves, then publishes an update. Production deployments go to `production`, previews to `preview`. It can also be started by hand from the Actions tab.
+3. **Native changes.** The runtime version is a fingerprint of the native side. If no build has the new fingerprint, the same workflow starts one, and the update is only offered to apps that can run it.
+
+Without `EXPO_TOKEN` or a project id the workflow still runs its checks, sends nothing, and says so in a warning.
+
+A new question format raises the list of formats in the manifest. An app that does not know it keeps the packs it has and asks to be updated.
+
+## When CI says the phone app is behind
+
+A changed, new or removed file under `src/`, or a new address, fails `npm run parity` until somebody answers it:
+
+- Port the change, then `npm run parity:accept -- src/pages/Home.tsx`.
+- If the phone app needs nothing, say why: `npm run parity:accept -- src/pages/Home.tsx --note "Browser only"`.
+- A new web file gets an entry in `mobile/parity.json` first, with the native files that match it.
+
+This can tell that a change was looked at, not that it was ported well. A change inside `packages/shared/` needs no answer, because both apps run it.
+
+## Check it in airplane mode
+
+1. With a connection, open Account, Manage Offline Storage, and choose Download all for your exam. Wait for Ready Offline.
+2. Turn on airplane mode and close the app fully. Open it again.
+3. Home should open with your character and no login page.
+4. Open a level, read the lesson and start practice. Answer three questions.
+5. Close the app fully in the middle of the fourth. Open it: it should continue on the same question with your answers kept.
+6. Finish the level. Rationales, score and the next level should all appear. Try the Almanac and Recall as well.
+7. Open a level of an exam you did not download. It should say so and offer the download page.
+8. Turn the connection back on. If you are logged in, the badge should go from waiting to Synced, and the web app should show the level cleared.
+
+## Not done yet
+
+- Nobody has signed off the study material, so every item keeps its Unreviewed draft label, as on the web.
+- Progress images are drawn natively, so their layout differs slightly from the web image.
+
+# Backend notes
+
+The Supabase project serves both apps. The native app needs only the public URL and publishable key from `config/public.json`.
 
 ## Tables
 | Table | Access | Conflict key for upserts |
@@ -18,7 +96,7 @@ The Supabase project is the shared backend. A mobile app needs no new server cod
 | `attempt_events` | own rows, sent only with consent; set `platform` to `ios` or `android` | `id` (generate the UUID on the device) |
 | `domain_discussions` | signed-in read; own insert and delete | |
 
-Inside a track, `recall` holds one clock per key: a term id for its definition, `s:` and the id for its situation, `l:` and a lesson id for an order. Use `keyOf` and `idOf` from `shared/campaign.ts`.
+Inside a track, `recall` holds one clock per key: a term id for its definition, `s:` and the id for its situation, `l:` and a lesson id for an order. Use `keyOf` and `idOf` from `packages/shared/campaign.ts`.
 
 Leave `user_id` out of every write. The database fills it in from the session.
 
@@ -33,11 +111,9 @@ Learners pick a public handle that is never taken from their name or email, and 
 | `my_squad()` | signed in | Your card, cheers from the last two weeks, who you cheered today, pins and finished quests |
 | `save_player_card(p_handle, p_avatar, p_show, p_cheers)` | signed in | `ok`, `format`, `reserved`, `private` or `taken` |
 | `my_circle(p_cert)`, `pin_friend(p_key)`, `unpin_friend(p_handle)`, `reset_invite_code()` | signed in | The study circle, by public handle or private invite code |
-| `send_cheer(p_handle, p_phrase)`, `see_cheers()` | signed in | Preset phrases only, listed in `shared/social.ts` |
+| `send_cheer(p_handle, p_phrase)`, `see_cheers()` | signed in | Preset phrases only, listed in `packages/shared/social.ts` |
 
 Upload each finished session once to `practice_sessions` with an id made on the device, and ignore duplicates. The server decides whether it passed. Moderators hide a card by setting `player_cards.hidden`.
-
-For progress images inside an app, install the Capacitor Filesystem and Share plugins. `src/lib/shareCard.ts` finds them by itself. Without them the image is shown to save by hand.
 
 ## Sync rules
 1. Compare `content_meta.content_version` with the saved one. Download scenarios and study packs only when it changed, and hide bundled slugs returned by the `withdrawn_slugs()` function.
@@ -46,11 +122,7 @@ For progress images inside an app, install the Capacitor Filesystem and Share pl
 4. Clear local learner data when a different account signs in.
 
 ## Accounts
-- Add the app's deep link, for example `bytesized://**`, to the Supabase redirect URLs and pass it as `emailRedirectTo`.
-- Keep the session in the Keychain or Keystore, not plain storage.
+- Email links open `bytesized://`. Add `bytesized://**` to the Supabase redirect URLs, or the links end on the website.
+- The session sits in the app's private database, and Android backups are switched off so it never leaves the phone. Moving it to the Keychain or Keystore is still open.
 - Both app stores require account deletion inside the app: call the `delete_my_account()` function.
 - A new account has `onboarding_completed: false` in its sign-in metadata. Show a welcome, then set it to `true`. Accounts without the mark are older and need none.
-
-## Leaving an activity
-
-The web code already listens for a Capacitor `App` plugin and saves drafts on `appStateChange` and `pause`. Add `@capacitor/app` to the wrapper to switch that on. Without it, the browser's own events (`visibilitychange`, `pagehide`, `freeze`) still save them. Nothing has been run on a device yet.

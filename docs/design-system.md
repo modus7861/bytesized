@@ -57,7 +57,7 @@ A status always has an icon and a word as well as a color, so no hue carries mea
 - **`Buddy`** adds hover, tap (tricks, a voice and a line) and drag (stretches, then springs back). Every fifth tap gets the full show.
 - Characters are decorative and hidden from screen readers. The text beside them must carry the meaning.
 
-An avatar is one short string, such as `v3.owl.cyan.glasses.cap` (`shared/avatar.ts`). The account's metadata can be written by its owner, so always pass it through `decodeAvatar`. A fifth part, such as `.ring`, is a frame earned in weekly quests.
+An avatar is one short string, such as `v3.owl.cyan.glasses.cap` (`packages/shared/avatar.ts`). The account's metadata can be written by its owner, so always pass it through `decodeAvatar`. A fifth part, such as `.ring`, is a frame earned in weekly quests.
 
 ## Sound
 
@@ -70,7 +70,7 @@ An avatar is one short string, such as `v3.owl.cyan.glasses.cap` (`shared/avatar
 | `rewards` | `mastered`, `checkpoint`, `milestone` |
 | `alerts` | `decay`, `ready`, `synced` |
 
-Pitch and force vary a little each time. Avatar, sound, mix and path are saved on the device, then in the account's `user_metadata`, each with an `_at` time. The newest copy wins (`shared/prefs.ts`).
+Pitch and force vary a little each time. Avatar, sound, mix and path are saved on the device, then in the account's `user_metadata`, each with an `_at` time. The newest copy wins (`packages/shared/prefs.ts`).
 
 ## Type
 
@@ -84,7 +84,7 @@ Pages cross-fade in 240ms while the menu stays still. A page that leads deeper r
 
 Loading: use a skeleton from `Skeleton.tsx` with the shape of the page to come, and a label that says what is being prepared. The signal network appears on its own. Nothing shows for the first 120ms, and nothing ever waits for an animation to end.
 
-The tour: steps live in `src/data/tour.ts`, and each points at an element marked `data-tour`. Escape or Skip ends it, arrow keys move it, and a tap shows the whole line. While it is up the page behind cannot be reached. With no path chosen, pages show a preview and nothing is saved.
+The tour: steps live in `packages/shared/copy/tour.ts`, and each points at an element marked `data-tour`. Escape or Skip ends it, arrow keys move it, and a tap shows the whole line. While it is up the page behind cannot be reached. With no path chosen, pages show a preview and nothing is saved.
 
 ## Layout
 
@@ -95,7 +95,7 @@ Phones: a six-tab bar, and one action dock above it within thumb reach. During p
 - Sentence case for everything: headings, buttons, badges, lesson titles, terms and exam domains. No all-caps.
 - Certifications are `ISC2 CC`, `CompTIA Security+`, `CySA+` and `PenTest+`. Use `nameOf`, never the short code.
 - Features keep their capitals in a sentence: ByteSized, Content Studio, Almanac, Retention Exam, Checkpoint, Squad.
-- Acronyms and tools keep their official form. Put a term inside a sentence with `midTerm` from `shared/text.ts`.
+- Acronyms and tools keep their official form. Put a term inside a sentence with `midTerm` from `packages/shared/text.ts`.
 
 `tests/copy.test.ts` checks these on the study material and on the words in the code.
 

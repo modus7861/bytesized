@@ -9,14 +9,15 @@ Vite, React, TypeScript and Tailwind on the web. Supabase for accounts and sync.
 | Path | What it holds |
 | --- | --- |
 | `src/` | The web app: pages, components, IndexedDB storage and the sync queue |
-| `shared/` | Platform-neutral logic: campaign and decay rules, question building, scheduler, grading, sync rules. No browser APIs, so a mobile app can import it |
+| `packages/shared/` | What both apps share: campaign and decay rules, question building, scheduler, grading, sync, accounts, wording, characters and the recipes for sounds. No browser APIs |
+| `mobile/` | The native app for Android and iOS, in React Native and Expo |
 | `content/isc2_cc/`, `security_plus/`, `cysa_plus/`, `pentest_plus/` | Definitions and situations, lessons, and written questions, as readable text. Each exam has its own set, drawn only from its own reviewer, and the build stops if two mix. `content/README.md` explains the format |
 | `content/seed-scenarios.json`, `content/seed-reasons.json`, `content/placement.json` | The first 20 questions, also the source of the SQL seed, the reason behind each of their choices, and where each sits in the outline |
 | `content/official-pointers/` | Exam outlines for the four paths, in our own words. Its README explains the format |
 | `config/public.json` | The public Supabase URL and publishable key |
 | `supabase/` | Migrations, `all-in-one.sql`, `verify.sql` and database tests |
 | `docs/design-system.md` | Every color token with its contrast, characters, sound, type, motion and layout |
-| `docs/mobile-app.md` | How a mobile client uses the same backend |
+| `docs/mobile-app.md` | The native app: how to run, build and release it, and how it stays level with the web app |
 
 ## Run it
 
@@ -26,6 +27,7 @@ npm run dev        # practice works with no backend; accounts need the config be
 npm test           # scheduler, sync rules, content and SQL drift
 npm run build      # typecheck, bundle and service worker
 npm run db:bundle  # after editing content or migrations
+npm run parity     # is the native app level with the web app?
 supabase/tests/run.sh   # schema and access tests on a local Postgres
 ```
 
@@ -49,10 +51,10 @@ The database records who signed off and when. Study files and the five newer que
 
 ## How a campaign works
 
-The rules live in `shared/campaign.ts` and are tested in `tests/campaign.test.ts`.
+The rules live in `packages/shared/campaign.ts` and are tested in `tests/campaign.test.ts`.
 
 - **Levels:** about three per objective, weighted by domain, between 60 and 100. CC 60, Security+ 90, CySA+ 60, PenTest+ 85.
-- **Questions:** every activity holds 5 to 10. A level has 8, one per format, and 5 right clears it. Checkpoints and Retention Exams have 10, all eight formats and none more than twice. `activityProblems` in `shared/compose.ts` checks this, in the tests and in the Studio.
+- **Questions:** every activity holds 5 to 10. A level has 8, one per format, and 5 right clears it. Checkpoints and Retention Exams have 10, all eight formats and none more than twice. `activityProblems` in `packages/shared/compose.ts` checks this, in the tests and in the Studio.
 - **Checkpoints:** the next one is always open. Passing it (7 of 10) credits the levels before it. It takes two questions from each of the four levels before it and two from the stretch before that.
 - **Retention Exams:** 10 questions spread over everything cleared, at average difficulty, only on concepts that a reviewer document covers or a reviewer signed off.
 - **Recall and transfer:** each term has two clocks, one for its definition and one for its real-world situation. A term is strong only when both are.
@@ -70,12 +72,12 @@ The rules live in `shared/campaign.ts` and are tested in `tests/campaign.test.ts
 | Returning learner | `/home`, or `/paths` with no path | Where they were headed, else `/home` | `/paths` |
 | Logged in, no signal | The same, from what is saved on the device | The same | `/paths` |
 
-`src/lib/auth.tsx` remembers who is logged in, so a slow or missing connection never shows a learner the guest side. The welcome ends when the tour is finished or skipped. That is saved on the device first and then in the account as `onboarding_completed`, so it needs no table.
+`packages/shared/app/auth.ts` remembers who is logged in, so a slow or missing connection never shows a learner the guest side. The welcome ends when the tour is finished or skipped. That is saved on the device first and then in the account as `onboarding_completed`, so it needs no table.
 
 `accountRequired` in `config/public.json` decides if a guest needs an account to start a path. Progress already on the device stays usable either way. New accounts need the Supabase site address, redirect addresses and an email service to be set up. Set it to `false` if sign-up has to be closed for a while.
 
 ## Offline and sync
 
-Unfinished activities are drafts (`shared/draft.ts`, `src/lib/drafts.ts`). Every tap is written to local storage at once and to IndexedDB right after, and a snapshot is queued a few seconds later or when the page is left, hidden or put in the background, including a Capacitor wrapper's `appStateChange`. A draft keeps the questions it was dealt, so new content never reshuffles it.
+Unfinished activities are drafts (`packages/shared/draft.ts`, `packages/shared/app/drafts.ts`). Every tap is written to local storage at once and to IndexedDB right after, and a snapshot is queued a few seconds later or when the page is left, hidden or put in the background. A draft keeps the questions it was dealt, so new content never reshuffles it.
 
 Everything is written to IndexedDB first, then queued. The queue keeps the latest write per record, retries with exponential backoff, uploads before it downloads, and never sends one learner's data under another account. The server ignores writes older than what it has. Campaigns are joined with the account's copy before they upload, so a guest's fresh start never overwrites one. If the server lacks a table, that work waits on the device without an error. Attempt telemetry uploads only after the learner opts in.
