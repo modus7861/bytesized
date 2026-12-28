@@ -1,4 +1,4 @@
-import type { ScenarioRow } from "./types";
+import type { CommandP, ScenarioRow } from "./types";
 
 /**
  * An answer in progress. Numbers are positions in the question as stored: marked lines, chosen options, parts or steps in order.
@@ -29,6 +29,11 @@ export function nearly(typed: string, accept: string[], not: string[] = []): boo
 }
 /** The exact wording, when an answer counted as right without matching it. */
 export const wording = (typed: string, accept: string[]): string | null => (accept.some(a => tidy(a) === tidy(typed)) ? null : accept[0]);
+/** Whether these parts, in this order, make a right answer. Parts that stand side by side, such as the options of a command, may trade places. */
+export function builds(p: CommandP, words: string[]): boolean {
+  const fits = (x: string[]) => x.length === words.length && x.every((t, i) => t === words[i]); if ([p.answer, ...(p.alternatives ?? [])].some(fits)) return true; if (!p.order || (p.order === "rest" && words[0] !== p.answer[0])) return false;
+  return [...p.answer].sort().join("\n") === [...words].sort().join("\n");
+}
 export function isCorrect(s: ScenarioRow, a: Answer): boolean {
   switch (s.kind) {
     case "log": return same(a, s.payload.answers);
@@ -38,9 +43,11 @@ export function isCorrect(s: ScenarioRow, a: Answer): boolean {
     case "match": return a.length === s.payload.pairs.length && a.every((x, i) => x === i || s.payload.pairs[x as number]?.[1] === s.payload.pairs[i][1]);
     case "sequence": return a.length === s.payload.steps.length && a.every((x, i) => x === i);
     case "fill": { const typed = String(a[0] ?? ""); return fits(typed, s.payload.accept) || nearly(typed, s.payload.accept, s.payload.not); }
-    case "command": { const { tokens, answer, alternatives = [] } = s.payload; const words = a.map(i => tokens[i as number]); return [answer, ...alternatives].some(x => x.length === words.length && x.every((t, i) => t === words[i])); }
+    case "command": return builds(s.payload, a.map(i => s.payload.tokens[i as number]));
   }
 }
+/** What the empty answer box says. */
+export const partsHint = (p: CommandP) => (p.order === "any" ? "Parts go here, in any order" : p.order === "rest" ? "Start with the command. The options can follow in any order." : "Parts go here, in order");
 /** Whether there is enough of an answer to lock in. */
 export function isReady(s: ScenarioRow, a: Answer): boolean {
   if (s.kind === "match") return a.length === s.payload.pairs.length && !a.includes(-1);

@@ -44,7 +44,7 @@ export function SaveTrack({ cert }: { cert: Cert }) {
 type Study = ReturnType<typeof useStudy>;
 /** Whether what is on this phone can fill an activity. It deals a trial hand, so the answer is never a guess from file names. */
 export function canDeal(st: Study, cert: Cert, mode: Mode, n: number, t: Track): boolean {
-  const k = st.campaigns[cert], level = k.levels[n - 1]; try { if (mode === "level") return !!level && levelQuestions(st.lib, level, "trial").length >= SIZE.level; if (mode === "checkpoint") return !!level && checkpointQuestions(st.lib, k, n, "trial").length >= 10; if (mode === "retention") return retentionQuestions(st.lib, k, t.cleared, "trial").length >= 10; return st.lib.questions.length > 0; } catch { return false; }
+  const k = st.campaigns[cert], level = k.levels[n - 1]; try { if (mode === "level") return !!level && levelQuestions(st.lib, level, "trial").length >= SIZE.level; if (mode === "checkpoint") return !!level && checkpointQuestions(st.lib, k, n, "trial").length >= SIZE.checkpoint; if (mode === "retention") return retentionQuestions(st.lib, k, t.cleared, "trial").length >= SIZE.retention; return st.lib.questions.length > 0; } catch { return false; }
 }
 /** Shown in place of something that is not on this phone. Online it fetches it and steps aside. Offline it says plainly what is missing and what still works. */
 export function Missing({ cert, n, what, top }: { cert: Cert; n?: number; what: string; top?: ReactNode }) {

@@ -1,12 +1,11 @@
 import { Asset, requestPermissionsAsync } from "expo-media-library";
 import * as Sharing from "expo-sharing";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Image, Platform, Text, useWindowDimensions, View, type TextStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path, Rect } from "react-native-svg";
 import { captureRef } from "react-native-view-shot";
 import { encode } from "uqr";
-import { getEvents } from "@bytesized/shared/app/bytesizedDb";
 import { useAvatar } from "@bytesized/shared/app/prefs";
 import { useSquad } from "@bytesized/shared/app/social";
 import { trackOf, useStudy } from "@bytesized/shared/app/study";
@@ -14,7 +13,8 @@ import type { Avatar } from "@bytesized/shared/avatar";
 import { DARK } from "@bytesized/shared/copy/tokens";
 import { nameOf } from "@bytesized/shared/copy/tracks";
 import { shareAlt } from "@bytesized/shared/copy/words";
-import { shareStats, type ShareStats } from "@bytesized/shared/shareStats";
+import { shareStats, streakFact, type ShareStats } from "@bytesized/shared/shareStats";
+import { streakOf } from "@bytesized/shared/streak";
 import type { Cert } from "@bytesized/shared/types";
 import { Btn, Field, H2, Icon, Page, Press, Row, type Seat, T, useColor, V } from "~/ui/kit";
 import { play } from "~/ui/sound";
@@ -36,7 +36,7 @@ function Card({ shape, d }: { shape: Shape; d: CardData }) {
   const tall = shape === "story"; const [W, H] = SIZES[shape].map(n => n / 3); const s = d.stats; const inner = W - 48; const done = Math.max(0, Math.min(1, s.cleared / s.total)); const panel = { backgroundColor: DARK.surface, borderColor: DARK.line, borderWidth: 1, borderRadius: 7 };
   const lines = Array.from({ length: W / 20 }, (_, i) => `M${i * 20} 0V${H}`).join("") + Array.from({ length: H / 20 }, (_, i) => `M0 ${i * 20}H${W}`).join(""); const code = d.qr ? encode(SITE, { ecc: "M", border: 2 }) : null; const side = tall ? 50 : 35; const dots = code?.data.flatMap((row, r) => row.map((on, q) => (on ? `M${q} ${r}h1.05v1.05h-1.05z` : ""))).join("");
   const count = <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: tall ? "center" : "flex-start" }}><Say style={say(tall ? 57 : 53, DARK.primary)}>{String(s.cleared)}</Say><Say style={say(tall ? 28 : 27, DARK.muted)}>{` / ${s.total}`}</Say></View>; const cleared = <Say style={say(12.5, DARK.muted, "Sans-400", tall ? { textAlign: "center" } : undefined)}>levels cleared</Say>;
-  const facts = [[String(s.checkpoints), s.checkpoints === 1 ? "Checkpoint" : "Checkpoints", DARK.amber], [String(s.days), s.streak > 1 ? `study days, ${s.streak} in a row` : s.days === 1 ? "study day" : "study days", DARK.primary], [s.accuracy === null ? "–" : `${s.accuracy}%`, "mastery accuracy", DARK.phosphor]] as const;
+  const facts = [[String(s.checkpoints), s.checkpoints === 1 ? "Checkpoint" : "Checkpoints", DARK.amber], [...streakFact(s), DARK.primary], [s.accuracy === null ? "–" : `${s.accuracy}%`, "mastery accuracy", DARK.phosphor]] as const;
   return <View style={{ width: W, height: H, backgroundColor: DARK.rail, paddingHorizontal: 24, paddingTop: tall ? 70 : 21, paddingBottom: tall ? 60 : 9, justifyContent: "space-between", overflow: "hidden" }}>
     <Svg width={W} height={H} style={{ position: "absolute", left: 0, top: 0 }}><Path d={lines} stroke={DARK.edge} strokeOpacity={0.1} strokeWidth={0.7} /><Rect width={W} height={3.3} fill={DARK.primary} /></Svg>
     <View style={{ flexDirection: "row", alignItems: "center", gap: 7 }}><Image source={require("../../assets/icon.png")} style={{ width: 24, height: 24, borderRadius: 5 }} /><Say style={say(17.5, DARK.ink, undefined, { flex: 1 })}>ByteSized</Say><View style={{ backgroundColor: DARK.tint, borderColor: DARK.primary, borderWidth: 1, borderRadius: 5.5, paddingHorizontal: 9, height: 22, justifyContent: "center" }}><Say style={say(12.5, DARK.primary)}>{d.cert}</Say></View></View>
@@ -51,8 +51,8 @@ function Card({ shape, d }: { shape: Shape; d: CardData }) {
 /** Preview, format and shape, then save to photos or share. The name is the public handle or whatever the learner types, never the account's name or email. */
 export default function ShareDialog({ cert, onClose }: { cert: Cert; onClose: () => void }) {
   const st = useStudy(); const look = useAvatar(); const { squad } = useSquad(); const shot = useRef<Seat>(null); const safe = useSafeAreaInsets(); const color = useColor(); const { width: vw, height: vh } = useWindowDimensions();
-  const [typed, setTyped] = useState<string | null>(null); const [shape, setShape] = useState<Shape>("square"); const [format, setFormat] = useState<Format>("png"); const [qr, setQr] = useState(true); const [events, setEvents] = useState<{ finished_at: string }[]>([]); const [said, setSaid] = useState(""); const [busy, setBusy] = useState(false);
-  const name = typed ?? squad?.card?.handle ?? "ByteSized learner"; const stats = shareStats(st.campaigns[cert], trackOf(cert), events); useEffect(() => { void getEvents().then(setEvents, () => {}); }, []);
+  const [typed, setTyped] = useState<string | null>(null); const [shape, setShape] = useState<Shape>("square"); const [format, setFormat] = useState<Format>("png"); const [qr, setQr] = useState(true); const [said, setSaid] = useState(""); const [busy, setBusy] = useState(false);
+  const name = typed ?? squad?.card?.handle ?? "ByteSized learner"; const stats = shareStats(st.campaigns[cert], trackOf(cert), streakOf(st.days));
   const [W, H] = SIZES[shape]; const k = Math.min(1, (Math.min(vw, 688) - 32) / (W / 3), (vh * 0.46) / (H / 3)); const kind = format === "png" ? "image/png" : "image/jpeg";
   const draw = () => captureRef(shot, { format, quality: format === "png" ? 1 : 0.92, width: W, height: H, result: "tmpfile", fileName: `bytesized-${nameOf(cert).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/, "")}-${shape}-` });
   const run = async (f: () => Promise<string>) => { setBusy(true); setSaid(""); try { const t = await f(); setSaid(t); if (t) play("lock"); } catch { setSaid("The image could not be made. Free some space, then try again."); } finally { setBusy(false); } };

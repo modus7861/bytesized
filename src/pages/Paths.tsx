@@ -19,8 +19,8 @@ import { activate, pauseActive, useStudy } from "@bytesized/shared/app/study";
 export default function Paths() {
   const [params, setParams] = useSearchParams(); const nav = useNavigate(); const path = usePath(); const { member } = useAuth(); const st = useStudy(); const [ask, setAsk] = useState<"switch" | "pause" | "join" | null>(null); const asked = params.get("cert") ?? (path ? null : intent()); const box = useRef<HTMLElement>(null);
   const open = TRACKS.find(t => t.code === asked)?.code ?? null; const shown: Cert = open ?? path ?? "CC"; const p = st.outlines[shown]; const guide = HOSTS[shown]; const t = st.tracks[shown]; const shelf = TRACKS.filter(x => x.code !== path && st.tracks[x.code]);
-  useEffect(() => { setAsk(null); if (open && !matchMedia("(min-width: 1024px)").matches) box.current?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, [open]);
   const locked = __ACCOUNT_REQUIRED__ && !member && !t; // progress already on this device stays usable
+  useEffect(() => { const asks = params.has("switch") && !!open && !!path && open !== path; if (asks && locked) setIntent(open); setAsk(!asks ? null : locked ? "join" : "switch"); if (open && !matchMedia("(min-width: 1024px)").matches) box.current?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, [open]); // eslint-disable-line react-hooks/exhaustive-deps -- asks once, when a path is picked
   const go = () => { if (!path) planParty(); setIntent(null); activate(shown); play("ready"); nav("/home"); };
   const start = () => { if (path === shown) return nav("/home"); if (locked) { play("tap"); setIntent(shown); return setAsk("join"); } if (path) { play("tap"); setAsk("switch"); } else go(); };
   const look = (c: Cert) => { play("page"); setParams({ cert: c }, { replace: true }); };

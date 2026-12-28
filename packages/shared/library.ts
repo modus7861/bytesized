@@ -45,7 +45,9 @@ export function buildStudy(base: Base, packs: PackInput[], rows: ScenarioRow[], 
     }
   }
   const have = new Set([...rows.map(r => r.slug), ...gone]); const bundled = new Map(base.questions.map(q => [q.slug, q]));
-  const placed = rows.map(r => { const b = bundled.get(r.slug); const why = b && !("why" in r.payload) && "why" in b.payload && b.kind === r.kind && choices(b) === choices(r) ? { why: b.payload.why } : {}; const x = tag(r, base, bundled); return { ...x, payload: { ...x.payload, ...why } } as ScenarioRow; });
+  /** Drafts that nobody has reviewed or edited on the server follow the wording that ships with the app. */
+  const current = (r: ScenarioRow): ScenarioRow => { const b = bundled.get(r.slug); return b && b.kind === r.kind && !r.reviewed_by && (r.version ?? 1) === 1 ? ({ ...r, title: b.title, payload: b.payload } as ScenarioRow) : r; };
+  const placed = rows.map(current).map(r => { const b = bundled.get(r.slug); const why = b && !("why" in r.payload) && "why" in b.payload && b.kind === r.kind && choices(b) === choices(r) ? { why: b.payload.why } : {}; const x = tag(r, base, bundled); return { ...x, payload: { ...x.payload, ...why } } as ScenarioRow; });
   const order = new Map(base.questions.map((q, i) => [q.slug, i])); const questions = [...placed, ...base.questions.filter(q => !have.has(q.slug))].sort((a, b) => (order.get(a.slug) ?? 1e6) - (order.get(b.slug) ?? 1e6) || a.title.localeCompare(b.title))
     .filter(q => { const track = TRACK_OF[q.cert_code]; const reasons = breaches(track, q.payload, wordsOf(q)); if (reasons.length) quarantine.push({ track, kind: "question", id: q.slug, reasons }); return !reasons.length; });
   const libs = Object.fromEntries(CERTS.map(c => [c, { cert: c, reviewed: shelf[c].reviewed, entries: clean(shelf[c].entries, c, "term"), lessons: clean(shelf[c].lessons, c, "lesson"), questions: questions.filter(q => q.cert_code === c) }])) as Record<Cert, Library>;

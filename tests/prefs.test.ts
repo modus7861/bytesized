@@ -2,9 +2,9 @@ import { expect, test } from "vitest";
 import { readFileSync } from "node:fs";
 import { movesCss, PARTIES, PARTY } from "../packages/shared/art/moves";
 import { anyLook, decodeAvatar, DEFAULT_AVATAR, encodeAvatar, KINDS, PARTS, type Avatar } from "../packages/shared/avatar";
-import { milestone, practiceDays } from "../packages/shared/feats";
+import { milestone } from "../packages/shared/feats";
 import { decodeMix, DEFAULT_MIX, encodeMix, isCert, pickPref, PREF_OK } from "../packages/shared/prefs";
-const owl = "v3.owl.cobalt.glasses.headset"; const at = (n: number) => `2026-01-0${n}T00:00:00.000Z`; const on = (d: number) => ({ finished_at: new Date(2026, 0, d, 12).toISOString() });
+const owl = "v3.owl.cobalt.glasses.headset"; const at = (n: number) => `2026-01-0${n}T00:00:00.000Z`; const on = (d: number) => ({ finished_at: new Date(2026, 0, d, 12).toISOString() }); const day = (d: number) => `2026-01-${String(d).padStart(2, "0")}`;
 test("an avatar survives a round trip and unknown parts are refused", () => {
   expect(encodeAvatar(decodeAvatar(owl)!)).toBe(owl); expect(decodeAvatar(encodeAvatar(DEFAULT_AVATAR))).toEqual(DEFAULT_AVATAR);
   for (const bad of [null, 7, "", "owl", "v2.civet.calm.glasses.headset.mangga", "v3.owl.cobalt.glasses.<svg>", `${owl}.x`]) expect(decodeAvatar(bad)).toBeNull();
@@ -19,8 +19,7 @@ test("another account's choices and unknown values never carry over", () => {
   expect(pickPref("path", null, { value: "https://evil.example", at: at(3) }, "a").use).toBeNull();
 });
 test("milestones count days practiced, and a gap costs nothing", () => {
-  expect(practiceDays([on(1), on(1), on(9)])).toBe(2); expect(milestone([on(1), on(9)], on(20))).toBe(3);
-  expect(milestone([on(1), on(9), on(20)], on(20))).toBeNull(); expect(milestone([on(1)], on(2))).toBeNull();
+  expect(milestone([day(1), day(9)], on(20))).toBe(3); expect(milestone([day(1), day(9), day(20)], on(20))).toBeNull(); expect(milestone([day(1)], on(2))).toBeNull();
 });
 test("a sound mix survives a round trip, and every path can be paused at once", () => {
   expect(decodeMix(encodeMix(DEFAULT_MIX))).toEqual(DEFAULT_MIX); for (const bad of ["1.2.3", "1.2.3.11", "a.b.c.d", null]) expect(decodeMix(bad)).toBeNull(); expect(PREF_OK.path("none")).toBe(true); expect(isCert("none")).toBe(false);

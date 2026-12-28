@@ -1,6 +1,6 @@
 ## segregate-iot | policy | S3.1 S2.5
 title: Cameras that cannot be patched
-ask: The security cameras no longer get updates and cannot be replaced this year. What is best?
+ask: The security cameras no longer get updates and cannot be replaced this year. Which step lowers the risk most?
 topic: S3.1
 * Move them to their own network and allow only the recorder :: This limits what an intruder could reach.
 - Accept it and do nothing :: Acceptance needs an owner's decision, and cheap protection is available.
@@ -87,6 +87,7 @@ title: Encrypt a file
 ask: Encrypt plan.txt to plan.enc with AES-256 and a key made from a password.
 topic: S1.4
 parts: openssl enc ~ -aes-256-cbc ~ -pbkdf2 ~ -in plan.txt ~ -out plan.enc
+order: rest
 extra: -d :: It decrypts. ~ -md5 :: MD5 is a weak way to derive a key.
 why: -pbkdf2 makes guessing the password slow. -d would decrypt instead.
 refs: NIST SP 800-132
@@ -109,6 +110,7 @@ title: Build an access rule
 ask: Build a zero trust rule for the payroll app.
 topic: zero-trust
 parts: ALLOW payroll staff ~ on managed devices ~ after MFA ~ to the payroll app only
+order: any
 extra: from the office network :: Location alone earns no trust. ~ to everything inside :: That gives far more than the task needs.
 why: Check identity and device on each request, then grant only what is needed.
 src: secplus 1.2
@@ -118,6 +120,7 @@ title: Describe the attacker
 ask: Research files were copied quietly for eleven months. Build the most likely profile.
 topic: nation-state-actor
 parts: A nation-state actor ~ with high resources ~ motivated by espionage
+order: any
 extra: An unskilled attacker :: Eleven quiet months need skill and patience. ~ motivated by quick profit :: There was no demand and no sale.
 why: Patience, secrecy and research data point to espionage.
 src: secplus 2.1
@@ -317,7 +320,7 @@ src: secplus 1.1
 
 ## cert-list | log | S1.4 S4.1
 title: Certificates to worry about
-ask: Mark the certificates that need action now.
+ask: This is the company's certificate list. Mark the entries that need action now.
 topic: certificate-authority
 - shop.example, public CA, valid, 200 days left :: Nothing to do yet.
 * vpn.example, valid dates, on the revocation list :: It was cancelled early and must be replaced.
@@ -328,7 +331,7 @@ src: secplus 1.4
 
 ## motive-clues | log | S2.1
 title: Follow the money
-ask: Mark the notes that point to organized crime.
+ask: These notes come from four different break-ins. Mark the ones that point to organized crime.
 topic: organized-crime
 * Files encrypted, payment demanded in cryptocurrency :: The motive is money.
 - Home page replaced with a political slogan :: A public cause points to a hacktivist.
@@ -429,7 +432,7 @@ src: secplus 1.4
 
 ## phish-response | sequence | S4.8
 title: A user clicked the link
-ask: A user entered their password on a fake page. Put the response in order.
+ask: A user entered their password on a fake page. Stop the attacker's access first, then the spread, then investigate. Put the steps in order.
 topic: S4.8
 1. Confirm the report and find the affected account
 2. End its sessions and reset the password
@@ -526,6 +529,7 @@ title: Before you touch the server
 ask: Build a change request that an approver can accept.
 topic: change-management
 parts: Owner and impact analysis ~ Test results ~ Maintenance window: Sunday 02:00 ~ Backout plan: restore the snapshot
+order: any
 extra: Backout plan: hope for the best :: If the change fails, there is no way back. ~ Maintenance window: Monday 10:00 :: That is the busiest hour of the week.
 why: Approvers look for an owner, a tested change, a quiet time and a way back.
 src: secplus 1.3
@@ -535,6 +539,7 @@ title: Close an attack route
 ask: Build an action that shrinks a message-based attack surface.
 topic: phishing
 parts: Mark mail from outside ~ scan links and attachments ~ block known bad senders ~ teach staff to report the rest
+order: any
 extra: turn off all email :: The business needs it. Reduce the risk instead. ~ trust any message with a logo :: A logo is easy to copy.
 why: Filters catch most lures, and people who report catch the rest.
 src: secplus 2.2
@@ -544,15 +549,17 @@ title: Read the pattern
 ask: Build the finding from the sign-in records.
 topic: password-spraying
 parts: Many accounts ~ each with one failed login ~ from one source ~ point to password spraying
+order: any
 extra: point to a power failure :: A power failure would leave no login attempts at all. ~ each with 500 failed logins :: That would be brute force against each account.
 why: Few tries on many accounts is how spraying stays under the lockout limit.
 src: secplus 2.4
 
 ## build-harden | command | S2.5
 title: Harden a new server
-ask: Build the hardening step list. Any detail that adds risk stays out.
+ask: A new web server arrives with factory settings. Build the list of steps that harden it.
 topic: hardening
 parts: Remove unnecessary software ~ change default passwords ~ disable unused ports ~ install endpoint protection
+order: any
 extra: give every user admin rights :: Least privilege means the opposite. ~ keep the sample accounts :: Sample accounts are an easy way in.
 why: Each step removes something that an attacker could use.
 src: secplus 2.5
@@ -562,6 +569,7 @@ title: Protect a control system
 ask: Build the design note for machines that cannot be patched.
 topic: industrial-control-system
 parts: Place the machines on an isolated network ~ limit who can connect ~ watch the traffic ~ plan for no patches
+order: any
 extra: connect them to the guest Wi-Fi :: Visitors would share a network with the machines. ~ scan them hard every hour :: Old controllers can stop when they are scanned.
 why: When patches are not available, the architecture has to carry the protection.
 src: secplus 3.1
@@ -605,6 +613,7 @@ title: Match the copies to the loss
 ask: The business can lose at most one hour of orders. Build the backup rule.
 topic: rpo
 parts: Copy the orders every hour ~ encrypt each copy ~ keep one away from the site ~ test a restore each quarter
+order: any
 extra: copy the orders every night :: Up to a day of orders would be lost. ~ keep all copies in the same rack :: One fire would take everything.
 why: The recovery point objective sets how often you copy.
 src: secplus 3.4
@@ -614,6 +623,7 @@ title: Retire a server
 ask: Build the disposal record for a server that held customer data.
 topic: data-sanitization
 parts: Update the inventory ~ sanitize or destroy the drives ~ get a certificate of destruction ~ keep data as long as the law requires
+order: any
 extra: sell it with the drives inside :: The next owner would get the customer data. ~ remove the sticker only :: The sticker is not the data.
 why: The record shows where the asset went and proves that its data is gone.
 src: secplus 4.2
@@ -640,7 +650,7 @@ src: secplus 4.8
 
 ## build-response-step | command | S4.8
 title: After the alarm
-ask: Build the response in the right order.
+ask: An alarm on a payment server turns out to be real. Build the response in the right order.
 topic: containment
 parts: Detect and analyze ~ contain the damage ~ remove the cause ~ restore and review
 extra: restore before removing the cause :: The attacker would come back with the system. ~ announce the culprit online :: Nobody has confirmed the facts yet.
@@ -652,13 +662,13 @@ title: Pick your data sources
 ask: Someone moved files out through a web app. Build the search plan.
 topic: S4.9
 parts: Check the firewall log for the destination ~ check the application log for the user ~ check the endpoint log for the process ~ line them up by time
-extra: check the cafeteria menu :: It holds no evidence. ~ ask each user to guess :: Records are more reliable than memory.
+extra: check only this morning's backup log :: It shows what was saved, not what left. ~ ask each user to guess :: Records are more reliable than memory.
 why: Each source answers a different question. Time ties the answers together.
 src: secplus 4.9
 
 ## risk-figures | log | S5.2
 title: Read the risk report
-ask: Mark the lines that are quantitative.
+ask: Mark the lines of this risk report that use quantitative analysis.
 topic: quantitative-risk-assessment
 * Expected loss per year: 12,000 :: Money per year is a quantitative figure.
 - Likelihood: high :: A label is qualitative.
@@ -672,13 +682,14 @@ title: Treat the risk
 ask: Build the register line for a risk that insurance will cover.
 topic: risk-transfer
 parts: Risk: flood in the server room ~ Owner: facilities manager ~ Strategy: transfer through insurance ~ Review: every year
+order: any
 extra: Owner: nobody :: A risk without an owner is not managed. ~ Strategy: ignore :: Ignoring is not one of the strategies.
 why: A register line names the risk, its owner, the strategy and the next review.
 src: secplus 5.2
 
 ## build-awareness-plan | command | S5.6
 title: Plan a phishing campaign
-ask: Build a campaign that teaches people.
+ask: Build a practice phishing campaign that changes habits, from the first message to the next round.
 topic: phishing-simulation
 parts: Send a realistic practice message ~ show a short lesson after a click ~ thank those who report it ~ repeat and compare results
 extra: publish the names of those who clicked :: Shame stops people from reporting. ~ run it once and stop :: Habits need repetition.

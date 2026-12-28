@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { buildCampaign, dueIds, dueKeys, termStrength, fallback, finishLevel, finishRetention, health, isOpen, mergeTracks, newTrack, pause, readTrack, recallAfter, resume, type Track } from "../packages/shared/campaign";
+import { needed, PASS, passed, buildCampaign, dueIds, dueKeys, termStrength, fallback, finishLevel, finishRetention, health, isOpen, mergeTracks, newTrack, pause, readTrack, recallAfter, resume, type Track } from "../packages/shared/campaign";
 import { CERTS, outline } from "./lib";
 const T = Date.UTC(2026, 0, 1); const DAY = 864e5; const at = (cleared: number, extra: Partial<Track> = {}): Track => ({ ...newTrack(T), cleared, ...extra });
 
@@ -10,8 +10,8 @@ test("campaigns hold 60 to 100 levels, weighted by domain, with a checkpoint eve
 });
 test("levels open one at a time, and only the next checkpoint can skip ahead", () => {
   const t = at(1); expect([1, 2, 3, 5, 10].map(n => isOpen(t, n))).toEqual([true, true, false, true, false]);
-  const up = finishLevel(t, 5, 8, 10, T); expect(up).toMatchObject({ cleared: 5, skipped: [2, 3, 4] }); expect(isOpen(up, 10)).toBe(true);
-  expect(finishLevel(t, 5, 6, 10, T).cleared).toBe(1); expect(finishLevel(t, 10, 10, 10, T).cleared).toBe(1);
+  const up = finishLevel(t, 5, 11, 12, T); expect(up).toMatchObject({ cleared: 5, skipped: [2, 3, 4] }); expect(isOpen(up, 10)).toBe(true);
+  expect(finishLevel(t, 5, 10, 12, T).cleared).toBe(1); expect(finishLevel(t, 10, 12, 12, T).cleared).toBe(1);
   expect(finishLevel(up, 3, 6, 6, T).skipped).toEqual([2, 4]);
 });
 test("an active path fades, then needs an exam", () => {
@@ -24,7 +24,7 @@ test("pausing gives more time, and resuming late still owes the exam", () => {
   expect(health(pause(at(12), T + 11 * DAY), T + 11 * DAY).state).toBe("exam"); // pausing cannot dodge an exam that is already owed
 });
 test("passing the exam keeps everything, failing goes back one checkpoint", () => {
-  expect(finishRetention(at(13), 7, 10, T)).toMatchObject({ kept: true, track: { cleared: 13 } }); const f = finishRetention(at(13, { skipped: [2, 12] }), 6, 10, T);
+  expect(finishRetention(at(13), 8, 10, T)).toMatchObject({ kept: true, track: { cleared: 13 } }); const f = finishRetention(at(13, { skipped: [2, 12] }), 7, 10, T);
   expect(f).toMatchObject({ kept: false, track: { cleared: 10, epoch: 1, skipped: [2] } }); expect(health(f.track, T).state).toBe("fresh"); expect(fallback(at(10))).toBe(5); expect(fallback(at(6))).toBe(5);
 });
 test("two devices join without losing work, and an old copy cannot undo a rollback", () => {
@@ -39,4 +39,10 @@ test("damaged copies are repaired and recall spaces out", () => {
 test("a term is strong only when its definition and its situation both are", () => {
   const t = at(1, { recall: { a: [4, 0, 0], "s:a": [0, 0, 0], b: [4, 0, 0], c: [3, 9e9, 0], "s:c": [5, 9e9, 0] } }); expect(["a", "b", "c", "d"].map(x => termStrength(t, x))).toEqual(["shaky", "learning", "strong", "new"]);
   expect(dueKeys(t, T)).toEqual(["s:a", "a", "b"]); expect(dueIds(t, T)).toEqual(["a", "b"]);
+});
+test("levels and exams pass at 80%, Checkpoints at 85%, and nothing below the mark does", () => {
+  expect(PASS).toEqual({ level: 80, checkpoint: 85, retention: 80 }); expect([needed("level", 8), needed("checkpoint", 12), needed("retention", 10)]).toEqual([7, 11, 8]);
+  for (const mode of ["level", "checkpoint", "retention"] as const) for (let of = 5; of <= 12; of++) for (let r = 0; r <= of; r++) expect(passed(mode, r, of), `${mode} ${r}/${of}`).toBe(r / of >= PASS[mode] / 100);
+  expect(finishLevel(at(3), 4, 6, 8, T).cleared).toBe(3); expect(finishLevel(at(3), 4, 7, 8, T).cleared).toBe(4);
+  expect(finishLevel(at(9, { best: { 4: 63 } }), 4, 2, 8, T)).toMatchObject({ cleared: 9, best: { 4: 63 } }); // cleared under the older marks stays cleared
 });

@@ -25,4 +25,4 @@ export function classify(e: { code?: string; status?: number }): Failure {
  * The server has not had the update that adds this table or question type yet. The work waits here, quietly, and goes up
  * by itself once it has. It is not an error the learner can do anything about.
  */
-export const notReady = (table: string, e: { code?: string }) => ["PGRST205", "42P01"].includes(e.code ?? "") || (table === "attempt_events" && e.code === "23514");
+export const notReady = (table: string, e: { code?: string }) => ["PGRST205", "42P01"].includes(e.code ?? "") || (["attempt_events", "practice_sessions"].includes(table) && e.code === "23514");

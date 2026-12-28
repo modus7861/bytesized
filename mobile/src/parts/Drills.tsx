@@ -6,7 +6,7 @@ import Animated, { type SharedValue, useAnimatedStyle, useSharedValue, withTimin
 import { scheduleOnRN } from "react-native-worklets";
 import { seeded, shuffle } from "@bytesized/shared/compose";
 import { blanks, spoken } from "@bytesized/shared/clue";
-import { isCorrect, wording, type Answer } from "@bytesized/shared/grade";
+import { builds, isCorrect, partsHint, wording, type Answer } from "@bytesized/shared/grade";
 import type { CommandP, FillP, LogP, MatchP, ScenarioRow, SequenceP } from "@bytesized/shared/types";
 import { Btn, Field, Grid, Icon, type IconName, Link, Press, Reveal, Row, type Seat, T, V } from "~/ui/kit";
 import { Badge } from "./Status";
@@ -43,7 +43,7 @@ function CommandDrill({ p, value, locked, onChange }: Props<CommandP>) {
   const order = useShuffled(p.tokens.length); const [held, setHeld] = useState<number | null>(null); const zone = useRef<Seat>(null); const area = useRef<Seat>(null); const chips = useRef(new Map<number, Seat>()); const x = useSharedValue(0), y = useSharedValue(0), ox = useSharedValue(0), oy = useSharedValue(0); const now = useRef(value); now.current = value; const holding = useRef(false); const dropped = useRef(0);
   const float = useAnimatedStyle(() => ({ transform: [{ translateX: x.value - ox.value - 30 }, { translateY: y.value - oy.value - 68 }] }));
   if (locked) {
-    const words = value.map(i => p.tokens[i as number]).join(" "); const ok = [p.answer, ...(p.alternatives ?? [])].some(a => a.join(" ") === words);
+    const built = value.map(i => p.tokens[i as number]); const words = built.join(" "); const ok = builds(p, built);
     const line = (text: string, k: MarkKind) => <V c="card gap-2 p-3 font-mono"><T>{text}</T><Mark k={k} left /></V>; return <V c="gap-2">{line(words, ok ? "hit" : "wrong")}{!ok && line(p.answer.join(" "), "hit")}</V>;
   }
   const set = (a: Answer) => onChange?.(a); const keep = (i: number, s: Seat | null) => { if (s) chips.current.set(i, s); else chips.current.delete(i); };
@@ -53,7 +53,7 @@ function CommandDrill({ p, value, locked, onChange }: Props<CommandP>) {
     const boxes = await Promise.all(rest.map(k => boxOf(chips.current.get(k as number) ?? null))); let at = boxes.findIndex(b => b && (py < b.y || (py <= b.y + b.h && px < b.x + b.w / 2))); if (at < 0) at = rest.length; tick(); set([...rest.slice(0, at), i, ...rest.slice(at)]);
   })(); };
   const chip = (i: number, verb: "Add" | "Remove", tap: () => void) => <Chip key={`${verb}${i}`} i={i} text={p.tokens[i]} verb={verb} onTap={() => { if (!holding.current && Date.now() - dropped.current > 80) tap(); }} held={held === i} onGrab={grab} onDrop={drop} at={{ x, y }} keep={keep} />;
-  return <V ref={area} collapsable={false} c="gap-4 font-mono"><V ref={zone} collapsable={false} accessibilityLabel="Your answer" c={`card min-h-[72px] flex-row flex-wrap items-center gap-2 p-3 ${held !== null ? "on" : ""}`}>{value.map(i => chip(i as number, "Remove", () => set(value.filter(k => k !== i))))}{!value.length && <T c="font-sans text-muted">Parts go here, in order</T>}</V>
+  return <V ref={area} collapsable={false} c="gap-4 font-mono"><V ref={zone} collapsable={false} accessibilityLabel="Your answer" c={`card min-h-[72px] flex-row flex-wrap items-center gap-2 p-3 ${held !== null ? "on" : ""}`}>{value.map(i => chip(i as number, "Remove", () => set(value.filter(k => k !== i))))}{!value.length && <T c="font-sans text-muted">{partsHint(p)}</T>}</V>
     <V accessibilityLabel="Available parts" c="flex-row flex-wrap gap-2">{order.filter(i => !value.includes(i)).map(i => chip(i, "Add", () => set([...value, i])))}</V>
     {held !== null && <Animated.View pointerEvents="none" style={[{ position: "absolute", left: 0, top: 0, zIndex: 30 }, float]}><V c="token on"><T>{p.tokens[held]}</T></V></Animated.View>}</V>;
 }

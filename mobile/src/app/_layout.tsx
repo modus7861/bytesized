@@ -18,6 +18,7 @@ import { checkForUpdates, keepAtHand, loadPacks } from "~/platform/material";
 import { mark, timed, watchStalls } from "~/platform/trace";
 import { InkRoot, useColor, useEnv } from "~/ui/kit";
 import { startSound } from "~/ui/sound";
+import { SpeechLayer } from "~/ui/speech";
 export { default as ErrorBoundary } from "~/parts/Crash";
 
 export const unstable_settings = { anchor: "(tabs)" };
@@ -35,7 +36,7 @@ function Stock() { const path = usePath(); const online = useOnline(); useEffect
 function Pages() {
   const color = useColor(); const { light } = useEnv(); const calm = useCalm(); useEffect(() => { void SystemUI.setBackgroundColorAsync(color("canvas")).catch(() => {}); }, [light]); // eslint-disable-line react-hooks/exhaustive-deps
   return <View style={{ flex: 1, backgroundColor: color("canvas") }} onTouchStart={e => lookAt(e.nativeEvent.pageX, e.nativeEvent.pageY)}><StatusBar style={light ? "dark" : "light"} />
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color("canvas") }, animation: calm ? "none" : "default" }}><Stack.Screen name="index" options={{ animation: "fade" }} /><Stack.Screen name="(tabs)" options={{ animation: calm ? "none" : "fade" }} /><Stack.Screen name="login" options={{ animation: "fade" }} /><Stack.Screen name="signup" options={{ animation: "fade" }} /><Stack.Screen name="play" options={{ animation: calm ? "none" : "slide_from_bottom", gestureEnabled: false }} /></Stack><Guide /><Stock /></View>;
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color("canvas") }, animation: calm ? "none" : "default" }}><Stack.Screen name="index" options={{ animation: "fade" }} /><Stack.Screen name="(tabs)" options={{ animation: calm ? "none" : "fade" }} /><Stack.Screen name="login" options={{ animation: "fade" }} /><Stack.Screen name="signup" options={{ animation: "fade" }} /><Stack.Screen name="play" options={{ animation: calm ? "none" : "slide_from_bottom", gestureEnabled: false }} /></Stack><Guide /><Stock /><SpeechLayer /></View>;
 }
 export default function Root() {
   const [fonts, failed] = useFonts(FONTS); const [stocked, setStocked] = useState(false); useEffect(() => { void timed("opening the packs", loadPacks).finally(() => setStocked(true)); }, []); const ready = (fonts || !!failed) && stocked;

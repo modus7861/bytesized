@@ -17,12 +17,14 @@ import { questTitle } from "@bytesized/shared/social";
 import type { Cert } from "@bytesized/shared/types";
 import Buddy from "~/parts/Buddy";
 import { HOSTS } from "~/parts/Character";
+import ChangePath from "~/parts/ChangePath";
 import { Word } from "~/parts/Controls";
 import Decay from "~/parts/Decay";
 import { PackBadge } from "~/parts/Downloads";
 import Resume from "~/parts/Resume";
 import Screen, { Spot, useScroller, useSyncWith } from "~/parts/Screen";
 import ShareProgress from "~/parts/ShareProgress";
+import StreakCard, { StreakBadge } from "~/parts/Streak";
 import { CardSkeleton, ListSkeleton } from "~/parts/Skeleton";
 import { Arc, Badge, Burst } from "~/parts/Status";
 import TelemetryChoice from "~/parts/TelemetryChoice";
@@ -46,10 +48,10 @@ const Tile = ({ to, icon, title, text, tone = "text-primary" }: { to: string; ic
 
 /** The learner's character and what it has to say. It hears about syncing on its own, so a sync never draws the whole page again. */
 const Greeting = memo(function Greeting({ cert, t, k, deck, party, titleOf }: { cert: Cert; t: Track; k: Campaign; deck: number; party: boolean; titleOf: (ref: string) => string | undefined }) {
-  const { user, name } = useAuth(); const look = useAvatar(); const first = useSyncWith(s => (!!user && !!s.stage && s.status === "syncing" && !s.lastSync ? s.stage : undefined)); const offline = useSyncWith(s => s.status === "offline"); const days = useStudy(cert).days;
+  const { user, name } = useAuth(); const look = useAvatar(); const first = useSyncWith(s => (!!user && !!s.stage && s.status === "syncing" && !s.lastSync ? s.stage : undefined)); const offline = useSyncWith(s => s.status === "offline"); 
   const { mood, line } = hub({ t, h: health(t), k, deck, party, offline, stage: first, titleOf });
-  return <V c="gap-4"><Row c="gap-4"><Buddy look={look} mood={mood} act={first && !party ? "run" : undefined} size={104} name="your character" /><V c="flex-1"><H1 c="text-3xl md:text-5xl">{name ? `Hello, ${name}` : "Ready when you are"}</H1><T accessibilityLiveRegion="polite" c="mt-2">{line}</T></V></Row>
-    <V c="flex-row flex-wrap items-center gap-3">{days > 0 && <Badge tone="s-due" icon="bolt">{`${days} ${days === 1 ? "day" : "days"} practiced`}</Badge>}<Spot id="share"><ShareProgress cert={cert} c="btn-small" /></Spot></V></V>;
+  return <V c="gap-4"><Row c="gap-4"><Buddy look={look} mood={mood} act={first && !party ? "run" : undefined} size={104} name="your character" /><V c="flex-1"><H1 c="text-3xl md:text-5xl">{name ? `Hello, ${name}` : "Ready when you are"}</H1><T accessibilityLiveRegion="polite" c="mt-2">{line}</T><V c="mt-2"><StreakBadge /></V></V></Row>
+    <V c="flex-row flex-wrap items-center gap-3"><ChangePath /><Spot id="share"><ShareProgress cert={cert} c="btn-small" /></Spot></V></V>;
 });
 /** What to do next on the active path. */
 const NextUp = memo(function NextUp({ cert, t, k, deck, party, titleOf }: { cert: Cert; t: Track; k: Campaign; deck: number; party: boolean; titleOf: (ref: string) => string | undefined }) {
@@ -87,7 +89,7 @@ function Hub({ cert }: { cert: Cert }) {
       <Grid cols={1} wide={2}>{incident && <Tile to="/play?mode=incident" icon="log" title="3-minute incident" text={incident.title} />}
         {deck ? <Tile to="/play?mode=refresher" icon="cards" tone="text-due" title="2-minute refresher" text={due ? `${due} ${due === 1 ? "term is" : "terms are"} due` : `${deck} ${deck === 1 ? "question" : "questions"} to go over`} /> : <Tile to="/recall" icon="cards" title="Definition cards" text="Flip through terms and situations" />}</Grid>
       {later && !!shaky.length && <V c="gap-3"><H2>Shaky right now</H2><V c="flex-row flex-wrap gap-2">{shaky.map(e => <Press key={e.id} accessibilityRole="link" onPress={() => go(`/almanac?term=${e.id}`)} c="badge s-miss min-h-11"><Icon name="missed" c="size-4" /><T style={{ flexShrink: 1 }}>{e.term}</T></Press>)}</V></V>}{later && user && <TelemetryChoice once />}</>}
-    {later && <Grid cols={1} wide={2} gap={24}>{[ready && <Spot key="r" id="retention"><Decay t={t} action={false} /></Spot>, <LookUp key="l" />,
+    {later && <Grid cols={1} wide={2} gap={24}>{[ready && <Spot key="r" id="retention"><Decay t={t} action={false} /></Spot>, <StreakCard key="s" />, <LookUp key="l" />,
       !!paused.length && <V key="p" c="card gap-2 p-5"><H2>Paused</H2>{paused.map(x => <Row key={x.code} c="justify-between gap-2"><T c="flex-1">{x.name}, {tracks[x.code]!.cleared} levels</T>{health(tracks[x.code]!).state !== "fresh" && <Badge tone="s-due" icon="clock">At risk</Badge>}</Row>)}<Link c="text-sm" to="/paths">Open the shelf</Link></V>,
       <WeeklyQuest key="q" cert={cert} />, <More key="d" cert={cert} />,
       !member && <T key="g" c="text-sm text-muted">You are practicing as a guest, so progress stays on this device. <Word onPress={() => go("/signup")}>Sign up</Word> or <Word onPress={() => go("/login")}>log in</Word> to keep it everywhere.</T>]}</Grid>}</Page>

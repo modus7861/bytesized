@@ -47,16 +47,18 @@ Nobody has reviewed the bundled material yet, and the app says so on every item.
 - **Coverage:** builds every activity of an exam as a learner would get it, lists any outside the rules, and shows terms, questions, takeaways and sources per objective.
 - **Study files:** an exam outline, lessons, or definitions and situations. A published outline rebuilds that exam's levels. Published lessons and terms replace the drafts for the objectives they cover.
 
-The database records who signed off and when. Study files and the five newer question types need migration `0007_expedition.sql`. Leaderboards, quests, cheers and study circles need `0008_social.sql`. Resuming an unfinished activity on another device needs `0009_sealed_exams_and_drafts.sql`, which also makes the database refuse a question that mixes exams. Until it is applied the app says they open later, and finished sessions wait on the device.
+The database records who signed off and when. Study files and the five newer question types need migration `0007_expedition.sql`. Leaderboards, quests, cheers and study circles need `0008_social.sql`. Resuming an unfinished activity on another device needs `0009_sealed_exams_and_drafts.sql`, which also makes the database refuse a question that mixes exams. `0010_pass_marks_and_streaks.sql` brings the 80% and 85% marks to the leaderboard and syncs day streaks. Until it is applied the app says they open later, and finished sessions wait on the device.
 
 ## How a campaign works
 
 The rules live in `packages/shared/campaign.ts` and are tested in `tests/campaign.test.ts`.
 
 - **Levels:** about three per objective, weighted by domain, between 60 and 100. CC 60, Security+ 90, CySA+ 60, PenTest+ 85.
-- **Questions:** every activity holds 5 to 10. A level has 8, one per format, and 5 right clears it. Checkpoints and Retention Exams have 10, all eight formats and none more than twice. `activityProblems` in `packages/shared/compose.ts` checks this, in the tests and in the Studio.
-- **Checkpoints:** the next one is always open. Passing it (7 of 10) credits the levels before it. It takes two questions from each of the four levels before it and two from the stretch before that.
+- **Questions:** a level draws 8 from a bank of at least 12, and a checkpoint draws 12 from a bank of at least 20. A Retention Exam has 10. Every run has all eight formats, none more than twice, and skips what was dealt lately. `BANK` and `bankProblems` hold the minimums. `activityProblems` in `packages/shared/compose.ts` checks this, in the tests and in the Studio.
+- **Checkpoints:** the next one is always open. Passing it (85%, 11 of 12) credits the levels before it. It takes two questions from each of the four levels before it and two from the stretch before that.
 - **Retention Exams:** 10 questions spread over everything cleared, at average difficulty, only on concepts that a reviewer document covers or a reviewer signed off.
+- **Pass marks:** 80% for levels (7 of 8) and Retention Exams (8 of 10), 85% for checkpoints. They live in `PASS` and, for the server, in `pass_mark()` in `0010_pass_marks_and_streaks.sql`. Levels cleared under older marks stay cleared.
+- **Day streaks:** worked out in `packages/shared/streak.ts` from the set of days practiced, on the learner's own calendar. Seven days in a row earn a freeze that covers one missed day, and two can be held. Only the days are stored and synced, so two devices always agree.
 - **Recall and transfer:** each term has two clocks, one for its definition and one for its real-world situation. A term is strong only when both are.
 - **One active path:** starting another pauses the current one.
 - **Decay:** an active path fades after 5 days and owes a Retention Exam after 10. A paused path has 14 and 30. Failing the exam goes back one checkpoint. Nothing is at risk before level 6.

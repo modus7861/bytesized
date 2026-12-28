@@ -10,10 +10,10 @@ import { topicOf, whyOthers } from "../feedback";
 import { cleanAnswer, isCorrect, isReady, type Answer } from "../grade";
 import { newProgress, returnsIn, review, stageOf, updateMisconception, WEAK, weight } from "../srs";
 import type { AttemptEvent, ScenarioRow } from "../types";
-import { clearCheckpoint, getCheckpoint, getEvents, getMisc, getProgressFor, saveCheckpoint, saveEvent, saveMisc, saveProgress } from "./bytesizedDb";
+import { clearCheckpoint, getCheckpoint, getDays, getEvents, getMisc, getProgressFor, saveCheckpoint, saveEvent, saveMisc, saveProgress } from "./bytesizedDb";
 import { onLeave } from "./drafts";
 import { buzzOn } from "./prefs";
-import { change as changeTrack, useStudy } from "./study";
+import { change as changeTrack, markToday, useStudy } from "./study";
 
 export const SURE = [["Guessing", 1, "g"], ["Fairly sure", 3, "f"], ["Certain", 5, "c"]] as const;
 const CHEER = ["Clean read.", "That's the one.", "Sharp.", "Exactly right.", "Nice and calm."]; const SOFT = ["Good one to miss now, not on exam day.", "Close. Here is the difference.", "Everyone trips here once."];
@@ -55,13 +55,13 @@ export function useQuestion({ s, seed, mode, streak, cur, onCur, onNext, play }:
       const events = await getEvents();
       if (!events.some(x => x.id === e.id)) {
         changeTrack(s.cert_code, t => { const recall = { ...t.recall }; for (const [id, r] of said(a, good)) recall[id] = recallAfter(recall[id], r, end); return { ...touch(t, end), recall }; });
-        const reached = milestone(events, e); let recovered = false; let returns: string | undefined;
+        const reached = milestone(await getDays(), e); let recovered = false; let returns: string | undefined;
         if (written) {
           await clearCheckpoint(s.id); const p = review((await getProgressFor(s.id)) ?? newProgress(s.id), good, e.confidence); await saveProgress(p); returns = returnsIn(p);
           const was = (await getMisc()).find(x => x.cert_code === s.cert_code && x.misconception_tag === tag); const m = updateMisconception(was, s.cert_code, tag, good, e.confidence); if (m) await saveMisc(m);
           recovered = good && !!was && !!m && weight(was) >= WEAK && weight(m) < WEAK; if (recovered || stageOf(p) === "mastered") cue = "mastered";
         }
-        if (reached) cue = "milestone"; await saveEvent(e); done = { ...l, recovered, milestone: reached, returns };
+        if (reached) cue = "milestone"; await saveEvent(e); markToday(end); done = { ...l, recovered, milestone: reached, returns };
       }
       done = { ...done, applied: true }; if (now.current.lock?.event.id === e.id) { const x = { ...done, event: now.current.lock.event }; now.current.lock = x; setLock(x); if (alive.current) keep({ lock: x }, true); }
     } catch { setSaveErr("This device is blocking storage, so this result was not saved."); }

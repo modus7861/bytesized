@@ -111,7 +111,7 @@ src: cysa 2.1
 
 ## External scan | process | Y2.1
 is: Runs from the internet to find what is exposed to the public.
-seen: A check launched from a cloud server shows a forgotten test site answering on the company's address.
+seen: A check launched from a server on the internet shows what strangers can reach at the company's address.
 near: Internal scan; Uncredentialed scan
 myth: It shows everything that is wrong with the servers.
 truth: It shows only the public side.
@@ -175,7 +175,7 @@ src: cysa 2.1
 
 ## Compliance scanning | process | Y2.1
 is: Checks systems against a baseline such as CIS Benchmarks or DISA STIGs.
-seen: The result reads: 212 settings match the hardening guide, 9 do not.
+seen: A tool compares a server with the hardening guide: 212 settings match and 9 do not.
 near: SCAP; Configuration baseline
 myth: A pass means there are no vulnerabilities.
 truth: It checks settings against a list. Missing patches need their own check.
@@ -255,7 +255,7 @@ src: cysa 2.2
 
 ## Broken access control | attack | Y2.2
 is: Weak checks on what a user may see or do, such as insecure direct object references.
-seen: Changing 1041 to 1042 in the address opens someone else's invoice.
+seen: A normal user types the address of the admin page, and the app opens it without checking the role.
 near: IDOR; Privilege escalation
 myth: A login page prevents it.
 truth: Login proves who you are. The app must still check what you may open.
@@ -311,7 +311,7 @@ src: cysa 2.3
 
 ## Business context | concept | Y2.3
 is: Asset criticality, data sensitivity and internet exposure, which decide how much a finding matters here.
-seen: Two servers share one flaw. The one that takes payments is fixed first.
+seen: Two servers share one flaw. The one that takes customer payments is fixed first.
 near: CVSS environmental metrics
 myth: The highest score always goes first.
 truth: A lower score on a critical, exposed system can matter more.
@@ -463,7 +463,7 @@ src: cysa 3.1
 
 ## Security event | concept | Y3.2
 is: Any observable occurrence in a system or network.
-seen: A user signs in at 8:01.
+seen: At 8:01 a user signs in from the office as usual, and the system writes one line about it.
 near: Security incident; Indicator of compromise
 myth: Every one needs a response team.
 truth: Most are normal. Only those that threaten security policy are incidents.
@@ -471,7 +471,7 @@ src: cysa 3.2
 
 ## Security incident | concept | Y3.2
 is: An event that violates or threatens security policy.
-seen: A stranger's sign-in succeeds, and files start to leave.
+seen: A stranger signs in with a stolen password, and client files start to leave the network.
 near: Security event; Breach notification
 myth: It is the same as a data breach.
 truth: A breach is one kind. Malware caught in time also counts.
@@ -829,7 +829,7 @@ src: cysa 4.2
 
 ## Mean time to contain | concept | Y4.2
 is: The average time to stop the spread of an incident.
-seen: From alarm to isolated machine took 35 minutes last quarter, down from 90.
+seen: On average, 35 minutes pass between the alarm and the moment the infected machine is cut off.
 near: Mean time to detect; Mean time to respond
 myth: It ends when systems are back to normal.
 truth: It ends when the spread stops. Recovery comes later.
@@ -853,7 +853,7 @@ src: cysa 4.2
 
 ## Risk mitigation | process | Y2.4
 is: Reducing a risk through controls, one of four ways to respond to it.
-seen: An analyst's report leads the team to restrict a vulnerable service to one subnet.
+seen: After a report, the team limits a weak service to one subnet, which lowers the chance of an attack.
 myth: Fixing every finding is the goal.
 truth: Fixes are ranked. Some risks are reduced, and others are accepted or transferred.
 src: cysa 2.4
@@ -902,7 +902,7 @@ src: cysa 2.3
 
 ## Zero trust | concept | Y1.1
 is: Access is granted per request, based on identity, device and context rather than network location.
-seen: An analyst on the office network must still verify before opening the case tool.
+seen: Being inside the office network earns nothing. An analyst must still prove who they are for every tool.
 myth: A VPN connection makes a user trusted.
 truth: Location gives no trust. Every request is checked.
 src: cysa 1.1
@@ -1112,7 +1112,7 @@ src: cysa 1.1
 
 ## Web application firewall | control | Y1.1
 is: Protects web apps from attacks such as SQL injection and XSS.
-seen: A log shows a blocked request that contained script tags.
+seen: A filter in front of the online shop reads each web request and blocks one that carries script tags.
 near: Intrusion prevention system
 myth: A blocked request needs no follow-up.
 truth: One block may be a probe. Look for requests from that source that got through.
@@ -1174,7 +1174,7 @@ src: cysa 1.4
 
 ## Shadow IT | concept | Y1.4
 is: Exposed assets that no one told security about, found through attack surface management.
-seen: A scan of the company's domains finds a forgotten test site.
+seen: The sales team keeps its leads in a web app that it bought alone, and security learns of it by accident.
 myth: It is a sign of bad intent.
 truth: People usually just want a tool that works. Offer a safe one.
 src: cysa 1.4
@@ -1245,7 +1245,7 @@ src: cysa 1.2
 
 ## Credential stuffing | attack | Y1.2
 is: Reused stolen credentials tried against a login page.
-seen: Thousands of different usernames appear, and a few of them work.
+seen: Names and passwords stolen from another site are tried on your login page, and a few of them work.
 near: Password spraying; Brute force
 myth: It guesses passwords.
 truth: It uses real pairs from other breaches, so successes need a reset.
@@ -1263,7 +1263,7 @@ src: cysa 1.2
 
 ## Patch management | process | Y2.3
 is: Finding, testing, applying and checking updates in a planned way.
-seen: Fixes go to ten test machines first, then everywhere by Friday.
+seen: A team tracks new updates, tests them, installs them on a schedule and checks that no server was missed.
 myth: Patches should go to every system the moment they are released.
 truth: Test first and rank by risk. Actively exploited flaws jump the queue.
 up: NIST CSF 2.0: Protect
@@ -1381,7 +1381,7 @@ src: cysa 1.3
 
 ## Endpoint log | concept | Y1.2
 is: Events from the operating system, applications and EDR on a device.
-seen: A record shows a word processor starting a command shell.
+seen: The laptop's own records list each program that started, when it started and who started it.
 near: Log aggregation
 myth: Network logs show the same things.
 truth: They do not show which process or user acted.
@@ -1407,7 +1407,7 @@ src: cysa 1.3
 
 ## EDR | tool | Y1.3
 is: Monitors endpoints in detail, detects suspicious behavior and allows isolating a host.
-seen: An analyst cuts a laptop off with one click and keeps its data for study.
+seen: An agent on every laptop records what runs, flags odd behavior and lets an analyst cut the machine off.
 near: SIEM; Intrusion detection system
 myth: It is another name for antivirus.
 truth: Antivirus looks for known files. This one watches behavior.
@@ -1424,7 +1424,7 @@ src: cysa 1.3
 
 ## Vulnerability scan | process | Y2.1
 is: Automatically checks systems, networks and applications for known weaknesses.
-seen: A login gives the scanner a much fuller list of missing patches.
+seen: Each week a tool compares every server with a database of known flaws and lists the matches.
 near: Penetration testing
 myth: All methods give the same result.
 truth: A scan with credentials sees more than one from outside.
@@ -1645,7 +1645,7 @@ src: cysa 3.2
 
 ## Containment | process | Y3.2
 is: Limiting the spread of damage, in the short term by isolating a host.
-seen: An analyst isolates one server and blocks its outbound address.
+seen: To stop the damage from spreading, the team isolates one server and blocks the address it was calling.
 near: Eradication; Recovery
 myth: Reimage the machine at once.
 truth: Contain and collect evidence first, or you lose the story.
@@ -1716,7 +1716,7 @@ src: cysa 3.3
 
 ## Escalation | process | Y3.3 Y4.1
 is: Passing an issue to someone with more authority or skill, by agreed rules.
-seen: An analyst sees customer data leaving and phones the incident lead at once.
+seen: An analyst sees customer data leaving, which is above their authority, and phones the incident lead at once.
 myth: Escalating too early is a sign of a weak analyst.
 truth: Agreed triggers exist so that nobody has to guess, and waiting usually costs more.
 up: NIST CSF 2.0: Respond
@@ -1757,7 +1757,7 @@ src: cysa 1.4; cysa 3.1
 
 ## Tactic | concept | Y3.1
 is: The attacker's goal at one point in an attack, such as persistence.
-seen: A matrix has column headings such as Initial Access and Exfiltration.
+seen: The column headings of a matrix, such as Initial Access and Exfiltration, say why the attacker acts.
 near: Technique
 myth: A tactic is the specific method used, such as phishing.
 truth: That is a technique. The tactic is the reason for it.
@@ -1765,7 +1765,7 @@ src: cysa 3.1
 
 ## Technique | concept | Y3.1
 is: How the goal is achieved, such as a scheduled task for persistence. Each one has an ID.
-seen: Under the heading Persistence, one cell reads Scheduled Task.
+seen: Under the goal Persistence, one cell of a matrix reads Scheduled Task. It says how the goal is reached.
 near: Tactic
 myth: Each technique serves only one goal.
 truth: Some serve several. A scheduled task can give execution, persistence and higher rights.
@@ -1782,7 +1782,7 @@ src: cysa 1.5; cysa 4.2
 
 ## Mean time to respond | concept | Y4.2 Y1.5
 is: Average time from detection to response. State the definition you use, because some teams mean the full fix.
-seen: Once an alarm fires, the team takes 40 minutes on average to contain the problem.
+seen: Once an alert fires, 12 minutes pass on average before an analyst starts to act on it.
 near: Mean time to detect
 myth: A low response time means the program is healthy.
 truth: Not by itself. Incidents may still go unnoticed for weeks.
@@ -1838,7 +1838,7 @@ src: cysa 3.1
 
 ## OSINT | process | Y1.4
 is: Open-source intelligence, one of several sources of threat information.
-seen: An analyst reads a public blog post about a new campaign.
+seen: An analyst learns about a new campaign from public blogs, news and social media.
 myth: Public information is not worth much.
 truth: It is often the fastest source. Rate how reliable it is before you act.
 up: MITRE ATT&CK: Reconnaissance
@@ -1846,7 +1846,7 @@ src: cysa 1.4
 
 ## Banner grabbing | process | Y2.2
 is: Reading the text a service sends to learn its software and version.
-seen: Connecting to port 22 returns "SSH-2.0-OpenSSH_8.2p1".
+seen: An analyst connects to port 22, and the service introduces itself as "SSH-2.0-OpenSSH_8.2p1".
 myth: A banner always tells the truth about the version.
 truth: It can be changed, and fixes are often added without a new number.
 up: MITRE ATT&CK: Reconnaissance
@@ -1854,7 +1854,7 @@ src: cysa 2.2
 
 ## PowerShell | tool | Y1.3
 is: A Windows shell and scripting language that works with objects.
-seen: Get-Service | Where-Object Status -eq Running lists what is active.
+seen: On a Windows server, an analyst types Get-Service in a command shell to list what is active.
 myth: PowerShell passes plain text between commands, like Bash.
 truth: It passes objects, so properties can be used directly.
 up: MITRE ATT&CK: Execution
@@ -1975,7 +1975,7 @@ src: cysa 3.1
 
 ## Exfiltration | attack | Y1.2
 is: Data leaving the network, often seen as large or unusual outbound transfers.
-seen: A database server sends 60 GB to a storage site at 3 a.m.
+seen: At 3 a.m. a database server sends 60 GB to a storage site that the company does not use.
 myth: It is always one big transfer.
 truth: It can trickle out slowly or hide inside DNS.
 up: MITRE ATT&CK: Exfiltration
@@ -2015,7 +2015,7 @@ src: cysa 2.4
 
 ## Single loss expectancy | concept | Y2.4
 is: A money value for one occurrence of a loss, used in quantitative analysis.
-seen: One day offline is priced at 15,000.
+seen: One attack would stop the shop for one day, and that day is priced at 15,000.
 near: Annualized loss expectancy
 myth: It already includes how often it happens.
 truth: Frequency comes from ARO. Multiply the two for ALE.
@@ -2039,7 +2039,7 @@ src: cysa 2.4
 
 ## HIPAA | framework | Y2.4
 is: A health privacy law that shapes how incidents and vulnerabilities are handled.
-seen: A scan of a clinic's systems is scheduled so that patient care is not affected.
+seen: A clinic in Texas must follow a U.S. health law when a laptop with patient charts is stolen.
 near: GDPR
 myth: It applies to every company with staff health data.
 truth: It covers health care organizations and those who handle records for them.
@@ -2054,7 +2054,7 @@ src: cysa 2.4
 
 ## CIS Controls | framework | Y2.4
 is: A framework of prioritized safeguards that helps guide vulnerability work.
-seen: A small team starts with inventory and secure settings.
+seen: A small team works down a published, prioritized list that starts with knowing its devices and software.
 myth: It is a law.
 truth: It is voluntary guidance that many organizations adopt.
 src: cysa 2.4
@@ -2124,7 +2124,7 @@ src: cysa 1.1
 
 ## OpenID Connect | protocol | Y1.1
 is: An authentication layer built on OAuth.
-seen: A sign-in log records which provider confirmed the user.
+seen: A sign-in log shows an ID token, added on top of OAuth, from the provider that confirmed the user.
 near: OAuth; SAML; Single sign-on
 myth: It replaces access checks in the app.
 truth: It says who the user is. The app still decides what they may do.
@@ -2264,7 +2264,7 @@ src: cysa 1.1
 
 ## DNS | protocol | Y1.1
 is: A name service whose logs show which domains were requested.
-seen: A log shows one host asking for hundreds of random-looking names.
+seen: A log shows which domain names a laptop looked up before it was infected.
 myth: Name lookups are too common to be useful.
 truth: They reveal malware that calls home or hides data in queries.
 up: OSI model: Layer 7, Application
@@ -2320,7 +2320,7 @@ src: cysa 2.2
 
 ## Missing logs | concept | Y1.2
 is: Cleared logs, an indicator of defense evasion.
-seen: A server's records stop at 1:10 a.m. and begin again at 4.
+seen: A server's records stop at 1:10 a.m. and begin again at 4, although it never went down.
 near: Defense evasion
 myth: An empty log means a quiet night.
 truth: A gap can mean that someone erased the record.
@@ -2329,7 +2329,7 @@ src: cysa 1.2
 
 ## Resource consumption | concept | Y1.2
 is: A sudden, unexplained use of CPU, memory or disk.
-seen: An idle server runs at full power all weekend.
+seen: A server with no planned work suddenly runs its processor at 100 percent all weekend.
 myth: It only means old hardware.
 truth: It can be a cryptominer or an attack in progress.
 up: MITRE ATT&CK: Impact
@@ -2355,7 +2355,7 @@ src: cysa 2.4
 
 ## Threat feed | tool | Y1.4 Y1.3
 is: Data that a threat intelligence platform gathers and enriches for analysts.
-seen: A list of bad addresses is matched against last week's firewall logs.
+seen: A partner delivers a fresh list of bad addresses every hour, ready to load into the firewall.
 near: Threat intelligence platform; Threat intelligence
 myth: Block everything on every list.
 truth: Lists contain errors and old entries. Check confidence and age first.
@@ -2389,7 +2389,7 @@ src: cysa 2.2
 
 ## SCAP | framework | Y2.1
 is: Standard content that tools such as OpenSCAP use to check settings.
-seen: A tool compares 200 servers with one benchmark and lists the failures.
+seen: Two scanners from different makers read the same standard policy file and report in the same format.
 myth: It fixes the settings it checks.
 truth: It measures them. Fixing is a separate step.
 src: cysa 2.1
@@ -2439,7 +2439,7 @@ src: cysa 3.3
 
 ## Exemption | concept | Y2.4
 is: Approval to leave a rule unmet, because fixing it is not possible.
-seen: A lab system is left out of the monthly scans, on record.
+seen: A lab system cannot meet the scanning rule at all, so it is officially released from it.
 near: Exception
 myth: It removes the risk.
 truth: The risk stays, so it should be recorded and reviewed.
@@ -2447,7 +2447,7 @@ src: cysa 2.3
 
 ## Indicator of attack | concept | Y1.2
 is: A sign of what an attacker is doing right now.
-seen: A word processor starts a command shell that lists all admins.
+seen: No known bad file is present, but right now a word processor is opening a command shell that lists all admins.
 near: Indicator of compromise
 myth: It is a file hash from a past breach.
 truth: That is an indicator of compromise. This one is about behavior.
@@ -2516,7 +2516,7 @@ src: cysa 1.1
 
 ## Zeek | tool | Y1.3
 is: A network analysis framework that produces rich logs of network activity.
-seen: An analyst looks up every certificate a host saw last week.
+seen: A network monitor writes one rich record per connection, and an analyst looks up every certificate a host saw last week.
 near: Suricata; Wireshark; NetFlow
 myth: It blocks attacks.
 truth: It records and describes. Blocking is an IPS's job.
@@ -2525,7 +2525,7 @@ src: cysa 1.3
 
 ## Suricata | tool | Y1.3
 is: A signature-based IDS/IPS engine for network traffic, like Snort.
-seen: A rule fires when traffic matches a known exploit.
+seen: An open-source engine compares network traffic with its signatures and drops a packet that matches a known exploit.
 near: Zeek; Intrusion detection system; Intrusion prevention system
 myth: It finds brand-new attacks best.
 truth: Signatures match known patterns. New attacks need other methods.
@@ -2542,7 +2542,7 @@ src: cysa 1.3
 
 ## Threat intelligence platform | tool | Y1.3 Y1.4
 is: Aggregates and enriches threat feeds, then matches the indicators against your environment.
-seen: A dashboard shows that a listed address appeared in your logs yesterday.
+seen: One tool gathers six feeds, adds context and shows that a listed address appeared in your logs yesterday.
 near: Threat feed; SIEM
 myth: It is a news site.
 truth: Its value is matching outside data with your own.
@@ -2584,7 +2584,7 @@ src: cysa 1.3
 
 ## Signature-based detection | concept | Y1.3
 is: Matches known patterns of malicious activity.
-seen: A rule recognizes the exact bytes of an old worm.
+seen: A rule recognizes the exact bytes of an old worm, but misses a version with one byte changed.
 near: Anomaly-based detection
 myth: It can spot an attack that nobody has seen before.
 truth: Unknown attacks have no pattern yet. Anomaly detection can help there.
@@ -2641,7 +2641,7 @@ src: cysa 1.4
 
 ## Attack surface management | process | Y1.4 Y2.1
 is: Continuously discovering and assessing exposed assets, including shadow IT, that attackers could reach.
-seen: A scan finds a forgotten test site from an old campaign.
+seen: A service watches the company from outside every day and lists each address and login page an attacker could find.
 near: Asset inventory; Vulnerability scan
 myth: It is done once a year.
 truth: New exposure appears all the time.
@@ -2659,7 +2659,7 @@ src: cysa 1.4
 
 ## Playbook | process | Y1.5 Y3.2
 is: The response workflow for one scenario, such as phishing.
-seen: A page says who to notify, when to isolate and when to escalate.
+seen: For phishing only, one page says who to notify, when to isolate a machine and when to escalate.
 near: Runbook; Incident response plan
 myth: Playbook and runbook are two words for one thing.
 truth: A runbook has the detailed steps for one task inside the workflow.
@@ -2668,7 +2668,7 @@ src: cysa 1.5; cysa 3.2
 
 ## Single pane of glass | concept | Y1.5
 is: One consolidated view of data from multiple tools.
-seen: An analyst stops switching between six consoles.
+seen: An analyst stops switching between six consoles, because one screen now shows all of them.
 near: Security dashboard
 myth: It replaces the tools.
 truth: It shows them in one place. The tools still do the work.
@@ -2729,7 +2729,7 @@ src: cysa 1.6
 
 ## Nessus | tool | Y2.1
 is: A widely used vulnerability scanner, like OpenVAS.
-seen: A report lists 60 missing patches across 20 servers.
+seen: An analyst runs this scanner, a commercial cousin of OpenVAS, and gets 60 missing patches across 20 servers.
 myth: It proves that each flaw can be exploited.
 truth: It reports likely flaws. Someone must confirm them.
 src: cysa 2.1
@@ -2754,7 +2754,7 @@ src: cysa 1.2
 
 ## Public storage bucket | concept | Y1.2 Y2.2
 is: Cloud storage that anyone on the internet can open.
-seen: A web address lists thousands of scanned IDs with no login.
+seen: Anyone who knows a web address can list thousands of scanned IDs in the company's cloud, with no login.
 near: Overly permissive IAM role
 myth: A hard-to-guess name protects it.
 truth: Names are guessed by tools all day.

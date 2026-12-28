@@ -68,7 +68,7 @@ reset role;
 -- ---------- social ----------
 select pg_temp.be(:'A','authenticated');
 insert into public.practice_sessions(id,cert_code,mode,level,right_count,total,finished_at,passed) select gen_random_uuid(),'CC','level',n,8,8,now(),false from generate_series(1,4) n;
-insert into public.practice_sessions(id,cert_code,mode,level,right_count,total,finished_at,passed) values(gen_random_uuid(),'CC','level',6,2,8,now()+interval '3 days',true),(gen_random_uuid(),'CC','checkpoint',5,8,10,now(),false);
+insert into public.practice_sessions(id,cert_code,mode,level,right_count,total,finished_at,passed) values(gen_random_uuid(),'CC','level',6,2,8,now()+interval '3 days',true),(gen_random_uuid(),'CC','checkpoint',5,11,12,now(),false),(gen_random_uuid(),'CC','checkpoint',10,10,12,now(),true),(gen_random_uuid(),'CC','level',7,6,8,now(),true);
 select pg_temp.ok((select count(*) filter (where passed)=5 and max(finished_at)<=now() from public.practice_sessions),'the server decides what passed and caps the clock');
 select pg_temp.ok((select xp_or_mastery_score=400+40+200+100 and levels_cleared=4 and checkpoints_passed=1 and place is null and display_name is null and is_me from public.leaderboard('CC')),'XP is capped per day, and an unlisted learner sees only their own row, unranked');
 select pg_temp.denied('update public.practice_sessions set right_count=8','learner cannot rewrite a session');
@@ -116,7 +116,7 @@ select pg_temp.be(:'B','authenticated');
 select pg_temp.ok(jsonb_array_length(public.my_squad()->'pinned')=0,'a new code removes old pins');
 select pg_temp.ok(public.send_cheer('PatchOtter','sharp')='off','cheers can be switched off');
 do $$ begin insert into public.practice_sessions(id,cert_code,mode,right_count,total,finished_at) values(gen_random_uuid(),'CC','refresher',9,6,now()); raise exception 'FAILED: impossible score'; exception when check_violation then raise notice 'ok   an impossible score is refused'; end $$;
-insert into public.user_tracks(cert_code,data) values('PT+','{"best":{"1":90,"2":40,"5":65,"10":80,"zz":99,"3":"x"}}');
+insert into public.user_tracks(cert_code,data) values('PT+','{"cleared":10,"best":{"1":90,"2":40,"5":65,"10":80,"zz":99,"3":"x"}}');
 select pg_temp.ok((select levels_cleared=1 and checkpoints_passed=1 from public.leaderboard('PT+',false)) and (select count(*) from public.leaderboard('PT+',true))=0,'all-time counts levels passed before sessions existed, and survives odd data');
 reset role;
 update public.quests set goal=1;
@@ -146,6 +146,20 @@ do $$ begin insert into public.session_drafts(user_id,key,data) select id,'x','{
 reset role;
 select pg_temp.be('','anon');
 do $$ begin perform 1 from public.session_drafts; raise exception 'FAILED: guests read drafts'; exception when insufficient_privilege then raise notice 'ok   guests cannot read drafts'; end $$;
+reset role;
+-- day streaks: private, only ever added, and never in the future
+select pg_temp.be(:'A','authenticated');
+insert into public.practice_days(day) values(current_date),(current_date-1),(current_date+5) on conflict do nothing;
+insert into public.practice_days(day) values(current_date) on conflict(user_id,day) do nothing;
+select pg_temp.ok((select count(*)=2 and max(day)=current_date from public.practice_days),'a day counts once, and nobody can practice next week');
+select pg_temp.denied('delete from public.practice_days','learner cannot delete a day');
+select pg_temp.denied('update public.practice_days set day=day-1','learner cannot move a day');
+reset role;
+select pg_temp.be(:'B','authenticated');
+select pg_temp.ok((select count(*) from public.practice_days)=0,'days are private to their owner');
+reset role;
+select pg_temp.be('','anon');
+select pg_temp.denied('select * from public.practice_days','guests cannot read days');
 reset role;
 -- every question stays with one exam and one reviewer
 do $$ declare good jsonb := '{"vendor_track":"isc2_cc","reviewer_source_id":"cc","src":["cc 1.1"]}'; bad jsonb; begin

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { shareStats } from "@bytesized/shared/shareStats";
+import { streakOf } from "@bytesized/shared/streak";
 import type { Cert } from "@bytesized/shared/types";
 import { nameOf } from "@bytesized/shared/copy/tracks";
-import { getEvents } from "@bytesized/shared/app/bytesizedDb";
 import { useAvatar } from "@bytesized/shared/app/prefs";
 import { download, drawCard, share, SIZES, snapshot, toFile, type Format, type Outcome, type Shape } from "../lib/shareCard";
 import { useSquad } from "@bytesized/shared/app/social";
@@ -17,9 +17,9 @@ const SAID: Record<Outcome, string> = { shared: "Shared.", saved: "Saved to your
 /** Preview, format and shape, then download or share. The name is the public handle or whatever the learner types, never the account's name or email. */
 export default function ShareDialog({ cert, onClose }: { cert: Cert; onClose: () => void }) {
   const st = useStudy(); const look = useAvatar(); const { squad } = useSquad(); const box = useRef<HTMLDialogElement>(null); const canvas = useRef<HTMLCanvasElement>(null); const pose = useRef<HTMLDivElement>(null);
-  const [typed, setTyped] = useState<string | null>(null); const [shape, setShape] = useState<Shape>("square"); const [format, setFormat] = useState<Format>("png"); const [qr, setQr] = useState(true); const [events, setEvents] = useState<{ finished_at: string }[]>([]); const [file, setFile] = useState<File | null>(null); const [said, setSaid] = useState(""); const [held, setHeld] = useState("");
-  const name = typed ?? squad?.card?.handle ?? "ByteSized learner"; const k = st.campaigns[cert]; const t = trackOf(cert); const s = shareStats(k, t, events); const facts = JSON.stringify(s); const [W, H] = SIZES[shape];
-  useEffect(() => { box.current?.showModal(); void getEvents().then(setEvents, () => {}); }, []);
+  const [typed, setTyped] = useState<string | null>(null); const [shape, setShape] = useState<Shape>("square"); const [format, setFormat] = useState<Format>("png"); const [qr, setQr] = useState(true); const [file, setFile] = useState<File | null>(null); const [said, setSaid] = useState(""); const [held, setHeld] = useState("");
+  const name = typed ?? squad?.card?.handle ?? "ByteSized learner"; const k = st.campaigns[cert]; const t = trackOf(cert); const s = shareStats(k, t, streakOf(st.days)); const facts = JSON.stringify(s); const [W, H] = SIZES[shape];
+  useEffect(() => { box.current?.showModal(); }, []);
   useEffect(() => { let on = true; setFile(null); setHeld(""); const wait = setTimeout(async () => { const svg = pose.current?.querySelector("svg"); const who = svg ? await snapshot(svg) : null; if (!on || !canvas.current) return;
       const page = document.createElement("canvas"); await drawCard(page, shape, { name: name.trim() || "ByteSized learner", cert: nameOf(cert), stats: JSON.parse(facts), qr }, who); if (!on || !canvas.current) return; canvas.current.width = page.width; canvas.current.height = page.height; canvas.current.getContext("2d")!.drawImage(page, 0, 0);
       const f = await toFile(page, format, `bytesized-${nameOf(cert).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/, "")}-${shape}`).catch(() => null); if (on) setFile(f); }, 60); return () => { on = false; clearTimeout(wait); }; }, [shape, format, qr, name, facts, cert, look]);

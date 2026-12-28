@@ -1,9 +1,10 @@
-import { DECAY, fallback, health, isOpen, LEG, nextCheckpoint, type Campaign, type Health, type Level, type Strength, type Track } from "../campaign";
+import { DECAY, fallback, health, isOpen, LEG, needed, nextCheckpoint, PASS, type Campaign, type Health, type Level, type Strength, type Track } from "../campaign";
 import type { Avatar } from "../avatar";
 import type { Act, Mood } from "../art/character";
 import type { Cue } from "../art/cues";
 import type { IconName } from "../art/icons";
 import type { Bus } from "../prefs";
+import { SIZE } from "../compose";
 import type { ShareStats } from "../shareStats";
 
 /** Words both apps say. Change them here and the phone app says them too, from its next update. A `tone` names a badge style that both apps have. */
@@ -41,7 +42,7 @@ export type LevelState = "done" | "skipped" | "next" | "gate" | "locked";
 export const stateOf = (t: Track, l: Level, blocked: boolean): LevelState => l.n <= t.cleared ? (t.skipped.includes(l.n) ? "skipped" : "done") : blocked || !isOpen(t, l.n) ? "locked" : l.n === t.cleared + 1 ? "next" : "gate";
 export const WORDS: Record<LevelState, string> = { done: "Cleared", skipped: "Credited", next: "Up next", gate: "Open: skip ahead", locked: "Locked" };
 export const levelText = (l: Level, s: LevelState, t: Track, blocked: boolean) => { const best = t.best[l.n]; const from = Math.max(1, l.n - LEG + 1);
-  return (s === "locked" ? (blocked && l.n > t.cleared ? "Locked until the Retention Exam is done." : l.checkpoint ? "Opens when you reach this stretch of the trail." : `Clear level ${t.cleared + 1} first, or skip ahead with the Checkpoint at level ${nextCheckpoint(t)}.`) : l.checkpoint ? `10 questions on levels ${from} to ${l.n - 1}. ${s === "gate" ? `Pass and you are credited for levels ${t.cleared + 1} to ${l.n - 1}.` : "You need 7 to pass."}` : `A short lesson, then 8 questions.${s === "skipped" ? " Credited by a Checkpoint, and open to replay." : ""}`) + (best !== undefined ? ` Best score ${best}%.` : ""); };
+  return (s === "locked" ? (blocked && l.n > t.cleared ? "Locked until the Retention Exam is done." : l.checkpoint ? "Opens when you reach this stretch of the trail." : `Clear level ${t.cleared + 1} first, or skip ahead with the Checkpoint at level ${nextCheckpoint(t)}.`) : l.checkpoint ? `${SIZE.checkpoint} questions on levels ${from} to ${l.n - 1}, and ${needed("checkpoint", SIZE.checkpoint)} right passes (${PASS.checkpoint}%).${s === "gate" ? ` Pass and you are credited for levels ${t.cleared + 1} to ${l.n - 1}.` : ""}` : `A short lesson, then ${SIZE.level} questions. ${needed("level", SIZE.level)} right clears it (${PASS.level}%).${s === "skipped" ? " Credited by a Checkpoint, and open to replay." : ""}`) + (best !== undefined ? ` Best score ${best}%.` : ""); };
 /** The step a sync is on, in words, for places with room to say it. */
 export const STAGES = { content: "Checking for new material", upload: "Sending your changes", download: "Getting your progress" } as const;
 /** What the sync badge says. `alone` means nothing here goes to an account. */
@@ -58,12 +59,12 @@ export function hub({ t, h, k, deck, party, offline, stage, titleOf }: { t: Trac
   const level = k.levels[Math.min(k.total, t.cleared + 1) - 1]; const done = t.cleared >= k.total;
   const [mood, line]: [Mood, string] = party ? ["hyped", "You are in. Your first level is ready below."] : offline ? ["offline", "No signal, no problem. Everything here still works."] : h.state === "exam" ? ["skeptical", "It has been a while. Let's see what stuck."] : h.state === "fading" ? ["encouraging", `Good to see you. ${h.left} ${h.left === 1 ? "day" : "days"} before this path needs an exam.`] : stage ? ["focused", `${STAGES[stage]}. You can start now.`]
     : done ? ["proud", "Every level cleared. Refreshers keep it that way."] : t.cleared === 0 ? ["idle", "First stop: level 1. It takes about six minutes."] : ["idle", "A few minutes is enough for today."];
-  const next = h.state === "exam" ? { tag: "Due now, 6 minutes", title: "Retention Exam", text: `10 questions across your ${t.cleared} cleared levels. Pass with 7 and you keep all of them.`, to: "/play?mode=retention", cta: "Start the exam", icon: "gate" as IconName, tone: "s-miss" }
+  const next = h.state === "exam" ? { tag: "Due now, 6 minutes", title: "Retention Exam", text: `${SIZE.retention} questions across your ${t.cleared} cleared levels. Get ${needed("retention", SIZE.retention)} right (${PASS.retention}%) and you keep all of them.`, to: "/play?mode=retention", cta: "Start the exam", icon: "gate" as IconName, tone: "s-miss" }
     : done ? { tag: "2 minutes", title: "Keep it fresh", text: deck ? `${deck} questions are ready.` : "Nothing is due. Browse the Almanac or replay a level.", to: deck ? "/play?mode=refresher" : "/map", cta: deck ? "Start refresher" : "Open the map", icon: "cards" as IconName, tone: "s-ok" }
-    : { tag: `Level ${level.n}, 6 minutes`, title: level.checkpoint ? level.title : titleOf(level.ref) ?? level.title, text: level.checkpoint ? `10 questions on levels ${level.n - 4} to ${level.n - 1}.` : `${level.title}${level.parts > 1 ? `, part ${level.part} of ${level.parts}` : ""}. A short lesson, then 8 questions.`, to: `/lesson/${level.n}`, cta: level.checkpoint ? "Open the Checkpoint" : "Open lesson", icon: "bolt" as IconName, tone: "s-learn" };
+    : { tag: `Level ${level.n}, ${level.checkpoint ? 9 : 6} minutes`, title: level.checkpoint ? level.title : titleOf(level.ref) ?? level.title, text: level.checkpoint ? `${SIZE.checkpoint} questions on levels ${level.n - 4} to ${level.n - 1}. ${needed("checkpoint", SIZE.checkpoint)} right passes (${PASS.checkpoint}%).` : `${level.title}${level.parts > 1 ? `, part ${level.part} of ${level.parts}` : ""}. A short lesson, then ${SIZE.level} questions. ${needed("level", SIZE.level)} right clears it (${PASS.level}%).`, to: `/lesson/${level.n}`, cta: level.checkpoint ? "Open the Checkpoint" : "Open lesson", icon: "bolt" as IconName, tone: "s-learn" };
   return { mood, line, next };
 }
-export const shareAlt = (name: string, cert: string, s: ShareStats) => `${name}, ${cert}: ${s.cleared} of ${s.total} levels cleared, ${s.checkpoints} Checkpoints passed, ${s.days} study days${s.accuracy === null ? "" : `, ${s.accuracy}% mastery accuracy`}${s.strongest ? `, strongest in ${s.strongest}` : ""}.`;
+export const shareAlt = (name: string, cert: string, s: ShareStats) => `${name}, ${cert}: ${s.cleared} of ${s.total} levels cleared, ${s.checkpoints} Checkpoints passed, ${s.streak ? `a ${s.streak}-day streak, ` : ""}${s.days} study days${s.accuracy === null ? "" : `, ${s.accuracy}% mastery accuracy`}${s.strongest ? `, strongest in ${s.strongest}` : ""}.`;
 /** Each sound slider, and the cue it plays when let go. */
 export const SOUND_ROW: Record<Bus, [label: string, sample: Cue]> = { touch: ["Taps and characters", "tap"], answers: ["Right and wrong", "correct"], rewards: ["Levels and Checkpoints", "mastered"], alerts: ["Reminders and sync", "ready"] };
 export const DOMAINS = ["General", "Threats and attacks", "Access control", "Logs and monitoring", "Incident response", "Testing and scope"];
@@ -72,3 +73,9 @@ export const ago = (iso: string) => { const m = Math.max(0, Math.round((Date.now
 export const when = (ms?: number | string | null) => { if (!ms) return "Unknown"; const d = new Date(typeof ms === "number" ? ms : ms); return isNaN(+d) ? "Unknown" : d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }); };
 
 export const ROLE = { learner: "Learner", reviewer: "Reviewer", admin: "Admin" } as const;
+/** Settings, one group at a time. */
+export const SETTINGS = [["account", "Account & path", "account"], ["offline", "Offline & sync", "sync"], ["sound", "Audio & haptics", "sound"], ["look", "Look & motion", "studio"], ["privacy", "Privacy & social", "lock"], ["about", "About & tour", "flag"]] as const;
+export type SettingsTab = (typeof SETTINGS)[number][0];
+export const settingsTab = (v: unknown): SettingsTab => SETTINGS.find(([k]) => k === v)?.[0] ?? "account";
+/** What changing the path does, in one line, for each path in the list. */
+export const pathLine = (t: Track | undefined, active: boolean) => !t ? "Not started" : active ? `${t.cleared} ${t.cleared === 1 ? "level" : "levels"} cleared` : `Paused with ${t.cleared} ${t.cleared === 1 ? "level" : "levels"} cleared`;

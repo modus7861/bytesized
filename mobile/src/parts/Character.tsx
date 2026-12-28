@@ -20,8 +20,8 @@ const Clock = createContext<{ clock: SharedValue<number>; gx: SharedValue<number
 const FILL: ViewStyle = { position: "absolute", left: 0, top: 0, right: 0, bottom: 0 };
 /** Turn, move and stretch around a pivot, in the order CSS applies them. */
 function Part({ m, box, children }: { m: Motion; box: readonly number[]; children: ReactNode }) {
-  const { clock, u } = useContext(Clock)!; const lift = m.lift; const fades = m.frames.some(f => f.o !== undefined); const origin = [(box[0] + (box[2] - box[0]) * m.ox + EDGE) * u, (box[1] + (box[3] - box[1]) * m.oy + EDGE) * u, 0];
-  const style = useAnimatedStyle(() => { const f = frameAt(m, clock.value); const turn = { rotate: `${f[0]}deg` }, x = { translateX: f[1] * u }, y = { translateY: f[2] * u }, w = { scaleX: f[3] }, h = { scaleY: f[4] }; const transform = lift ? [x, y, turn, w, h] : [turn, x, y, w, h]; return fades ? { transform, opacity: f[5] } : { transform }; });
+  const { clock, u } = useContext(Clock)!; const lift = m.lift; const origin = [(box[0] + (box[2] - box[0]) * m.ox + EDGE) * u, (box[1] + (box[3] - box[1]) * m.oy + EDGE) * u, 0];
+  const style = useAnimatedStyle(() => { const f = frameAt(m, clock.value); const turn = { rotate: `${f[0]}deg` }, x = { translateX: f[1] * u }, y = { translateY: f[2] * u }, w = { scaleX: f[3] }, h = { scaleY: f[4] }; const transform = lift ? [x, y, turn, w, h] : [turn, x, y, w, h]; return { transform, opacity: f[5] }; }); // always both: a box that is used again for another part would keep the fade of the last one
   return <Animated.View style={[FILL, { transformOrigin: origin }, style]}>{children}</Animated.View>;
 }
 /** Eyes that follow the last touch. */

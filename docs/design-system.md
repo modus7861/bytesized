@@ -100,3 +100,11 @@ Phones: a six-tab bar, and one action dock above it within thumb reach. During p
 `tests/copy.test.ts` checks these on the study material and on the words in the code.
 
 Learners never see code, file paths, error codes or service names. Say what happened and what to do. Anything no human reviewer has signed off on says "Unreviewed draft".
+
+## The finish line
+
+A passed level, checkpoint or exam ends on a stage of 360 by 250. `packages/shared/art/finish.ts` holds one scene, one win and one perfect win for each character: the path of the character, the path of the camera, and when the ribbon breaks and the landing comes. Both apps read the same numbers (`Finish.tsx` in each). Only position, turn, size and fade change, so scenery is painted once. The character is redrawn once, at the landing. With reduced motion the last picture is shown and nothing moves.
+
+## What characters say
+
+Speech sits on a layer over the whole page (`mobile/src/ui/speech.tsx`, `Speech` in `src/components/Buddy.tsx`), never inside the page, because Android cuts off anything that leaves a scroll view. `placeBubble` in `packages/shared/bubble.ts` keeps it inside the safe area. It goes away on scroll, on leaving the page and after its time.

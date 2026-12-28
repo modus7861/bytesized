@@ -10,10 +10,11 @@
   },
   "src/components/Buddy.tsx": {
     "native": [
-      "mobile/src/parts/Buddy.tsx"
+      "mobile/src/parts/Buddy.tsx",
+      "mobile/src/ui/speech.tsx"
     ],
-    "web": "d15fae4cb7de32a7",
-    "phone": "58f0c9147d074c69"
+    "web": "b4f3e17bd524392c",
+    "phone": "01714e29e8f7ce65"
   },
   "src/components/CertTabs.tsx": {
     "native": [
@@ -21,6 +22,13 @@
     ],
     "web": "5fb38a678de609f2",
     "phone": "adbbc6057547c099"
+  },
+  "src/components/ChangePath.tsx": {
+    "native": [
+      "mobile/src/parts/ChangePath.tsx"
+    ],
+    "web": "4f36376f9f09d44e",
+    "phone": "2f300c35e44d0efa"
   },
   "src/components/Character.tsx": {
     "native": [
@@ -40,8 +48,8 @@
     "native": [
       "mobile/src/parts/Drills.tsx"
     ],
-    "web": "051e27153332e5f7",
-    "phone": "67012a47d26d6145"
+    "web": "08603833ffa3aa80",
+    "phone": "2a7afbe671259e5d"
   },
   "src/components/ErrorBoundary.tsx": {
     "native": [
@@ -49,6 +57,13 @@
     ],
     "web": "b8c6ad670ef3052a",
     "phone": "d7a487ee30a4dab9"
+  },
+  "src/components/Finish.tsx": {
+    "native": [
+      "mobile/src/parts/Finish.tsx"
+    ],
+    "web": "fc0d809116fb3a95",
+    "phone": "6d6d9502ad676e72"
   },
   "src/components/Icon.tsx": {
     "native": [
@@ -68,8 +83,8 @@
     "native": [
       "mobile/src/pages/Paths.tsx"
     ],
-    "web": "b69d3fc78cf5d8a0",
-    "phone": "73ff6c1d136ea32f"
+    "web": "b9edf4ec6328cfc6",
+    "phone": "1fc810bf5ee45079"
   },
   "src/components/Player.tsx": {
     "native": [
@@ -105,15 +120,15 @@
     "native": [
       "mobile/src/parts/Settings.tsx"
     ],
-    "web": "b8fd2aea1e9e4a8c",
-    "phone": "90ea65d1f0c61483"
+    "web": "ec3cd5f4f0ac1a01",
+    "phone": "c629b526d145e77e"
   },
   "src/components/ShareDialog.tsx": {
     "native": [
       "mobile/src/parts/ShareDialog.tsx"
     ],
-    "web": "1094c88870d7cfd3",
-    "phone": "acb9118e27a2690d"
+    "web": "deddd0a4251bfee5",
+    "phone": "0e5d871baaf94d58"
   },
   "src/components/ShareProgress.tsx": {
     "native": [
@@ -149,6 +164,13 @@
     ],
     "web": "7f45634e1af2304b",
     "phone": "5dc0a7386cef67bb"
+  },
+  "src/components/Streak.tsx": {
+    "native": [
+      "mobile/src/parts/Streak.tsx"
+    ],
+    "web": "873fe5e894976b63",
+    "phone": "968807696de758ec"
   },
   "src/components/SyncPill.tsx": {
     "native": [
@@ -233,8 +255,8 @@
       "mobile/src/parts/ShareDialog.tsx"
     ],
     "note": "Wider crop on the web only; the phone's picture already has a margin",
-    "web": "36d53394cda63253",
-    "phone": "acb9118e27a2690d"
+    "web": "0f2d6345631bcd31",
+    "phone": "0e5d871baaf94d58"
   },
   "src/lib/sound.ts": {
     "native": [
@@ -264,8 +286,8 @@
     "native": [
       "mobile/src/pages/Account.tsx"
     ],
-    "web": "d8e30dd803f3f7a3",
-    "phone": "6f6b18742c34176d"
+    "web": "cdeaef4c9b902a51",
+    "phone": "6b7eb35c72da3c84"
   },
   "src/pages/Almanac.tsx": {
     "native": [
@@ -308,8 +330,8 @@
       "mobile/src/pages/Home.tsx",
       "mobile/src/parts/Resume.tsx"
     ],
-    "web": "9a9275e4e9283a3b",
-    "phone": "eac861c5e1ac522e"
+    "web": "bd52e5a18efb89ec",
+    "phone": "e2a35c1e467f1aa1"
   },
   "src/pages/Landing.tsx": {
     "native": [
@@ -322,8 +344,8 @@
     "native": [
       "mobile/src/pages/Lesson.tsx"
     ],
-    "web": "7ba4abeddf13b614",
-    "phone": "5561b1814e65fe48"
+    "web": "801a13626d3b2004",
+    "phone": "494ec9cf647843ce"
   },
   "src/pages/Map.tsx": {
     "native": [
@@ -336,15 +358,15 @@
     "native": [
       "mobile/src/pages/Paths.tsx"
     ],
-    "web": "2effbc11ecfe137c",
-    "phone": "73ff6c1d136ea32f"
+    "web": "c9c2f613cadd0b64",
+    "phone": "1fc810bf5ee45079"
   },
   "src/pages/Play.tsx": {
     "native": [
       "mobile/src/pages/Play.tsx"
     ],
-    "web": "785cea8b4c1288d0",
-    "phone": "a84a39419a40e655"
+    "web": "91c0f0b383a1af12",
+    "phone": "5ceb6e3127ad1302"
   },
   "src/pages/Recall.tsx": {
     "native": [

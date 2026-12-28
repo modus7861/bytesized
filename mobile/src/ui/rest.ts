@@ -11,6 +11,9 @@ const scrolling = new Switch(false); export const Here = createContext(new Switc
 /** Made by every page, so that what is on it knows whether the page is on top. */
 export function useHere() { const [here] = useState(() => new Switch(true)); useFocusEffect(useCallback(() => { here.set(true); return () => here.set(false); }, [here])); return here; }
 
+/** Runs f when a list starts to scroll. */
+export const onScrollStart = (f: () => void) => scrolling.watch(() => { if (scrolling.on) f(); });
+
 let settle: ReturnType<typeof setTimeout> | undefined; const hold = (ms: number) => { clearTimeout(settle); settle = setTimeout(() => scrolling.set(false), ms); };
 /** For every list that scrolls down a page. The long wait covers a fling whose end is never reported. */
 export const scrollRest = { onScrollBeginDrag: () => { scrolling.set(true); hold(4000); }, onScrollEndDrag: () => hold(160), onMomentumScrollBegin: () => { scrolling.set(true); hold(4000); }, onMomentumScrollEnd: () => hold(60) };

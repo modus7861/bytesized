@@ -12,6 +12,10 @@ export type Cheer = { from: string; avatar: string; phrase: Phrase; on: string; 
 export type Squad = { card: Card | null; finished: number; sent: string[]; pinned: string[]; cheers: Cheer[] };
 
 const HANDLE = /^[A-Za-z][A-Za-z0-9_]{2,19}$/;
+/** What a finished activity earns, by the same rules as squad_scores() on the server: `before` is how many answers were already right today, by UTC. */
+export function earnedXp(r: { right: number; before: number; level: number; /** Passed for the first time. */ first: boolean }): number {
+  const cap = (n: number) => Math.min(40, n); return (cap(r.before + r.right) - cap(r.before)) * 10 + (!r.before && r.right ? 40 : 0) + (r.first ? (r.level % 5 ? 50 : 100) : 0);
+}
 export const handleProblem = (h: string): string | null => HANDLE.test(h.trim()) ? null : "Use 3 to 20 letters, numbers or underscores, starting with a letter.";
 /** What to say when the server refuses. */
 export const CARD_SAID: Record<string, string> = { format: "Use 3 to 20 letters, numbers or underscores, starting with a letter.", reserved: "That handle is not available. Try another one.", private: "That matches your email address. Pick a handle that does not give it away.", taken: "Someone already uses that handle. Try another one." };

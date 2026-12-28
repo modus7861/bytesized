@@ -18,7 +18,7 @@ export function problems(q: Partial<ScenarioRow>): string[] {
   const reasons = (list: unknown) => need(p.why === undefined || (Array.isArray(p.why) && p.why.length === (list as unknown[] | undefined)?.length && p.why.every((w: unknown) => str(w))), "Give a reason for every choice, or for none");
   switch (q.kind) {
     case "log": need(strs(p.lines, 2), "Add at least two lines"); need(Array.isArray(p.lines) && ints(p.answers, p.lines.length), "Mark at least one line as evidence"); reasons(p.lines); break;
-    case "command": need(strs(p.tokens, 2) && strs(p.answer) && [p.answer, ...(p.alternatives ?? [])].every(a => strs(a) && inPalette(p.tokens, a)), "Every answer must be built from the parts"); break;
+    case "command": need(strs(p.tokens, 2) && strs(p.answer) && [p.answer, ...(p.alternatives ?? [])].every(a => strs(a) && inPalette(p.tokens, a)), "Every answer must be built from the parts"); need(p.order === undefined || p.order === "any" || p.order === "rest", "The order must be any or rest"); break;
     case "policy": need(strs(p.options, 2) && ints(p.answers ?? [p.answer], p.options?.length ?? 0), "Mark the correct options"); reasons(p.options); break;
     case "map": need(str(p.clue, 5), "The clue is missing"); need(strs(p.options, 2) && ints([p.answer], p.options?.length ?? 0), "Mark one correct option"); reasons(p.options); break;
     case "truth": need(str(p.claim, 5), "The claim is missing"); need(typeof p.answer === "boolean", "Say whether the claim is myth or reality"); break;

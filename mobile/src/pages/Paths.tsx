@@ -5,7 +5,7 @@ import { useAuth } from "@bytesized/shared/app/auth";
 import { intent, planParty, setIntent } from "@bytesized/shared/app/onboarding";
 import { usePath } from "@bytesized/shared/app/prefs";
 import { activate, pauseActive, useStudy } from "@bytesized/shared/app/study";
-import { DECAY, health, type Campaign } from "@bytesized/shared/campaign";
+import { DECAY, health, PASS, type Campaign } from "@bytesized/shared/campaign";
 import { KIND, nameOf, TRACKS } from "@bytesized/shared/copy/tracks";
 import { decayLine } from "@bytesized/shared/copy/words";
 import type { TrackPacks } from "@bytesized/shared/packs";
@@ -27,9 +27,10 @@ import { play } from "~/ui/sound";
 /** Choose what to study. One path is active at a time, so starting another always goes through a clear pause. */
 export default function Paths() { return <Shell />; }
 function Shell() {
-  const params = useLocalSearchParams<{ cert?: string }>(); const path = usePath(); const { member } = useAuth(); const st = useStudy(); const [ask, setAsk] = useState<"switch" | "pause" | "join" | null>(null); const asked = params.cert ?? (path ? null : intent());
-  const open = TRACKS.find(t => t.code === asked)?.code ?? null; const shown: Cert = open ?? path ?? "CC"; const t = st.tracks[shown]; const has = (t?.cleared ?? 0) > 0; useEffect(() => setAsk(null), [open]);
+  const params = useLocalSearchParams<{ cert?: string; switch?: string }>(); const path = usePath(); const { member } = useAuth(); const st = useStudy(); const [ask, setAsk] = useState<"switch" | "pause" | "join" | null>(null); const asked = params.cert ?? (path ? null : intent());
+  const open = TRACKS.find(t => t.code === asked)?.code ?? null; const shown: Cert = open ?? path ?? "CC"; const t = st.tracks[shown]; const has = (t?.cleared ?? 0) > 0;
   const locked = platform.accountRequired && !member && !t; // progress already on this device stays usable
+  useEffect(() => { const asks = !!params.switch && !!open && !!path && open !== path; if (asks && locked) setIntent(open); setAsk(!asks ? null : locked ? "join" : "switch"); }, [open]); // eslint-disable-line react-hooks/exhaustive-deps -- asks once, when a path is picked
   const begin = () => { if (!path) planParty(); setIntent(null); activate(shown); play("ready"); go("/home", "navigate"); };
   const start = () => { if (path === shown) return go("/home", "navigate"); if (locked) { play("tap"); setIntent(shown); return setAsk("join"); } if (path) { play("tap"); setAsk("switch"); } else begin(); };
   const from = `?from=${encodeURIComponent(`/paths?cert=${encodeURIComponent(shown)}`)}`;
@@ -55,7 +56,7 @@ function Detail({ p, k, pack, st }: { p: Pointers; k: Campaign; pack: TrackPacks
   const n = pack.counts; const fact = (a: string, b: string) => <V key={a} c="border-b border-line py-2"><T c="font-bold">{a}</T><T>{b}</T></V>; const d = useDownloads(); const here = hasWhole(d, p.cert); const lib = st.libs[p.cert];
   return <V c="gap-8"><T c="text-lg">{p.scope}</T>{p.notice && <Notice tone="due" icon="flag"><T c="font-bold">Before you book: </T>{p.notice}</Notice>}
     <V c="gap-3"><H2>The campaign</H2><Grid cols={2} wide={4} gap={8}>{([[k.total, "levels"], [k.total / 5, "Checkpoints"], [n.lessons, "lessons"], [n.terms, "Almanac terms"]] as const).map(([v, l]) => <V key={l} c="card p-3"><T c="font-display text-3xl font-bold">{v}</T><T c="text-sm text-muted">{l}</T></V>)}</Grid>
-      <T>Each practice level asks 8 questions, one in each format, and each Checkpoint asks 10. They draw on {n.questions} questions written one by one, and on many more built from the lessons and the Almanac, so a replay is rarely the same twice.</T><Notice tone="info" icon="flag">{n.checked ? `${n.checked} of ${n.terms + n.questions} items have been checked by a human reviewer. The rest are drafts.` : "This material is a first draft. No human reviewer has signed it off yet, so check anything important against the official outline."}</Notice></V>
+      <T>Each practice level asks 8 questions, one in each format, and {PASS.level}% passes. Each Checkpoint asks 12, and {PASS.checkpoint}% passes. They draw on {n.questions} questions written one by one, and on many more built from the lessons and the Almanac, so a replay is rarely the same twice.</T><Notice tone="info" icon="flag">{n.checked ? `${n.checked} of ${n.terms + n.questions} items have been checked by a human reviewer. The rest are drafts.` : "This material is a first draft. No human reviewer has signed it off yet, so check anything important against the official outline."}</Notice></V>
     <V c="gap-2"><H2>The exam</H2><V>{[fact("Exam", `${p.exam}. ${p.version}.`), fact("Questions", p.questions), fact("Length", p.length), fact("To pass", p.passing), fact("Experience", p.experience), fact("Pace", p.cadence)]}</V></V>
     <V c="gap-4"><H2>Question formats</H2><Grid cols={1} wide={2} gap={16}><V c="gap-1"><T c="font-bold">On the exam</T><Bullets items={p.formats} /></V><V c="gap-1"><T c="font-bold">In ByteSized</T>{Object.values(KIND).map(x => <Row key={x.label} c="gap-2"><Icon name={x.icon} c="size-5 text-primary" /><T>{x.label}</T></Row>)}</V></Grid></V>
     <V c="gap-3"><H2>Domains and exam pointers</H2>{p.domains.map(dm => { const lv = k.levels.filter(l => l.domain === dm.id && !l.checkpoint).length; return <Details key={dm.id} head={<V c="gap-3 py-2"><Row c="items-start gap-3"><V c="flex-1"><T c="font-bold">{dm.id}. {dm.name}</T><T c="text-sm text-muted">{dm.objectives.length} objectives, {lv} practice levels</T></V><T c="font-display text-xl font-bold">{dm.weight}%</T></Row><Bar value={dm.weight / 100} tone="cobalt" c="h-1.5" /></V>}>

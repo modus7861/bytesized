@@ -71,7 +71,7 @@ export function parseQuestions(text: string): Draft<ScenarioRow> {
   for (const { head: [slug, kind, where], fields: f, items: li } of blocks(text, errors)) {
     const at = places(where, slug, errors); const cut = li.map(x => x.text.split(REASON)); const right = li.flatMap((x, i) => x.mark === "*" ? [i] : []); const parts = (v: string) => list(v, " ~ "); const answer = parts(f.parts?.[0] ?? "");
     const reasons = cut.some(c => c[1]) ? { why: cut.map(c => c[1] ?? "") } : {}; const extra = parts(f.extra?.[0] ?? "").map(x => x.split(REASON));
-    const own = { log: () => ({ lines: cut.map(c => c[0]), answers: right, ...reasons }), command: () => ({ tokens: [...answer, ...extra.map(x => x[0])], answer, ...(f.or ? { alternatives: f.or.map(parts) } : {}), ...(extra.some(x => x[1]) ? { why: Object.fromEntries(extra.filter(x => x[1])) } : {}) }),
+    const own = { log: () => ({ lines: cut.map(c => c[0]), answers: right, ...reasons }), command: () => ({ tokens: [...answer, ...extra.map(x => x[0])], answer, ...(f.or ? { alternatives: f.or.map(parts) } : {}), ...(f.order ? { order: f.order[0] as "any" | "rest" } : {}), ...(extra.some(x => x[1]) ? { why: Object.fromEntries(extra.filter(x => x[1])) } : {}) }),
       policy: () => ({ options: cut.map(c => c[0]), answer: right[0], ...(right.length > 1 ? { answers: right } : {}), ...reasons }),
       map: () => ({ clue: f.clue?.[0], from: f.from?.[0] === "definition" ? "definition" : "situation", options: cut.map(c => c[0]), answer: right[0], ...reasons }),
       truth: () => ({ claim: f.claim?.[0], answer: f.answer?.[0] === "reality" ? true : f.answer?.[0] === "myth" ? false : undefined }),
@@ -100,7 +100,7 @@ export function questionText(q: ScenarioRow, fallbackAt: string[] = []): string 
     case "match": return q.payload.pairs.map(x => `- ${x.join(REASON)}`);
     case "sequence": return q.payload.steps.map((s, i) => `${i + 1}. ${s}`);
     case "fill": return [`text: ${q.payload.text}`, `accept: ${q.payload.accept.join("; ")}`, ...line("hint", q.payload.hint)];
-    case "command": { const { why } = q.payload; const extra = [...q.payload.tokens]; for (const t of q.payload.answer) extra.splice(extra.indexOf(t), 1); return [`parts: ${q.payload.answer.join(" ~ ")}`, ...(q.payload.alternatives ?? []).map(a => `or: ${a.join(" ~ ")}`), ...line("extra", extra.map(x => (why?.[x] ? x + REASON + why[x] : x)).join(" ~ "))]; }
+    case "command": { const { why } = q.payload; const extra = [...q.payload.tokens]; for (const t of q.payload.answer) extra.splice(extra.indexOf(t), 1); return [`parts: ${q.payload.answer.join(" ~ ")}`, ...(q.payload.alternatives ?? []).map(a => `or: ${a.join(" ~ ")}`), ...line("order", q.payload.order), ...line("extra", extra.map(x => (why?.[x] ? x + REASON + why[x] : x)).join(" ~ "))]; }
   } };
   return [`## ${q.slug.endsWith(tail) ? q.slug.slice(0, -2) : q.slug} | ${q.kind} | ${at.join(" ")}`, `title: ${q.title}`, `ask: ${p.prompt}`, ...line("topic", p.misconception_tag), ...own(), `why: ${p.explanation}`, ...line("refs", p.refs?.join("; ")), ...line("level", p.level && LEVELS[p.level - 1]), ...line("src", p.src?.join("; "))].join("\n");
 }

@@ -1,7 +1,7 @@
 import { CUE_NAMES, type Cue } from "./art/cues";
 import type { Mood } from "./art/character";
 import { buildCampaign, LEG, type Campaign, type Level } from "./campaign";
-import { activityProblems, checkpointLevels, checkpointQuestions, lessonAt, levelQuestions, type Library } from "./compose";
+import { activityProblems, BANK, bankProblems, checkpointBank, checkpointLevels, checkpointQuestions, lessonAt, levelBank, levelQuestions, type Library } from "./compose";
 import { buildStudy, contents, taught, type Base } from "./library";
 import type { Pointers } from "./pointers";
 import { refOf, type Entry, type Lesson } from "./study";
@@ -39,6 +39,7 @@ const libraryOf = (p: Pack): Library => ({ cert: p.cert, entries: p.entries, les
 export function packProblems(p: Pack, k: Campaign, level: Level, tries = 6): string[] {
   const lib = libraryOf(p); const out = new Set(contentProblems(p)); const need = level.checkpoint ? [...checkpointLevels(k, level.n).near, ...checkpointLevels(k, level.n).older] : [level];
   for (const l of need) if (!lessonAt(lib, l.ref)) out.add(`The lesson for ${l.ref} is missing`);
+  for (const x of level.checkpoint ? bankProblems(checkpointBank(lib, k, level.n), BANK.checkpoint) : bankProblems(levelBank(lib, level), BANK.level)) out.add(x);
   for (let i = 0; i < tries; i++) for (const x of activityProblems(level.checkpoint ? checkpointQuestions(lib, k, level.n, `pack${i}`) : levelQuestions(lib, level, `pack${i}`))) out.add(x);
   return [...out];
 }

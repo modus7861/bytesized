@@ -53,8 +53,13 @@ export function mergeTracks(a: Track, b: Track): Track {
 /** Levels open one at a time. The checkpoint that closes the current leg is always open, which is how a learner skips ahead. */
 export const nextCheckpoint = (t: Track) => (Math.floor(t.cleared / LEG) + 1) * LEG;
 export const isOpen = (t: Track, n: number) => n >= 1 && (n <= t.cleared + 1 || n === nextCheckpoint(t));
-export const PASS = { level: 0.6, checkpoint: 0.7, retention: 0.7 } as const;
-export const passed = (mode: keyof typeof PASS, right: number, of: number) => of > 0 && right / of >= PASS[mode];
+/** The pass marks, in one place. Every fifth level is a milestone stage, called a Checkpoint, and asks for more. The database checks the same numbers. */
+export const PASS = { level: 80, checkpoint: 85, retention: 80 } as const; export type Graded = keyof typeof PASS;
+/** How many right answers a pass takes: 7 of 8, 11 of 12, 8 of 10. */
+export const needed = (mode: Graded, of: number) => Math.ceil((of * PASS[mode]) / 100);
+export const passed = (mode: Graded, right: number, of: number) => of > 0 && right * 100 >= of * PASS[mode];
+/** "80% to pass, 7 of 8". */
+export const passLine = (mode: Graded, of: number) => `${PASS[mode]}% to pass, ${needed(mode, of)} of ${of}`;
 
 /** Study of any kind restarts the clock. It never cancels an exam that is already owed. */
 export const touch = (t: Track, now = Date.now()): Track => ({ ...t, owed: health(t, now).state === "exam" || undefined, last: new Date(now).toISOString() });

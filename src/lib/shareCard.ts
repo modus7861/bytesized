@@ -1,5 +1,5 @@
 import { encode } from "uqr";
-import type { ShareStats } from "@bytesized/shared/shareStats";
+import { streakFact, type ShareStats } from "@bytesized/shared/shareStats";
 
 /** Draws the progress image on the device. Nothing is uploaded, and it works offline. */
 export type Shape = "square" | "story"; export type Format = "png" | "jpg";
@@ -43,7 +43,7 @@ export async function drawCard(canvas: HTMLCanvasElement, shape: Shape, d: CardD
 
   // Three numbers.
   const gap = 20, tw = (inner - 2 * gap) / 3, th = tall ? 196 : 158; y += tall ? 62 : 54;
-  ([[String(s.checkpoints), s.checkpoints === 1 ? "Checkpoint" : "Checkpoints", C.amber], [String(s.days), s.streak > 1 ? `study days, ${s.streak} in a row` : s.days === 1 ? "study day" : "study days", C.cyan], [s.accuracy === null ? "–" : `${s.accuracy}%`, "mastery accuracy", C.green]] as const).forEach(([v, l, color], i) => { const x = M + i * (tw + gap); box(x, y, tw, th, 22, C.panel, C.line); say(v, x + 26, y + (tall ? 100 : 80), font(tall ? 88 : 74), color); let n = tall ? 30 : 28; for (c.font = font(n, 400, SANS); n > 19 && c.measureText(l).width > tw - 48; c.font = font(n, 400, SANS)) n--; say(l, x + 26, y + th - (tall ? 38 : 30), font(n, 400, SANS), C.muted); });
+  ([[String(s.checkpoints), s.checkpoints === 1 ? "Checkpoint" : "Checkpoints", C.amber], [...streakFact(s), C.cyan], [s.accuracy === null ? "–" : `${s.accuracy}%`, "mastery accuracy", C.green]] as const).forEach(([v, l, color], i) => { const x = M + i * (tw + gap); box(x, y, tw, th, 22, C.panel, C.line); say(v, x + 26, y + (tall ? 100 : 80), font(tall ? 88 : 74), color); let n = tall ? 30 : 28; for (c.font = font(n, 400, SANS); n > 19 && c.measureText(l).width > tw - 48; c.font = font(n, 400, SANS)) n--; say(l, x + 26, y + th - (tall ? 38 : 30), font(n, 400, SANS), C.muted); });
   y += th + gap;
 
   // Strongest domain.

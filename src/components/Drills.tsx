@@ -1,7 +1,7 @@
 import { createContext, type PointerEvent, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { seeded, shuffle } from "@bytesized/shared/compose";
 import { blanks, spoken } from "@bytesized/shared/clue";
-import { isCorrect, wording, type Answer } from "@bytesized/shared/grade";
+import { builds, isCorrect, partsHint, wording, type Answer } from "@bytesized/shared/grade";
 import type { CommandP, FillP, LogP, MatchP, ScenarioRow, SequenceP } from "@bytesized/shared/types";
 import Icon, { type IconName } from "./Icon";
 
@@ -36,7 +36,7 @@ function CommandDrill({ p, value, locked, onChange }: Props<CommandP>) {
   const zone = useRef<HTMLDivElement>(null); const start = useRef<Drag | null>(null); const dragged = useRef(false);
   const set = (a: Answer) => onChange?.(a); const keyOf = (i: number) => { const n = order.indexOf(i) + 1; return n < 10 ? n : undefined; }; // a part keeps its number while others move
   if (locked) {
-    const words = value.map(i => p.tokens[i as number]).join(" "); const ok = [p.answer, ...(p.alternatives ?? [])].some(a => a.join(" ") === words);
+    const built = value.map(i => p.tokens[i as number]); const words = built.join(" "); const ok = builds(p, built);
     const line = (text: string, k: MarkKind) => <div className="card flex flex-wrap items-center gap-3 p-3 font-mono"><code className="min-w-0 flex-1 break-words">{text}</code><Mark k={k} /></div>;
     return <div className="space-y-2">{line(words, ok ? "hit" : "wrong")}{!ok && line(p.answer.join(" "), "hit")}</div>;
   }
@@ -62,7 +62,7 @@ function CommandDrill({ p, value, locked, onChange }: Props<CommandP>) {
     onClick={() => { if (!dragged.current) tap(); }} className={`token max-w-full touch-none select-none break-all motion-settle ${verb === "Remove" ? "on" : ""} ${drag?.token === i ? "opacity-40" : ""}`}>{k && <span aria-hidden className="key mr-2">{k}</span>}{p.tokens[i]}</button>;
   return <div className="space-y-4 font-mono">
     <div ref={zone} role="group" aria-label="Your answer" className={`card flex min-h-[4.5rem] flex-wrap items-center gap-2 p-3 ${drag ? "on" : ""}`}>
-      {value.map(i => chip(i as number, "Remove", () => set(value.filter(x => x !== i))))}{!value.length && <span className="font-sans text-muted">Parts go here, in order</span>}</div>
+      {value.map(i => chip(i as number, "Remove", () => set(value.filter(x => x !== i))))}{!value.length && <span className="font-sans text-muted">{partsHint(p)}</span>}</div>
     <div role="group" aria-label="Available parts" className="flex flex-wrap gap-2">{order.filter(i => !value.includes(i)).map(i => chip(i, "Add", () => set([...value, i]), keyOf(i)))}</div>
     {drag && <span aria-hidden className="token on pointer-events-none fixed z-30" style={{ left: drag.x, top: drag.y, transform: "translate(-50%,-120%)" }}>{p.tokens[drag.token]}</span>}</div>;
 }

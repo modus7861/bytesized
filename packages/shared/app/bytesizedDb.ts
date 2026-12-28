@@ -5,6 +5,7 @@ import { backoffMs, classify, notReady, outboxKey, type OutboxItem } from "../ou
 import { mergeTracks, readTrack, type Track } from "../campaign";
 import { pickDraft, readDraft, type Draft } from "../draft";
 import type { Miscon, Progress } from "../srs";
+import { DAY_KEY, dayOf } from "../streak";
 import { sb } from "./supabase";
 import type { AttemptEvent, Note, ScenarioRow } from "../types";
 
@@ -23,9 +24,10 @@ interface DB extends DBSchema {
   notes: { key: string; value: Note };
   tracks: { key: string; value: TrackRow };
   drafts: { key: string; value: Draft };
+  days: { key: string; value: { day: string } };
 }
 
-const db: Promise<IDBPDatabase<DB>> = openDB<DB>("bytesized", 4, {
+const db: Promise<IDBPDatabase<DB>> = openDB<DB>("bytesized", 5, {
   upgrade(d, old) {
     if (old < 1) {
       d.createObjectStore("scenarios", { keyPath: "id" }); d.createObjectStore("progress", { keyPath: "scenario_id" });
@@ -35,6 +37,7 @@ const db: Promise<IDBPDatabase<DB>> = openDB<DB>("bytesized", 4, {
     if (old < 2) { d.createObjectStore("events", { keyPath: "id" }); d.createObjectStore("notes", { keyPath: "cert_code" }); }
     if (old < 3) d.createObjectStore("tracks", { keyPath: "cert_code" });
     if (old < 4) d.createObjectStore("drafts", { keyPath: "key" });
+    if (old < 5) d.createObjectStore("days", { keyPath: "day" });
   },
   blocking(_c, _b, e) { (e.target as IDBDatabase).close(); }, // let a newer tab upgrade
 });
@@ -58,11 +61,11 @@ const isSeed = (id: unknown) => /^(seed|gen)-/.test(String(id ?? ""));
 const sessionUid = async () => { try { return (await sb.auth.getSession()).data.session?.user.id ?? null; } catch { return null; } };
 
 // ---------- account ownership ----------
-const USER_STORES = ["progress", "misc", "checkpoints", "outbox", "events", "notes", "tracks", "drafts"] as const;
+const USER_STORES = ["progress", "misc", "checkpoints", "outbox", "events", "notes", "tracks", "drafts", "days"] as const;
 /** Wipes per-user local data, including unsynced changes. The downloaded scenario pack is kept. */
 export async function clearUserData() {
   const d = await db; const tx = d.transaction(USER_STORES, "readwrite");
-  await Promise.all([...USER_STORES.map(s => tx.objectStore(s).clear()), tx.done]); await d.delete("meta", "squad");
+  await Promise.all([...USER_STORES.map(s => tx.objectStore(s).clear()), tx.done]); await d.delete("meta", "squad"); await d.delete("meta", "days");
   set({ pending: 0, failed: 0, held: 0, signedOut: false, error: undefined, status: resting() }); wiped.forEach(f => f());
 }
 const wiped = new Set<() => void>();
@@ -101,6 +104,8 @@ async function queue(table: string, row: Record<string, unknown>, onConflict: st
   set(await counts()); schedule(800);
 }
 
+/** Rows that never change once stored: a finished session and a day practiced. */
+const ADD_ONLY = new Set(["practice_sessions", "practice_days"]);
 async function send(it: OutboxItem): Promise<{ code?: string; status?: number; message: string } | null> {
   if (it.table === "user_tracks") { // join with the server's copy first, so a guest's fresh start can never overwrite an account's campaign
     const cert = it.row.cert_code as string; const { data, error, status } = await sb.from("user_tracks").select("data").eq("cert_code", cert).maybeSingle();
@@ -109,7 +114,7 @@ async function send(it: OutboxItem): Promise<{ code?: string; status?: number; m
   }
   const q = it.op === "delete"
     ? it.onConflict.split(",").filter(c => c !== "user_id").reduce((b, c) => b.eq(c, it.row[c] as string), sb.from(it.table).delete())
-    : sb.from(it.table).upsert(it.row, { onConflict: it.onConflict, ignoreDuplicates: it.table === "practice_sessions" }); // a finished session never changes
+    : sb.from(it.table).upsert(it.row, { onConflict: it.onConflict, ignoreDuplicates: ADD_ONLY.has(it.table) });
   const { error, status } = await q;
   return error ? { code: error.code, status, message: `${it.table}: ${error.message}` } : null;
 }
@@ -218,6 +223,8 @@ export async function pullUserData() {
     const w = await sb.from("session_drafts").select("key,data"); if (w.error && !notReady("session_drafts", w.error)) throw w.error;
     for (const r of w.data ?? []) { const theirs = readDraft(r.data); if (!theirs || theirs.key !== r.key) continue; const mine = await d.get("drafts", r.key); const best = pickDraft(mine, theirs); if (best && best !== mine) await d.put("drafts", best); }
     if (w.data?.length) arrived.forEach(f => f());
+    const z = await sb.from("practice_days").select("day"); if (z.error && !notReady("practice_days", z.error)) throw z.error;
+    for (const r of z.data ?? []) if (DAY_KEY.test(r.day)) await d.put("days", { day: r.day }); // days are only ever added, so both sides simply join
     set({ lastSync: now() });
   } catch (e) { fail(e); }
 }
@@ -301,7 +308,17 @@ export const putSquad = async (v: unknown) => { await (await db).put("meta", v, 
 export const telemetryChoice = (): "on" | "off" | null => { try { const v = platform.store.getItem("bs:telemetry"); return v === "on" || v === "off" ? v : null; } catch { return null; } };
 export const setTelemetry = (v: "on" | "off") => { try { platform.store.setItem("bs:telemetry", v); } catch { /* storage blocked */ } };
 export async function saveEvent(e: AttemptEvent) {
-  await (await db).put("events", e);
+  await getDays(); await (await db).put("events", e); await addDay(dayOf(e.finished_at));
   if (telemetryChoice() === "on") await queue("attempt_events", { ...e }, "id");
+}
+/** The days practiced, from this device and every other one. Answers given before days were kept are counted in once. */
+export async function getDays(): Promise<string[]> {
+  const d = await db; const have = new Set(await d.getAllKeys("days")); if (!(await d.get("meta", "days"))) { for (const e of await d.getAll("events")) await addDay(dayOf(e.finished_at), have); await d.put("meta", true, "days"); }
+  return [...have].sort();
+}
+/** Stored here first, then queued. The same day twice, from this device or another, is still one day. */
+async function addDay(day: string, have?: Set<string>) {
+  const d = await db; if (!DAY_KEY.test(day) || (have ? have.has(day) : await d.get("days", day))) return; have?.add(day);
+  await d.put("days", { day }); await queue("practice_days", { day }, "user_id,day");
 }
 export const getEvents = async () => (await db).getAll("events");

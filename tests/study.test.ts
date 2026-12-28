@@ -1,11 +1,11 @@
 import { expect, test } from "vitest";
-import { activityProblems, backed, checkpointLevels, checkpointQuestions, effortOf, entriesAt, entryResults, lessonAt, levelEntries, levelQuestions, recallQuestions, retentionQuestions } from "../packages/shared/compose";
+import { activityProblems, backed, BANK, bankProblems, checkpointBank, isOwn, levelBank, SIZE, tagOf, checkpointLevels, checkpointQuestions, effortOf, entriesAt, entryResults, lessonAt, levelEntries, levelQuestions, recallQuestions, retentionQuestions } from "../packages/shared/compose";
 import { topicOf, whyOthers } from "../packages/shared/feedback";
-import { isCorrect, isReady, modelAnswer } from "../packages/shared/grade";
+import { builds, isCorrect, isReady, modelAnswer } from "../packages/shared/grade";
 import { buildStudy, taught } from "../packages/shared/library";
 import { problems } from "../packages/shared/schema";
 import { entryText, lessonText, parseAlmanac, parseLessons, parseQuestions, questionText, refOf } from "../packages/shared/study";
-import { KINDS, type Cert, type ScenarioRow } from "../packages/shared/types";
+import { KINDS, type Cert, type CommandP, type ScenarioRow } from "../packages/shared/types";
 import { almanac, CERTS, base, campaigns, lessons, libs, questions, study } from "./lib";
 
 const outlineRefs = (c: Cert) => study.outlines[c].domains.flatMap(d => d.objectives.map(o => refOf(c, o.id)));
@@ -31,7 +31,7 @@ test.each(CERTS)("%s: every level can be played, with varied and valid questions
   const lib = libs[c]; const k = campaigns[c]; const kinds = new Set<string>();
   for (const l of k.levels) {
     if (!l.checkpoint) { expect(lessonAt(lib, l.ref), l.ref).toBeDefined(); expect(levelEntries(lib, l).length).toBeGreaterThanOrEqual(4); }
-    for (const seed of ["a", "b", "c"]) { const qs = l.checkpoint ? checkpointQuestions(lib, k, l.n, seed + l.n) : levelQuestions(lib, l, seed + l.n); expect(qs.length, `${c} ${l.n}`).toBe(l.checkpoint ? 10 : 8); expect(activityProblems(qs), `${c} ${l.n}`).toEqual([]);
+    for (const seed of ["a", "b", "c"]) { const qs = l.checkpoint ? checkpointQuestions(lib, k, l.n, seed + l.n) : levelQuestions(lib, l, seed + l.n); expect(qs.length, `${c} ${l.n}`).toBe(l.checkpoint ? 12 : 8); expect(activityProblems(qs), `${c} ${l.n}`).toEqual([]);
       for (const q of qs) { sound(q); kinds.add(q.kind); expect(q.reviewed_by, q.slug).toBeNull(); } }
   }
   expect([...kinds].sort()).toEqual([...KINDS].sort()); 
@@ -44,9 +44,10 @@ test("typed answers forgive case, spaces and hyphens, but not in operators", () 
 test("published material replaces drafts without a code change", () => {
   const lib = libs.CC;
   const own = ["Alpha", "Beta", "Gamma", "Delta"].map(t => `## ${t} term | concept | C1.1\nis: Meaning of it.\nseen: A thing happens.\nmyth: Wrong.\ntruth: Right.\nsrc: cc 1.1`).join("\n\n"); const pack = (kind: "almanac" | "lessons" | "outline", text: string, replace = true) => ({ kind, payload: { text, replace }, reviewed_by: "r" });
-  const s = buildStudy(base, [pack("almanac", own), pack("lessons", "## New lesson | C1.1\nmodel: a\nflow: b > c\ntrap: d\nexample: e\nsrc: cc 1.1")], [{ ...lib.questions[0], title: "Edited" }], [lib.questions[1].slug]);
+  const s = buildStudy(base, [pack("almanac", own), pack("lessons", "## New lesson | C1.1\nmodel: a\nflow: b > c\ntrap: d\nexample: e\nsrc: cc 1.1")], [{ ...lib.questions[0], title: "Edited", version: 2 }], [lib.questions[1].slug]);
   expect(entriesAt(s.libs.CC, "C1.1").map(e => e.term)).toEqual(["Alpha term", "Beta term", "Gamma term", "Delta term"]); expect(entriesAt(s.libs.CC, "C1.2").length).toBeGreaterThanOrEqual(4); expect(lessonAt(s.libs.CC, "C1.1")!.title).toBe("New lesson"); expect(s.libs.CC.reviewed.has("alpha-term")).toBe(true);
   expect(s.libs.CC.questions[0].title).toBe("Edited"); expect(s.libs.CC.questions).toHaveLength(lib.questions.length - 1); expect(entriesAt(buildStudy(base, [pack("almanac", own, false)], [], []).libs.CC, "C1.1").length).toBeGreaterThan(4);
+  expect(buildStudy(base, [], [{ ...lib.questions[0], title: "Old seed", version: 1, reviewed_by: null }], []).libs.CC.questions[0].title).toBe(lib.questions[0].title); // the first copy on the server is older than what ships with the app
   expect(buildStudy(base, [pack("outline", "# broken")], [], []).campaigns.CC.total).toBe(60);
 });
 test("a half-right match sends back only what was mixed up", () => {
@@ -56,7 +57,7 @@ test("a half-right match sends back only what was mixed up", () => {
 test.each(CERTS)("%s: checkpoints draw evenly from the levels before them", c => {
   const lib = libs[c]; const k = campaigns[c]; for (const l of k.levels.filter(l => l.checkpoint)) { const { near, older } = checkpointLevels(k, l.n); expect(near).toHaveLength(4); expect(older).toHaveLength(l.n > 5 ? 4 : 0);
     const refs = new Set([...near, ...older].map(x => x.ref)); const qs = checkpointQuestions(lib, k, l.n, "even"); const on = (q: ScenarioRow) => (q.payload.at ?? []).concat((q.payload.entries ?? []).flatMap(i => lib.entries.find(e => e.id === i)!.at));
-    const domains = new Set([...refs].map(r => r.split(".")[0])); expect(qs.filter(q => (q.kind === "sequence" && !q.payload.at) || on(q).some(a => domains.has(a.split(".")[0]))).length, `${c} ${l.n}`).toBe(10);
+    const domains = new Set([...refs].map(r => r.split(".")[0])); expect(qs.filter(q => (q.kind === "sequence" && !q.payload.at) || on(q).some(a => domains.has(a.split(".")[0]))).length, `${c} ${l.n}`).toBeGreaterThanOrEqual(10); // a format that runs dry in its own domain comes from one already cleared
     for (const x of new Set(near.map(n => n.ref))) expect(qs.some(q => on(q).includes(x) || q.payload.misconception_tag === x), `${c} ${l.n} ${x}`).toBe(true); }
 });
 test.each(CERTS)("%s: Retention Exams use only backed concepts, at average difficulty", c => {
@@ -73,4 +74,16 @@ test.each(CERTS)("%s: every written choice says why, and every answer points to 
 });
 test("every taught objective has its own log, command and ordering question, and every lesson has takeaways", () => {
   for (const c of CERTS) for (const ref of taught(libs[c])) { const lib = libs[c]; const has = (k: string) => lib.questions.some(q => q.kind === k && q.payload.at!.includes(ref)); expect(has("log"), `${ref} log`).toBe(true); expect(has("command"), `${ref} command`).toBe(true); expect(has("sequence") || lessonAt(lib, ref)!.ordered, `${ref} order`).toBe(true); expect(lessonAt(lib, ref)!.points!.length, ref).toBeGreaterThanOrEqual(3); }
+});
+test.each(CERTS)("%s: every level has 12 or more questions of its own to draw 8 from, and every Checkpoint 20 or more to draw 12 from", c => {
+  expect(BANK).toEqual({ level: 12, checkpoint: 20 }); expect(SIZE).toMatchObject({ level: 8, checkpoint: 12, retention: 10 }); const lib = libs[c]; const k = campaigns[c];
+  for (const l of k.levels) { const items = l.checkpoint ? checkpointBank(lib, k, l.n) : levelBank(lib, l); expect(bankProblems(items, l.checkpoint ? BANK.checkpoint : BANK.level), `${c} ${l.n}`).toEqual([]); if (!l.checkpoint) expect(items.filter(x => isOwn(lib, x.q, l.ref)).length, `${c} ${l.n} own`).toBeGreaterThanOrEqual(BANK.level); for (const x of items) expect(backed(lib, x.q), `${c} ${l.n} ${x.q.slug}`).toBe(true); }
+});
+test.each(CERTS)("%s: the next run of a level or a Checkpoint asks something else", c => {
+  const lib = libs[c]; const k = campaigns[c]; for (const l of k.levels) { const deal = (seed: string, recent: string[]) => (l.checkpoint ? checkpointQuestions(lib, k, l.n, seed, recent) : levelQuestions(lib, l, seed, recent)).map(q => tagOf(q.id)); const one = deal("a", []), two = deal("b", one); expect(two.filter(t => one.includes(t)), `${c} ${l.n}`).toEqual([]); }
+});
+test("a command whose parts have no fixed order takes them in any order, and says so", () => {
+  const all = CERTS.flatMap(c => libs[c].questions).filter(q => q.kind === "command"); const free = all.filter(q => (q.payload as CommandP).order); expect(free.length).toBeGreaterThan(20);
+  for (const q of free) { const p = q.payload as CommandP; const [head, ...rest] = p.answer; expect(builds(p, p.order === "any" ? [...p.answer].reverse() : [head, ...rest.reverse()]), q.slug).toBe(true); if (p.order === "rest" && p.answer.length > 1) expect(builds(p, [p.answer[1], head, ...p.answer.slice(2)]), q.slug).toBe(false); }
+  const fixed = all.map(q => q.payload as CommandP).find(p => !p.order)!; expect(builds(fixed, [...fixed.answer].reverse())).toBe(false);
 });
