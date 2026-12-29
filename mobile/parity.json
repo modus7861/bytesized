@@ -79,6 +79,13 @@
     "web": "4b05bc8efef2dcd3",
     "phone": "f4cafd354338c3c7"
   },
+  "src/components/LogOut.tsx": {
+    "native": [
+      "mobile/src/parts/LogOut.tsx"
+    ],
+    "web": "6621ba55fb2431e3",
+    "phone": "6774325f900f06b9"
+  },
   "src/components/Notes.tsx": {
     "native": [
       "mobile/src/parts/Notes.tsx"
@@ -104,8 +111,8 @@
     "native": [
       "mobile/src/parts/Screen.tsx"
     ],
-    "web": "4b1ecf93b988934a",
-    "phone": "d03b54668dd246dd"
+    "web": "1cf2f20753886732",
+    "phone": "be7731fb127651b3"
   },
   "src/components/RequireAuth.tsx": {
     "native": [
@@ -148,8 +155,8 @@
     "native": [
       "mobile/src/parts/Screen.tsx"
     ],
-    "web": "10b4be4e175bdb75",
-    "phone": "c8dce372f8d5fc44"
+    "web": "7fe261c3f80d29f6",
+    "phone": "be7731fb127651b3"
   },
   "src/components/Skeleton.tsx": {
     "native": [
@@ -184,8 +191,8 @@
     "native": [
       "mobile/src/parts/Controls.tsx"
     ],
-    "note": "The pill itself is in mobile/src/parts/Screen.tsx",
-    "web": "940c8b51e144b75a",
+    "note": "the phone's pill is in parts/Screen.tsx and changed the same way",
+    "web": "558f3174c15aabc9",
     "phone": "adbbc6057547c099"
   },
   "src/components/TelemetryChoice.tsx": {
@@ -295,15 +302,15 @@
     "native": [
       "mobile/src/pages/Account.tsx"
     ],
-    "web": "2271cdd6f486555d",
-    "phone": "c1d7fea9d1068bf5"
+    "web": "0b9b33214d81a9dc",
+    "phone": "e0bcaacd1ede8a47"
   },
   "src/pages/AdminSettings.tsx": {
     "native": [
       "mobile/src/pages/AdminSettings.tsx"
     ],
-    "web": "9818125d4c2e8678",
-    "phone": "d571746829d965d5"
+    "web": "577695b45b8d70f4",
+    "phone": "c211d4a589e53c9f"
   },
   "src/pages/Almanac.tsx": {
     "native": [
@@ -411,8 +418,8 @@
       "mobile/src/pages/ResetPassword.tsx",
       "mobile/src/platform/link.ts"
     ],
-    "web": "181aad3ca09d23b2",
-    "phone": "9bc4d5e6428ce3de"
+    "web": "71eea2e68422ea36",
+    "phone": "33ff3419eabcb7f8"
   },
   "src/pages/Squad.tsx": {
     "native": [

@@ -2,10 +2,12 @@ import { Suspense, useEffect, useRef } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "@bytesized/shared/app/auth";
 import { useAvatar } from "@bytesized/shared/app/prefs";
+import { longSync } from "@bytesized/shared/copy/words";
 import { envOk } from "@bytesized/shared/app/env";
 import Character from "./Character";
 import { play } from "../lib/sound";
 import Icon, { type IconName } from "./Icon";
+import LogOut from "./LogOut";
 import RouteWait from "./RouteWait";
 import SoundToggle from "./SoundToggle";
 import { Notice } from "./Status";
@@ -25,11 +27,11 @@ export default function Shell() {
       <Link to={start} className="inline-flex min-h-12 items-center gap-2 px-2 font-display text-2xl font-bold">{logo}</Link>
       <nav aria-label="Main"><ul className="space-y-1">{[...items, ...(staff && !admin ? [["/admin", "Content Studio", "studio"] as [string, string, IconName]] : [])].map(([to, label, icon]) => <li key={to}><NavLink to={to} onClick={() => play("page")} className={({ isActive }) => `rail-link hover:bg-white/10 ${isActive || active(to) ? "bg-white/10" : ""}`}>
         {({ isActive }) => <>{(isActive || active(to)) && <span aria-hidden className="motion-settle absolute inset-y-2 left-0 w-1 rounded-full bg-signal" />}<Icon name={icon} />{label}</>}</NavLink></li>)}</ul></nav>
-      {!admin && <div className="mt-auto space-y-3"><SoundToggle words className="!justify-start !gap-3 px-3 font-bold" />{!busy && <div className="px-3"><span data-tour="sync" className="inline-block"><SyncPill s={sync} /></span></div>}
-        <Link to="/character" className="rail-link py-2 hover:bg-white/10"><Character look={look} size={40} /><span className="min-w-0"><span className="block truncate">{name || "Your account"}</span><span className="block text-sm font-normal">Edit character</span></span></Link></div>}</aside>
+      <div className="mt-auto space-y-3">{!admin && <><SoundToggle words className="!justify-start !gap-3 px-3 font-bold" />{!busy && <div className="px-3"><span data-tour="sync" className="inline-block"><SyncPill s={sync} /></span></div>}
+        <Link to="/character" className="rail-link py-2 hover:bg-white/10"><Character look={look} size={40} /><span className="min-w-0"><span className="block truncate">{name || "Your account"}</span><span className="block text-sm font-normal">Edit character</span></span></Link></>}{!busy && <LogOut rail />}</div></aside>
 
-    {!busy && <><header className="vt-top border-b border-line bg-surface md:hidden"><div className="flex items-center justify-between gap-3 px-4 py-2">
-        <Link to={start} className="inline-flex min-h-11 min-w-11 items-center gap-2 font-display text-xl font-bold">{logo}</Link>{!admin && <div className="flex items-center gap-1"><span data-tour="sync"><SyncPill s={sync} /></span><SoundToggle /></div>}</div></header>
+    {!busy && <><header className="vt-top border-b border-line bg-surface md:hidden"><div className="flex items-center justify-between gap-2 px-4 py-2">
+        <Link to={start} className="inline-flex min-h-11 min-w-8 items-center gap-2 font-display text-xl font-bold"><img src="/icon.svg" alt="" width={32} height={32} /><span className={!admin && longSync(sync) ? "max-[430px]:sr-only" : ""}>ByteSized</span></Link><div className="flex shrink-0 items-center gap-1">{!admin && <><span data-tour="sync"><SyncPill s={sync} bar /></span><SoundToggle /></>}<LogOut /></div></div></header>
       <nav aria-label="Main" className="vt-tabs fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
         <ul className="flex">{items.map(([to, label, icon]) => <li key={to} className="flex-1">
           <NavLink to={to} onClick={() => play("page")} className={({ isActive }) => `press group flex min-h-16 flex-col items-center justify-center gap-1 text-xs ${isActive || active(to) ? "font-bold text-ink" : "text-muted"}`}>
