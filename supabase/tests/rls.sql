@@ -172,6 +172,19 @@ do $$ declare good jsonb := '{"vendor_track":"isc2_cc","reviewer_source_id":"cc"
 -- access control. R is the super admin, A and B are testers
 insert into public.user_roles(user_id,role) values(:'R','super_admin');
 select pg_temp.ok((select count(*) from public.account_controls where status='active')=3,'every account starts as active');
+select pg_temp.ok((select version from public.account_controls where user_id=:'R') > (select version from public.account_controls where user_id=:'B'),'an open app hears about the role at once');
+-- a super admin only oversees
+select pg_temp.be(:'R','authenticated');
+select pg_temp.ok(not public.may_write() and not public.may_write('CC'),'a super admin account does not study');
+select pg_temp.denied('insert into public.practice_days(day) values(current_date)','and nothing it practices is stored');
+select pg_temp.ok(public.save_player_card('Overseer','v3.owl.cyan.none.none',true,true)='ok','it may still have a card'); reset role;
+select pg_temp.ok((select hidden from public.player_cards where user_id=:'R'),'but nobody sees it');
+insert into public.practice_sessions(id,user_id,cert_code,mode,level,right_count,total,passed,finished_at) values(gen_random_uuid(),:'R','PT+','level',1,8,8,true,now());
+select pg_temp.ok(not exists(select 1 from public.quest_shares('PT+',(public.week_start() at time zone 'utc')::date) where user_id=:'R'),'older practice of a super admin does not move a quest');
+select pg_temp.be(:'B','authenticated'); select pg_temp.ok(not exists(select 1 from public.leaderboard('PT+',true,50) where display_name='Overseer') and public.pin_friend('Overseer')='not_found','and it is on no board and in no circle'); reset role;
+savepoint demoted; delete from public.user_roles where user_id=:'R'; select pg_temp.ok((select not hidden from public.player_cards where user_id=:'R'),'without the role it is a learner again'); rollback to savepoint demoted;
+savepoint gone; select pg_temp.be('','anon'); reset role; delete from auth.users where id=:'R'; select pg_temp.ok(not exists(select 1 from public.user_roles where user_id=:'R'),'an overseer account can be deleted'); rollback to savepoint gone;
+delete from public.practice_sessions where user_id=:'R' and cert_code='PT+';
 select pg_temp.ok((select new_state='super_admin' and admin_id is null from public.admin_audit_log),'naming a super admin is logged');
 create function pg_temp.app(v text) returns void language sql as $$ select set_config('request.headers', jsonb_build_object('x-client-info',v)::text, true) $$;
 create function pg_temp.aal(v text) returns void language sql as $$ select set_config('request.jwt.claims', jsonb_build_object('aal',v)::text, true) $$;

@@ -37,11 +37,11 @@ export const back = (to = "/home") => { if (router.canGoBack()) router.back(); e
 
 /** The bar on top. A main page shows the logo, a page inside one shows the way back, and the pages before study show the way in. */
 function Top({ kind, title }: { kind: "main" | "inner" | "public"; title?: string }) {
-  const { member } = useAuth(); const path = usePath(); const at = usePathname(); const plain = "min-h-11 justify-center rounded-xl px-3 font-bold";
+  const { member, admin } = useAuth(); const path = usePath(); const at = usePathname(); const plain = "min-h-11 justify-center rounded-xl px-3 font-bold";
   return <V c="border-b border-line bg-surface"><Row c="justify-between gap-2 px-3 py-1.5">
-      {kind === "inner" ? <Row c="flex-1 gap-1"><Press accessibilityLabel="Back" onPress={() => { play("page"); back(); }} c="size-11 items-center justify-center rounded-xl"><View style={{ transform: [{ rotate: "180deg" }] }}><Icon name="next" /></View></Press><T numberOfLines={1} c="flex-1 font-display text-xl font-bold">{title}</T></Row>
-        : <Logo onPress={() => go(kind === "main" ? "/home" : member ? (path ? "/home" : "/paths") : "/login", "navigate")} />}
-      <Row c="gap-1">{kind === "public" ? <>{member && at !== "/welcome" && at !== "/" && !isDoor(at) && <><Press accessibilityRole="link" c={plain} onPress={() => go("/account", "navigate")}>Account</Press>{path && <Btn c="btn-small btn-primary" to="/home">Study</Btn>}</>}</> : <Spot id="sync"><SyncNow /></Spot>}<SoundToggle /></Row></Row></V>;
+      {kind === "inner" ? <Row c="flex-1 gap-1"><Press accessibilityLabel="Back" onPress={() => { play("page"); back(admin ? "/console" : "/home"); }} c="size-11 items-center justify-center rounded-xl"><View style={{ transform: [{ rotate: "180deg" }] }}><Icon name="next" /></View></Press><T numberOfLines={1} c="flex-1 font-display text-xl font-bold">{title}</T></Row>
+        : <Logo onPress={() => go(admin ? "/console" : kind === "main" ? "/home" : member ? (path ? "/home" : "/paths") : "/login", "navigate")} />}
+      <Row c="gap-1">{admin ? kind === "main" && (at === "/account" ? <Press accessibilityRole="link" c={plain} onPress={() => go("/console", "navigate")}>Console</Press> : <Press accessibilityRole="link" c={plain} onPress={() => go("/account", "navigate")}>Settings</Press>) : <>{kind === "public" ? <>{member && at !== "/welcome" && at !== "/" && !isDoor(at) && <><Press accessibilityRole="link" c={plain} onPress={() => go("/account", "navigate")}>Account</Press>{path && <Btn c="btn-small btn-primary" to="/home">Study</Btn>}</>}</> : <Spot id="sync"><SyncNow /></Spot>}<SoundToggle /></>}</Row></Row></V>;
 }
 /** Every page sits in one of these: the bar, the page, and an action pinned in thumb reach. `at` is the page's address, for the tour. */
 export default function Screen({ at, top, title, dock, tone = "bg-surface", bottom = true, children }: { at: string; top?: "main" | "inner" | "public"; title?: string; dock?: ReactNode; tone?: string; /** False where a tab bar already keeps clear of the edge. */ bottom?: boolean; children: ReactNode }) {

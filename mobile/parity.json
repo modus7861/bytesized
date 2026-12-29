@@ -5,8 +5,8 @@
       "mobile/src/app/(tabs)/_layout.tsx",
       "mobile/src/parts/Alias.tsx"
     ],
-    "web": "88603f4ffa326d7b",
-    "phone": "c2b755e8288c35c3"
+    "web": "5f8896c376ccba30",
+    "phone": "7b09862f22f60d6d"
   },
   "src/components/Buddy.tsx": {
     "native": [
@@ -69,8 +69,8 @@
     "native": [
       "mobile/src/parts/Gate.tsx"
     ],
-    "web": "c70080f7055adc5c",
-    "phone": "f75967dd91b5c1bf"
+    "web": "1b92797ef2b91360",
+    "phone": "e700b9ec056a55c3"
   },
   "src/components/Icon.tsx": {
     "native": [
@@ -119,16 +119,16 @@
     "native": [
       "mobile/src/parts/Skeleton.tsx"
     ],
-    "note": "Pages are part of the installed app, so there is no page to wait for.",
-    "web": "f915b88013e0648e",
+    "note": "the phone draws the same wait inside Console",
+    "web": "c1ec8a09cef5a2e6",
     "phone": "a553cda985103fa1"
   },
   "src/components/Settings.tsx": {
     "native": [
       "mobile/src/parts/Settings.tsx"
     ],
-    "web": "ec3cd5f4f0ac1a01",
-    "phone": "c629b526d145e77e"
+    "web": "2e53e7257c29a6a0",
+    "phone": "61000eb8ec393f50"
   },
   "src/components/ShareDialog.tsx": {
     "native": [
@@ -148,8 +148,8 @@
     "native": [
       "mobile/src/parts/Screen.tsx"
     ],
-    "web": "04fc34cfe3a740c3",
-    "phone": "d03b54668dd246dd"
+    "web": "10b4be4e175bdb75",
+    "phone": "c8dce372f8d5fc44"
   },
   "src/components/Skeleton.tsx": {
     "native": [
@@ -295,8 +295,15 @@
     "native": [
       "mobile/src/pages/Account.tsx"
     ],
-    "web": "f29f5a5cefb5e43a",
-    "phone": "019e0f08f9a36dad"
+    "web": "2271cdd6f486555d",
+    "phone": "c1d7fea9d1068bf5"
+  },
+  "src/pages/AdminSettings.tsx": {
+    "native": [
+      "mobile/src/pages/AdminSettings.tsx"
+    ],
+    "web": "9818125d4c2e8678",
+    "phone": "d571746829d965d5"
   },
   "src/pages/Almanac.tsx": {
     "native": [
@@ -309,8 +316,8 @@
     "native": [
       "mobile/src/pages/Auth.tsx"
     ],
-    "web": "75715e006ff8bd87",
-    "phone": "86f8977647f510aa"
+    "web": "5a33c733c840e7a1",
+    "phone": "fc6063143bd013a9"
   },
   "src/pages/CharacterPage.tsx": {
     "native": [
@@ -324,8 +331,23 @@
       "mobile/src/app/auth/confirm.tsx",
       "mobile/src/platform/link.ts"
     ],
-    "web": "19f3dda81df6cade",
+    "note": "the phone finishes a link on its log-in page, which waits for the role itself",
+    "web": "26537fb524538344",
     "phone": "2a63417dd3047e21"
+  },
+  "src/pages/Console.tsx": {
+    "native": [
+      "mobile/src/pages/Console.tsx"
+    ],
+    "web": "87b1436a62085c21",
+    "phone": "8955e3a1da279b16"
+  },
+  "src/pages/ConsoleAccount.tsx": {
+    "native": [
+      "mobile/src/pages/ConsoleAccount.tsx"
+    ],
+    "web": "dd2f9418688172ae",
+    "phone": "3c80abc3673737b7"
   },
   "src/pages/Discuss.tsx": {
     "native": [
@@ -389,8 +411,8 @@
       "mobile/src/pages/ResetPassword.tsx",
       "mobile/src/platform/link.ts"
     ],
-    "web": "f121661d51c504e9",
-    "phone": "4deb86627c99bdd8"
+    "web": "181aad3ca09d23b2",
+    "phone": "9bc4d5e6428ce3de"
   },
   "src/pages/Squad.tsx": {
     "native": [
@@ -411,8 +433,8 @@
     "native": [
       "mobile/src/pages/Welcome.tsx"
     ],
-    "web": "159b2ea9b34832af",
-    "phone": "58ed57c845ee75ed"
+    "web": "d24278e8389ac275",
+    "phone": "f95f90928da21518"
   },
   "src/platform.ts": {
     "native": [

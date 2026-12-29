@@ -37,21 +37,24 @@ const FONTS = {
 };
 
 /** A new account starts with its welcome, wherever its first link leads, until that is finished or skipped. */
-function Guide() { const at = usePathname(); const { user, id, member } = useAuth(); const { on } = useTour(); useOnboarded(id); const due = !!user && isFresh(user) && !on && !at.startsWith("/console") && at !== "/welcome" && !isDoor(at); const turned = turnedTo(at, { member, resetting: useResetting() }); return turned && at !== "/" ? <Redirect key={turned} href={turned as Href} /> : due ? <Redirect href="/welcome" /> : on ? <Tour at={at} /> : null; }
+function Guide() { const at = usePathname(); const { user, id, member, admin } = useAuth(); const { on: started } = useTour(); const on = started && !admin; useOnboarded(id); const due = !!user && !admin && isFresh(user) && !on && at !== "/welcome" && !isDoor(at); const turned = turnedTo(at, { member, admin, resetting: useResetting() }); return turned && at !== "/" ? <Redirect key={turned} href={turned as Href} /> : due ? <Redirect href="/welcome" /> : on ? <Tour at={at} /> : null; }
 /** Keeps the active path's material fresh whenever there is a connection, and asks the site what is new when the app comes back. */
 function Stock() { const path = usePath(); const online = useOnline(); useEffect(() => { const look = () => { if (path) void keepAtHand(path); else void checkForUpdates(); }; look(); return platform.onVisible(look); }, [path, online]); return null; }
 
-/** Without an account, or while one is held, no exam is in memory. The files stay on the phone and open again with the account. */
-function Shelf() { const { member } = useAuth(); const resetting = useResetting(); const open = useAccess().view === "open" && member && !resetting; const [was, setWas] = useState(open); useEffect(() => { if (open === was) return; setWas(open); if (open) void loadPacks(); else shelve(); }, [open, was]); return open ? <Stock /> : null; }
+/** Without an account, for a super admin, or while an account is held, no exam is in memory. The files stay on the phone and open again with the account. */
+function Shelf() { const { member, admin } = useAuth(); const resetting = useResetting(); const open = useAccess().view === "open" && member && !admin && !resetting; const [was, setWas] = useState(open); useEffect(() => { if (open === was) return; setWas(open); if (open) void loadPacks(); else shelve(); }, [open, was]); return open ? <Stock /> : null; }
 
 /** Pages that exist only for someone who is logged in. When that ends they leave the history too, so there is nothing to go back to. tests/doors.test.ts checks that no page is missing here. */
-const MEMBERS = ["admin", "character", "community", "console/index", "console/[id]", "discuss", "downloads", "drill", "guide", "leaderboard", "lesson/[n]", "menu", "onboarding/paths", "paths/index", "paths/import", "welcome"];
+const MEMBERS = ["admin", "character", "community", "discuss", "downloads", "drill", "guide", "leaderboard", "lesson/[n]", "menu", "onboarding/paths", "paths/index", "paths/import", "welcome"];
+/** And the ones for a super admin, who has these and Settings instead. */
+const ADMINS = ["console/index", "console/[id]"];
 function Pages() {
-  const { member } = useAuth(); const inside = !useResetting() && member; const held = useHeld();
+  const { member, admin } = useAuth(); const inside = !useResetting() && member; const held = useHeld();
   const color = useColor(); const { light } = useEnv(); const calm = useCalm(); useEffect(() => { void SystemUI.setBackgroundColorAsync(color("canvas")).catch(() => {}); }, [light]); // eslint-disable-line react-hooks/exhaustive-deps
   return <View style={{ flex: 1, backgroundColor: color("canvas") }} onTouchStart={e => lookAt(e.nativeEvent.pageX, e.nativeEvent.pageY)}><StatusBar style={light ? "dark" : "light"} />
     <View style={{ flex: 1 }} pointerEvents={held ? "none" : "auto"} accessibilityElementsHidden={!!held} importantForAccessibility={held ? "no-hide-descendants" : "auto"}><Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color("canvas") }, animation: calm ? "none" : "default" }}><Stack.Screen name="index" options={{ animation: "fade" }} />{["login", "signup", "forgot-password", "reset-password"].map(n => <Stack.Screen key={n} name={n} options={{ animation: calm ? "none" : "fade" }} />)}
-      <Stack.Protected guard={inside}><Stack.Screen name="(tabs)" options={{ animation: calm ? "none" : "fade" }} /><Stack.Screen name="play" options={{ animation: calm ? "none" : "slide_from_bottom", gestureEnabled: false }} />{MEMBERS.map(n => <Stack.Screen key={n} name={n} />)}</Stack.Protected></Stack>{(!held || held === "out") && <Guide />}<SpeechLayer /></View><Shelf />{held && <Gate held={held} />}</View>;
+      <Stack.Protected guard={inside}><Stack.Screen name="(tabs)" options={{ animation: calm ? "none" : "fade" }} /></Stack.Protected><Stack.Protected guard={inside && admin}>{ADMINS.map(n => <Stack.Screen key={n} name={n} options={{ animation: calm || n === "console/index" ? "none" : "default" }} />)}</Stack.Protected>
+      <Stack.Protected guard={inside && !admin}><Stack.Screen name="play" options={{ animation: calm ? "none" : "slide_from_bottom", gestureEnabled: false }} />{MEMBERS.map(n => <Stack.Screen key={n} name={n} />)}</Stack.Protected></Stack>{(!held || held === "out") && <Guide />}<SpeechLayer /></View><Shelf />{held && <Gate held={held} />}</View>;
 }
 export default function Root() {
   const [fonts, failed] = useFonts(FONTS); const [stocked, setStocked] = useState(false); const [late, setLate] = useState(false); const [build, setBuild] = useState(false); const [over, setOver] = useState(false);

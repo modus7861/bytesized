@@ -22,6 +22,7 @@ import { startTour } from "@bytesized/shared/app/tour";
 import { forgetPrefs, useAvatar, usePath } from "@bytesized/shared/app/prefs";
 import { play } from "../lib/sound";
 import { useStudy } from "@bytesized/shared/app/study";
+import AdminSettings from "./AdminSettings";
 import { CardForm } from "./Squad";
 import { LookSettings, SoundSettings } from "../components/Settings";
 import ChangePath from "../components/ChangePath";
@@ -29,7 +30,9 @@ import StreakCard from "../components/Streak";
 import { streakOf } from "@bytesized/shared/streak";
 
 
-export default function Account() {
+/** A super admin account does not study, so it has a page of its own. */
+export default function Account() { return useAuth().admin ? <AdminSettings /> : <Learner />; }
+function Learner() {
   const nav = useNavigate(); const [params, setParams] = useSearchParams(); const tab = settingsTab(params.get("tab")); const run = streakOf(useStudy().days); const { user, member, id, session, profile, refreshProfile, leave, ready } = useAuth(); const toured = useOnboarded(id); const sync = useSync(); const st = useStudy(); const look = useAvatar(); const path = usePath();
   const [name, setName] = useState(profile?.display_name ?? ""); const [msg, setMsg] = useState<{ k: "ok" | "err"; t: string } | null>(null);
   const [pw, setPw] = useState(""); const [pw2, setPw2] = useState(""); const [busy, setBusy] = useState(""); const [confirm, setConfirm] = useState("");

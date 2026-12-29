@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { needed, PASS, passed, buildCampaign, dueIds, dueKeys, termStrength, fallback, finishLevel, finishRetention, health, isOpen, mergeTracks, newTrack, pause, readTrack, recallAfter, resume, type Track } from "../packages/shared/campaign";
-import { CERTS, outline } from "./lib";
+import { LEVELS } from "../packages/shared/copy/tracks";
+import { CERTS, campaigns, outline } from "./lib";
 const T = Date.UTC(2026, 0, 1); const DAY = 864e5; const at = (cleared: number, extra: Partial<Track> = {}): Track => ({ ...newTrack(T), cleared, ...extra });
 
 test("campaigns hold 60 to 100 levels, weighted by domain, with a checkpoint every fifth", () => {
@@ -46,3 +47,5 @@ test("levels and exams pass at 80%, Checkpoints at 85%, and nothing below the ma
   expect(finishLevel(at(3), 4, 6, 8, T).cleared).toBe(3); expect(finishLevel(at(3), 4, 7, 8, T).cleared).toBe(4);
   expect(finishLevel(at(9, { best: { 4: 63 } }), 4, 2, 8, T)).toMatchObject({ cleared: 9, best: { 4: 63 } }); // cleared under the older marks stays cleared
 });
+
+test("the console knows how many levels each path has", () => { for (const c of CERTS) expect(campaigns[c].total, c).toBe(LEVELS[c]); });

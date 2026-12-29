@@ -68,6 +68,8 @@ export const ago = (iso: string) => { const m = Math.max(0, Math.round((Date.now
 export const when = (ms?: number | string | null) => { if (!ms) return "Unknown"; const d = new Date(typeof ms === "number" ? ms : ms); return isNaN(+d) ? "Unknown" : d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }); };
 
 export const ROLE = { learner: "Learner", reviewer: "Reviewer", admin: "Admin" } as const;
+/** What a super admin reads on their settings page. */
+export const OVERSEER = "This account is for oversight. It has no study path, streak or place on the boards, and its settings hold only what it needs. To study, log in with another account.";
 /** Settings, one group at a time. */
 export const SETTINGS = [["account", "Account & path", "account"], ["offline", "Offline & sync", "sync"], ["sound", "Audio & haptics", "sound"], ["look", "Look & motion", "studio"], ["privacy", "Privacy & social", "lock"], ["about", "About & tour", "flag"]] as const;
 export type SettingsTab = (typeof SETTINGS)[number][0];

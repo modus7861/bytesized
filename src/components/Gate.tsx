@@ -13,9 +13,9 @@ import Character from "./Character";
 import Icon from "./Icon";
 import { Dots, ListSkeleton } from "./Skeleton";
 
-/** Stands in front of every page. Without an account only the doors open (packages/shared/doors.ts), whichever way someone got here, Back included. While an account is held, or a page is closed for it, the page behind is not drawn at all. */
+/** Stands in front of every page. Without an account only the doors open, and for a super admin only the console and their settings (packages/shared/doors.ts), whichever way someone got here, Back included. While an account is held, or a page is closed for it, the page behind is not drawn at all. */
 export default function Gate({ at, children }: { at: Location; children: ReactNode }) {
-  const ready = useAccessReady(); const access = useAccess(); const path = usePath(); const cert = new URLSearchParams(at.search).get("cert"); const block = useBlock(at.pathname, at.pathname === "/almanac" && isCert(cert) ? cert as Cert : path); const { member, leave } = useAuth(); const turned = turnedTo(at.pathname, { member, resetting: useResetting() }); const had = useRef(false); if (member) had.current = true;
+  const ready = useAccessReady(); const access = useAccess(); const path = usePath(); const cert = new URLSearchParams(at.search).get("cert"); const block = useBlock(at.pathname, at.pathname === "/almanac" && isCert(cert) ? cert as Cert : path); const { member, admin, leave } = useAuth(); const turned = turnedTo(at.pathname, { member, admin, resetting: useResetting() }); const had = useRef(false); if (member) had.current = true;
   const look = useAvatar(); const asking = useAsking(); const nav = useNavigate(); const [asked, setAsked] = useState(false); usePractice(ready && at.pathname === "/play" && access.view === "open" && !block);
   if (turned) return <Navigate to={turned} replace state={had.current || at.pathname === "/" || turned !== "/login" ? undefined : { from: { pathname: at.pathname, search: at.search } }} />; // a page asked for by its address opens after logging in. After signing out nothing is remembered
   if (isDoor(at.pathname)) return <>{children}</>; if (!ready) return <main className="page"><ListSkeleton rows={2} label="Opening ByteSized" /></main>;

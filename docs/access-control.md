@@ -12,7 +12,9 @@
    where lower(email) = lower('the-address@example.com') and email_confirmed_at is not null
    on conflict do nothing returning user_id;
    ```
-4. Log in on the phone. It opens the Admin Console. Choose **Set up an authenticator app** there. From then on the server refuses every admin call from a sign-in that has not typed a code.
+4. Log in on the phone or on the website. It opens the Admin Console. Choose **Set up an authenticator app** there. From then on the server refuses every admin call from a sign-in that has not typed a code.
+
+**A super admin account only oversees.** It opens `/console` and `/account`, and every other address leads to the console, in both apps (`turnedTo` in `packages/shared/doors.ts`). Its settings hold the profile, password, theme and signing out. The server refuses its practice and keeps it off boards, quests and circles (`0012`). To study, use another account.
 
 To take the role back: `delete from public.user_roles where user_id = (select id from auth.users where lower(email) = lower('the-address@example.com'));`. Both are written to the audit log. No role can be given or taken through the API. A lost authenticator is removed by the project owner in the dashboard, under the user's factors.
 

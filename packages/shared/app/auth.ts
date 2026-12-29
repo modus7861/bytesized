@@ -1,7 +1,7 @@
 import { createContext, createElement, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { platform } from "@bytesized/platform";
 import type { Session, User } from "@supabase/supabase-js";
-import { accept, accessNow, openAccess, signedIn, signedOut, willLeave } from "./access";
+import { accept, accessNow, isAdmin, openAccess, signedIn, signedOut, useAdmin, willLeave } from "./access";
 import { syncAll } from "./bytesizedDb";
 import { endOnboardingSession, syncOnboarding } from "./onboarding";
 import { endPrefsSession, openPrefs, syncPrefs } from "./prefs";
@@ -11,8 +11,8 @@ import { envOk } from "./env";
 
 export type Profile = { id: string; display_name: string | null; role: "learner" | "reviewer" | "admin"; created_at?: string };
 /** `member` is true as soon as this device remembers a login, before the session is checked and also with no signal. Use it to decide what to show, and `user` for anything that talks to the server. */
-type Ctx = { ready: boolean; member: boolean; id: string | null; name: string; session: Session | null; user: User | null; profile: Profile | null; refreshProfile: () => Promise<void>; leave: () => Promise<void> };
-const AuthCtx = createContext<Ctx>({ ready: false, member: false, id: null, name: "", session: null, user: null, profile: null, refreshProfile: async () => {}, leave: async () => {} });
+type Ctx = { ready: boolean; member: boolean; /** This account oversees and does not study. */ admin: boolean; id: string | null; name: string; session: Session | null; user: User | null; profile: Profile | null; refreshProfile: () => Promise<void>; leave: () => Promise<void> };
+const AuthCtx = createContext<Ctx>({ ready: false, member: false, admin: false, id: null, name: "", session: null, user: null, profile: null, refreshProfile: async () => {}, leave: async () => {} });
 export const useAuth = () => useContext(AuthCtx);
 
 type Known = { id: string; name: string }; const KNOWN = "bs:member";
@@ -22,8 +22,8 @@ const remember = (k: Known | null) => { try { if (k) platform.store.setItem(KNOW
 /** Reads whether this device may go on. The phone app waits for it before it opens any material. */
 export const readAccess = () => openAccess(recall()?.id ?? null);
 
-/** Whether study material may be opened or fetched: someone is logged in, their access is on, and no password reset is waiting. */
-export const mayStudy = () => !!recall() && !resetting() && accessNow().view === "open";
+/** Whether study material may be opened or fetched: someone is logged in, their access is on, and no password reset is waiting. A super admin account does not study. */
+export const mayStudy = () => { const k = recall(); return !!k && !resetting() && !isAdmin(k.id) && accessNow().view === "open"; };
 
 /** The stored session can be older than a change made on another device, so ask the server when there is one to ask. */
 async function refreshPrefs(stored: User) {
@@ -64,6 +64,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (envOk && platform.forget) { const key = `sb-${new URL(platform.supabaseUrl).hostname.split(".")[0]}-auth-token`; for (const k of [key, `${key}-code-verifier`, `${key}-user`]) await platform.forget(k).catch(() => {}); }
     endPrefsSession(); endOnboardingSession(); know(null); setSession(null); setProfile(null);
   }, [know]);
-  const value = useMemo(() => ({ ready, member: !!session || !!known, id: session?.user.id ?? known?.id ?? null, name: profile?.display_name || known?.name || "", session, user: session?.user ?? null, profile, refreshProfile, leave }), [ready, known, session, profile, refreshProfile, leave]);
+  const id = session?.user.id ?? known?.id ?? null; const admin = useAdmin(id);
+  const value = useMemo(() => ({ ready, member: !!session || !!known, admin, id, name: profile?.display_name || known?.name || "", session, user: session?.user ?? null, profile, refreshProfile, leave }), [ready, known, admin, id, session, profile, refreshProfile, leave]);
   return createElement(AuthCtx.Provider, { value }, children);
 }

@@ -7,7 +7,7 @@ import Character, { HOSTS } from "../components/Character";
 import { entryFor, homeFor, useAvatar } from "@bytesized/shared/app/prefs";
 import { intent, isFresh } from "@bytesized/shared/app/onboarding";
 import { useAuthForm, type Mode } from "@bytesized/shared/app/authForm";
-import { useAccess } from "@bytesized/shared/app/access";
+import { useAccess, useSettledSoon } from "@bytesized/shared/app/access";
 import { carryEmail } from "@bytesized/shared/app/reset";
 import { heldText } from "@bytesized/shared/copy/access";
 import { INTRO } from "@bytesized/shared/copy/words";
@@ -18,14 +18,16 @@ import { TRACKS } from "@bytesized/shared/copy/tracks";
 import { Notice } from "../components/Status";
 
 export default function Auth() {
-  const { user, ready, member } = useAuth(); const access = useAccess(); const look = useAvatar(); const loc = useLocation(); const nav = useNavigate();
+  const { user, ready, member, admin } = useAuth(); const known = useSettledSoon(!!user); const access = useAccess(); const look = useAvatar(); const loc = useLocation(); const nav = useNavigate();
   const back = (loc.state as { from?: { pathname: string; search?: string } } | null)?.from; const [came] = useState({ ...arrival }); useEffect(() => { Object.assign(arrival, { fromEmail: false, recovery: false, error: "" }); }, []);
   const [link, setLink] = useState(false); const [show, setShow] = useState(false); const mode: Mode = loc.pathname === "/signup" ? "signup" : link ? "link" : "signin"; // the address decides, so Back and Forward work and nothing typed is lost
   const { email, setEmail, pw, setPw, pw2, setPw2, name, setName, errs, checkEmail, busy, note, sentTo, cool, clear, submit, resend, confirmed } = useAuthForm(mode, came.error);
   const asked = new URLSearchParams(back?.pathname === "/paths" ? back.search : "").get("cert") ?? intent(); const chosen = TRACKS.find(t => t.code === asked)?.name;
-  if (ready && user) return <Navigate to={back && !isFresh(user) ? `${back.pathname}${back.search ?? ""}` : homeFor(user)} replace />; // back to the page that asked, straight to study, or on to choosing a path
-  if (!ready && (came.fromEmail || member && !entryFor(member, ready, user))) return <main className="page"><ListSkeleton rows={2} label="Signing you in" /></main>;
-  if (member && !came.fromEmail) return <Navigate to={entryFor(member, ready, user) ?? "/paths"} replace />; // already logged in on this device, even if the server is out of reach
+  if (ready && user && !known) return <main className="page"><ListSkeleton rows={2} label="Signing you in" /></main>;
+  if (ready && user && !known) return <main className="page"><ListSkeleton rows={2} label="Signing you in" /></main>;
+  if (ready && user) return <Navigate to={back && !admin && !isFresh(user) ? `${back.pathname}${back.search ?? ""}` : homeFor(user, admin)} replace />; // back to the page that asked, straight to study, or on to choosing a path
+  if (!ready && (came.fromEmail || member && !entryFor(member, ready, user, admin))) return <main className="page"><ListSkeleton rows={2} label="Signing you in" /></main>;
+  if (member && !came.fromEmail) return <Navigate to={entryFor(member, ready, user, admin) ?? "/paths"} replace />; // already logged in on this device, even if the server is out of reach
 
   const held = !member && (access.view === "login" || access.view === "terminated") ? heldText(access, false) : null; // the server ended this sign-in, so say why the log-in page is here
   const switchMode = (m: Mode) => { setLink(m === "link"); clear(); const to = m === "signup" ? "/signup" : "/login"; if (to !== loc.pathname) nav(to, { replace: true, state: loc.state }); };

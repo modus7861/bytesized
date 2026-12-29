@@ -32,6 +32,7 @@ checks(check_name, expected, actual) as (
  union all select 'learner_can_use_switch', 'false', (has_table_privilege('authenticated','public.account_controls','insert,update,delete') or has_table_privilege('authenticated','public.user_roles','insert,update,delete') or has_table_privilege('authenticated','public.admin_audit_log','select,insert'))::text
  union all select 'lease_hook_closed', 'false', (has_function_privilege('authenticated','public.lease_hook(jsonb)','execute') or has_function_privilege('anon','public.lease_hook(jsonb)','execute'))::text
  union all select 'changes_reach_open_apps', 'true', exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and tablename='account_controls')::text
+ union all select 'super_admins_on_boards', '0', (select count(*) from public.player_cards c join public.user_roles r on r.user_id=c.user_id where not c.hidden)::text
  union all select 'info_super_admins', null, (select count(*) from public.user_roles)::text
  union all select 'info_published', null, (select count(*) from public.scenarios where status='published')::text
  union all select 'info_published_unreviewed', null, (select count(*) from public.scenarios where status='published' and reviewed_by is null)::text

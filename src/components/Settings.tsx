@@ -4,9 +4,10 @@ import { SOUND_ROW } from "@bytesized/shared/copy/words";
 import { play } from "../lib/sound";
 import SoundToggle from "./SoundToggle";
 
-export function LookSettings() {
+/** `plain` is for a super admin, who has no character. */
+export function LookSettings({ plain }: { plain?: boolean }) {
   const theme = useTheme(); const dances = useDances();
-  return <section aria-label="Look and motion" className="card space-y-3 p-5"><h2 className="heading">Look</h2><div role="group" aria-label="Theme" className="grid grid-cols-2 gap-2">{(["dark", "light"] as const).map(t => <button key={t} aria-pressed={theme === t} onClick={() => { saveTheme(t); play("tap"); }} className={`btn ${theme === t ? "on" : ""}`}>{t === "dark" ? "Dark" : "Light"}</button>)}</div><label className="flex min-h-11 cursor-pointer items-center justify-between gap-3"><span><b className="block">Dance during long waits</b><span className="text-sm text-muted">Your character always holds still when your device asks for less motion.</span></span><input type="checkbox" className="size-6 shrink-0 accent-primary" checked={dances} onChange={e => { saveDances(e.target.checked); play("tap"); }} /></label></section>;
+  return <section aria-label="Look and motion" className="card space-y-3 p-5"><h2 className="heading">Look</h2><div role="group" aria-label="Theme" className="grid grid-cols-2 gap-2">{(["dark", "light"] as const).map(t => <button key={t} aria-pressed={theme === t} onClick={() => { saveTheme(t); play("tap"); }} className={`btn ${theme === t ? "on" : ""}`}>{t === "dark" ? "Dark" : "Light"}</button>)}</div>{!plain && <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3"><span><b className="block">Dance during long waits</b><span className="text-sm text-muted">Your character always holds still when your device asks for less motion.</span></span><input type="checkbox" className="size-6 shrink-0 accent-primary" checked={dances} onChange={e => { saveDances(e.target.checked); play("tap"); }} /></label>}</section>;
 }
 /** Each slider plays its own kind of sound when you let go. */
 export function SoundSettings() {

@@ -3,6 +3,7 @@ import { platform } from "@bytesized/platform";
 import type { User } from "@supabase/supabase-js";
 import { decodeAvatar, DEFAULT_AVATAR, encodeAvatar, type Avatar } from "../avatar";
 import { decodeMix, DEFAULT_MIX, encodeMix, isCert, type Mix, pickPref, PREF_OK, type Pref, type PrefKey } from "../prefs";
+import { CONSOLE } from "../doors";
 import type { Cert } from "../types";
 import { forgetOnboarding, isFresh } from "./onboarding";
 import { sb } from "./supabase";
@@ -108,10 +109,10 @@ export const lookSaved = () => !!saved.avatar?.sent || (older && platform.online
 /** Whether the character here is the one the server knows, so it may be copied to the leaderboard card. */
 export const lookKnown = () => fresh && lookSaved();
 export const endPrefsSession = () => { uid = null; who = null; fresh = false; clearTimeout(timer); hush(); };
-/** Where a learner goes after signing in: a new account to its welcome, everyone else straight to study, or to choose a path first. */
-export const homeFor = (user: User) => isFresh(user) ? "/welcome" : (activePath() && saved.path?.owner !== undefined && (saved.path!.owner === null || saved.path!.owner === user.id)) || (!saved.path && isCert(user.user_metadata?.path)) ? "/home" : "/paths";
+/** Where a learner goes after signing in: a new account to its welcome, everyone else straight to study, or to choose a path first. A super admin goes to the console. */
+export const homeFor = (user: User, admin: boolean) => admin ? CONSOLE : isFresh(user) ? "/welcome" : (activePath() && saved.path?.owner !== undefined && (saved.path!.owner === null || saved.path!.owner === user.id)) || (!saved.path && isCert(user.user_metadata?.path)) ? "/home" : "/paths";
 /** Where the app opens. Without an account that is always the log-in page. For someone this device remembers, Null means wait a moment: the session is still being checked and nothing saved here answers it. */
-export const entryFor = (member: boolean, ready: boolean, user: User | null): string | null => !member ? "/login" : user ? homeFor(user) : activePath() ? "/home" : ready || !platform.online() ? "/paths" : null;
+export const entryFor = (member: boolean, ready: boolean, user: User | null, admin: boolean): string | null => !member ? "/login" : admin ? CONSOLE : user ? homeFor(user, admin) : activePath() ? "/home" : ready || !platform.online() ? "/paths" : null;
 
 // The theme stays on the device: a phone and a desktop can differ. Each app applies it before the first paint.
 export type Theme = "dark" | "light";

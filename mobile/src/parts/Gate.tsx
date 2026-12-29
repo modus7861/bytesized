@@ -17,7 +17,7 @@ import { Dots } from "./Skeleton";
 
 /** The page that is showing is covered, or null. While an account is held, or nobody is logged in, nothing of the app is in reach: not with a tap, a swipe back or a screen reader. */
 export function useHeld() {
-  const at = usePathname(); const access = useAccess(); const path = usePath(); const { cert } = useGlobalSearchParams<{ cert?: string }>(); const about = at === "/almanac" && isCert(cert) ? cert as Cert : path; const block = useBlock(at, about); const { member } = useAuth(); const out = turnedTo(at, { member, resetting: useResetting() }) && at !== "/";
+  const at = usePathname(); const access = useAccess(); const path = usePath(); const { cert } = useGlobalSearchParams<{ cert?: string }>(); const about = at === "/almanac" && isCert(cert) ? cert as Cert : path; const block = useBlock(at, about); const { member, admin } = useAuth(); const out = turnedTo(at, { member, admin, resetting: useResetting() }) && at !== "/";
   usePractice(at === "/play" && access.view === "open" && !block); return out ? "out" as const : at === "/" || isDoor(at) ? null : access.view !== "open" ? "account" as const : block;
 }
 export default function Gate({ held }: { held: NonNullable<ReturnType<typeof useHeld>> }) {

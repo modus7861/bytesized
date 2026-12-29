@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { platform } from "@bytesized/platform";
 import type { Session } from "@supabase/supabase-js";
 import { blockFor, decide, FREE, GRACE, nowBy, readSeal, readTold, readToken, signedAt, tick, turnedBack, wantsFresh, type Access, type Key, type Seal } from "../lease";
@@ -22,13 +22,18 @@ function save(seal: Seal | null) { put({ seal }); writing = writing.then(() => (
 const change = (f: (s: Seal) => Seal) => { if (state.seal) save(f(state.seal)); };
 
 export const useAccess = () => useSyncExternalStore(watch, () => state.access, () => state.access);
+/** Whether this very account is a super admin. Kept on the device with its lease, so no learner page flashes up first and it also holds with no signal. It only picks the pages: the server checks every admin call by itself. */
+export const isAdmin = (id: string | null) => !!id && state.seal?.uid === id && state.access.admin;
+export const useAdmin = (id: string | null) => useSyncExternalStore(watch, () => isAdmin(id), () => false);
 export const useAccessReady = () => useSyncExternalStore(watch, () => state.ready, () => state.ready);
 export const useAsking = () => useSyncExternalStore(watch, () => state.asking, () => state.asking);
 export const useSettled = () => useSyncExternalStore(watch, () => state.settled, () => state.settled);
+/** True once the server said who has just signed in, or after four seconds without an answer. Until then nobody knows whether to open study or the console. */
+export function useSettledSoon(on: boolean) { const yes = useSettled(); const [late, setLate] = useState(false); useEffect(() => { if (!on || yes) return; const t = setTimeout(() => setLate(true), 4000); return () => clearTimeout(t); }, [on, yes]); return yes || late; }
 export const accessNow = () => state.access;
 /** Practice, downloads and uploads ask this before they start, so a page that is already open cannot go on either. */
 export const isOpen = () => state.access.view === "open";
-holdUploads(() => (state.access.view !== "open" ? "all" : state.access.policy.view_only ? "up" : null));
+holdUploads(() => (state.access.view !== "open" || state.access.admin ? "all" : state.access.policy.view_only ? "up" : null));
 
 // ---------- what this device says about itself ----------
 let packs = () => 0; export const countPacks = (f: () => number) => { packs = f; };

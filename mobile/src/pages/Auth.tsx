@@ -1,6 +1,6 @@
 import { Redirect, useLocalSearchParams, usePathname, type Href } from "expo-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { useAccess, useSettled } from "@bytesized/shared/app/access";
+import { useAccess, useSettledSoon } from "@bytesized/shared/app/access";
 import { useAuth } from "@bytesized/shared/app/auth";
 import { carryEmail } from "@bytesized/shared/app/reset";
 import { useAuthForm, type Mode } from "@bytesized/shared/app/authForm";
@@ -20,14 +20,14 @@ import { Btn, Field, go, Grid, H1, Icon, type Input, Link, Page, Row, T, V } fro
 
 export default function Auth() { const came = useCame(); return <Form key={came.error} />; }
 function Form() {
-  const at = usePathname(); const { from } = useLocalSearchParams<{ from?: string }>(); const { user, ready, member } = useAuth(); const look = useAvatar(); const came = useCame(); const [first] = useState(came.error); useEffect(() => { if (first) settled(); }, [first]);
+  const at = usePathname(); const { from } = useLocalSearchParams<{ from?: string }>(); const { user, ready, member, admin } = useAuth(); const look = useAvatar(); const came = useCame(); const [first] = useState(came.error); useEffect(() => { if (first) settled(); }, [first]);
   const [link, setLink] = useState(false); const [show, setShow] = useState(false); const mode: Mode = at === "/signup" ? "signup" : link ? "link" : "signin"; const pwBox = useRef<Input>(null), pw2Box = useRef<Input>(null);
   const { email, setEmail, pw, setPw, pw2, setPw2, name, setName, errs, checkEmail, busy, note, sentTo, cool, clear, submit, resend, confirmed } = useAuthForm(mode, first); const back = from?.startsWith("/") ? from : null; // only ever a page of this app
-  const asked = new URLSearchParams(back?.startsWith("/paths") ? back.split("?")[1] : "").get("cert") ?? intent(); const chosen = TRACKS.find(t => t.code === asked)?.name; const access = useAccess(); const { admin } = access; const held = !member && (access.view === "login" || access.view === "terminated") ? heldText(access, false) : null; const settledIn = useSettled(); const [late, setLate] = useState(false); useEffect(() => { if (!user || settledIn) return; const t = setTimeout(() => setLate(true), 4000); return () => clearTimeout(t); }, [user, settledIn]); const to = ready && user ? (back && !isFresh(user) ? back : admin ? "/console" : homeFor(user)) : null;
+  const asked = new URLSearchParams(back?.startsWith("/paths") ? back.split("?")[1] : "").get("cert") ?? intent(); const chosen = TRACKS.find(t => t.code === asked)?.name; const access = useAccess(); const held = !member && (access.view === "login" || access.view === "terminated") ? heldText(access, false) : null; const known = useSettledSoon(!!user); const to = ready && user ? (back && !admin && !isFresh(user) ? back : homeFor(user, admin)) : null;
   useEffect(() => { if (to) settled(); }, [to]);
   const waiting = (label: string) => <Screen at={at} top="public"><Page><ListSkeleton rows={2} label={label} /></Page></Screen>;
-  if (came.busy) return waiting("Signing you in"); if (to && !settledIn && !late) return waiting("Signing you in"); if (to) return <Redirect href={to as Href} />; // back to the page that asked, straight to study, or on to choosing a path
-  if (!ready && member && !entryFor(member, ready, user)) return waiting("Signing you in"); if (member && !first) return <Redirect href={(entryFor(member, ready, user) ?? "/paths") as Href} />; // already logged in on this device, even if the server is out of reach
+  if (came.busy) return waiting("Signing you in"); if (to && !known) return waiting("Signing you in"); if (to) return <Redirect href={to as Href} />; // back to the page that asked, straight to study, or on to choosing a path
+  if (!ready && member && !entryFor(member, ready, user, admin)) return waiting("Signing you in"); if (member && !first) return <Redirect href={(entryFor(member, ready, user, admin) ?? "/paths") as Href} />; // already logged in on this device, even if the server is out of reach
 
   const switchMode = (m: Mode) => { setLink(m === "link"); clear(); const next = m === "signup" ? "/signup" : "/login"; if (next !== at) go(`${next}${back ? `?from=${encodeURIComponent(back)}` : ""}`, "replace"); };
   const field = (id: string, label: string, el: ReactNode) => <V c="gap-1"><T c="text-sm font-bold">{label}</T>{el}{!!errs[id] && <Row accessibilityRole="alert" c="gap-1 text-sm text-miss"><Icon name="missed" c="size-4" /><T>{errs[id]}</T></Row>}</V>;

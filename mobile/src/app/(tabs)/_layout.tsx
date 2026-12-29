@@ -16,6 +16,6 @@ function Bar({ at, open }: { at: string; open: (name: string) => void }) {
     {on ? <Reveal kind="settle" c="rounded-full px-3 py-0.5 bg-tint text-primary"><Icon name={icon} /></Reveal> : <V c="rounded-full px-3 py-0.5"><Icon name={icon} /></V>}<T numberOfLines={1}>{label}</T></Press>; })}</Row></V>;
 }
 export default function Main() {
-  const color = useColor();
-  return <Tabs backBehavior="initialRoute" screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: color("canvas") }, animation: "none" }} tabBar={({ state, navigateToTab }) => <Bar at={state.routes[state.index].name} open={name => { const r = state.routes.find(x => x.name === name); if (r) navigateToTab(r.key); }} />}>{TABS.map(([name, title]) => <Tabs.Screen key={name} name={name} options={{ title }} />)}</Tabs>;
+  const color = useColor(); const { admin } = useAuth(); const tab = ([name, title]: (typeof TABS)[number]) => <Tabs.Screen key={name} name={name} options={{ title }} />; // a super admin has Settings only, without the bar
+  return <Tabs backBehavior={admin ? "none" : "initialRoute"} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: color("canvas") }, animation: "none" }} tabBar={({ state, navigateToTab }) => admin ? null : <Bar at={state.routes[state.index].name} open={name => { const r = state.routes.find(x => x.name === name); if (r) navigateToTab(r.key); }} />}><Tabs.Protected guard={!admin}>{TABS.slice(0, -1).map(tab)}</Tabs.Protected>{TABS.slice(-1).map(tab)}</Tabs>;
 }
