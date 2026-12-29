@@ -31,7 +31,7 @@ export function drift(map = loadMap(), now = webFiles(), hash = f => print([f]))
 export const webRoutes = (app = read("src/App.tsx")) => [...app.matchAll(/<Route path="([^"*]+)"/g)].map(m => m[1]).sort();
 export const nativeRoutes = () => files("mobile/src/app").filter(f => /\.tsx$/.test(f) && !/\/[_+][^/]*$/.test(f)).map(f => "/" + f.slice("mobile/src/app/".length, -4).split("/").filter(p => !/^\(.*\)$/.test(p) && p !== "index").map(p => p.replace(/^\[(.+)\]$/, ":$1")).join("/")).sort();
 /** Pages only the phone app has: downloads, and the Admin Console. */
-export const ONLY_NATIVE = ["/downloads", "/console", "/console/:id"];
+export const ONLY_NATIVE = ["/downloads"];
 export const routeGaps = (web = webRoutes(), native = nativeRoutes()) => [...web.filter(r => !native.includes(r)).map(r => `${r} opens on the web and not in the phone app.`), ...native.filter(r => !web.includes(r) && !ONLY_NATIVE.includes(r)).map(r => `${r} opens in the phone app and not on the web.`)];
 
 function accept(args) {

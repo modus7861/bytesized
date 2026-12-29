@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useAuth } from "@bytesized/shared/app/auth";
-import { saveAvatar, useAvatar } from "@bytesized/shared/app/prefs";
+import { saveAvatar, useLookSaved, useAvatar } from "@bytesized/shared/app/prefs";
 import { useSquad } from "@bytesized/shared/app/social";
 import { anyLook, PARTS, type Avatar } from "@bytesized/shared/avatar";
 import { GROUPS, MOODS, SHOWS } from "@bytesized/shared/copy/words";
@@ -25,8 +24,8 @@ export function Builder({ welcome }: { welcome?: boolean }) {
     {tabs.filter(k => k === tab).map(k => { const g = GROUPS[k] as { title: string; names: Record<string, string> }; return <V key={k} c="gap-3"><H2>{g.title}</H2>{k === "frame" && <T c="text-sm text-muted">Earned by taking part in weekly quests that reach their goal. You have finished {done}. <Word onPress={() => go("/squad", "navigate")}>See this week's quests</Word></T>}
       <Grid cols={3} wide={5} gap={8}>{(PARTS[k] as readonly string[]).map(v => { const need = k === "frame" && v !== "none" ? FRAME_AT[v as keyof typeof FRAME_AT] : 0; const shut = need > done && (look[k] ?? "none") !== v; const on = (look[k] ?? "none") === v; return <Btn key={v} accessibilityRole="radio" accessibilityState={{ checked: on }} disabled={shut} onPress={() => save({ ...look, [k]: v })} c={`w-full flex-col gap-1 px-1 py-2 text-sm ${on ? "on" : ""}`}><Character still look={{ ...look, [k]: v }} size={60} /><T c="text-center">{g.names[v]}</T>{shut && <T c="text-xs font-normal">{need === 1 ? "1 quest" : `${need} quests`}</T>}</Btn>; })}</Grid></V>; })}</V>;
 }
-/** The character builder. Open to guests. */
+/** The character builder. */
 export default function CharacterPage() {
-  const { member } = useAuth();
-  return <Screen at="/character" top="inner" title="Your character"><Page><V c="gap-3"><H1>Your character</H1><T>{member ? "Saved to your account, so it follows you to every device." : "Saved on this device. It moves into your account if you create one."} Tap or drag to say hello.</T></V><Builder /></Page></Screen>;
+  const saved = useLookSaved();
+  return <Screen at="/character" top="inner" title="Your character"><Page><V c="gap-3"><H1>Your character</H1><T>{saved ? "Saved to your account, so every device shows the same one." : "Saved on this device. It reaches your account and your other devices with the next connection."} Tap or drag to say hello.</T></V><Builder /></Page></Screen>;
 }

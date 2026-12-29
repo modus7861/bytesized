@@ -13,7 +13,7 @@ import { nameOf } from "@bytesized/shared/copy/tracks";
 import { useAuth } from "@bytesized/shared/app/auth";
 import { useAvatar } from "@bytesized/shared/app/prefs";
 import { useShownPath } from "@bytesized/shared/app/tour";
-import { boardKey, circleKey, loadBoard, loadCircle, lookOf, newCode, pin, refreshSquad, saveCard, seeCheers, sendCheer, unpin, useSquad } from "@bytesized/shared/app/social";
+import { boardKey, circleKey, loadBoard, loadCircle, lookOf, rowLook, newCode, pin, refreshSquad, saveCard, seeCheers, sendCheer, unpin, useSquad } from "@bytesized/shared/app/social";
 import { play } from "../lib/sound";
 
 type Said = { ok: boolean; text: string };
@@ -21,9 +21,9 @@ const Bar = ({ c }: { c: string }) => <span className={`skeleton block ${c}`} />
 /** Same height as a real row, so nothing moves when names arrive. */
 const Waiting = ({ rows }: { rows: number }) => <ul aria-hidden className="card divide-y divide-line">{Array.from({ length: rows }, (_, i) => <li key={i} className="flex min-h-[76px] items-center gap-3 p-3"><Bar c="size-6" /><Bar c="size-12 !rounded-full" /><span className="flex-1 space-y-2"><Bar c="h-4 w-1/2" /><Bar c="h-3 w-2/3" /></span></li>)}</ul>;
 
-/** Quests, boards, cheers and a study circle. Guests can look. Taking part needs an account and a handle, never a real name. */
+/** Quests, boards, cheers and a study circle. Taking part needs a handle, never a real name. */
 export default function Squad() {
-  const { user, member } = useAuth(); const s = useSquad(); const path = useShownPath(); const [params, setParams] = useSearchParams(); const asked = params.get("cert"); const cert: Cert = isCert(asked) ? asked : path ?? "CC"; const [weekly, setWeekly] = useState(true); const [said, setSaid] = useState<Said | null>(null); const [to, setTo] = useState<string | null>(null);
+  const { user } = useAuth(); const s = useSquad(); const path = useShownPath(); const [params, setParams] = useSearchParams(); const asked = params.get("cert"); const cert: Cert = isCert(asked) ? asked : path ?? "CC"; const [weekly, setWeekly] = useState(true); const [said, setSaid] = useState<Said | null>(null); const [to, setTo] = useState<string | null>(null);
   const card = s.squad?.card ?? null; const key = boardKey(cert, weekly); const board = s.lists[key]?.rows; const circle = s.lists[circleKey(cert)]?.rows; const stuck = s.status === "offline" || s.status === "soon" || s.status === "error"; const uid = user?.id;
   useEffect(() => { void loadBoard(cert, weekly); if (uid && card) void loadCircle(cert); }, [cert, weekly, uid, card?.handle, s.at]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const t = setInterval(() => { if (document.visibilityState === "visible") void refreshSquad(); }, 60_000); return () => clearInterval(t); }, []);
@@ -43,7 +43,7 @@ export default function Squad() {
         <Mine me={me} signedIn={!!user} hasCard={!!card} shown={!!card?.show} weekly={weekly} />
         {!board && !stuck ? <Waiting rows={5} /> : others.length ? <ol className="card overflow-hidden divide-y divide-line">{others.map(r => line(r))}</ol> : <div className="card flex min-h-[152px] items-center gap-4 p-5"><Character look={HOSTS[cert].look} mood={stuck ? "offline" : "encouraging"} size={96} /><p>{stuck && !board ? "Nothing saved for this board yet." : weekly ? "Nobody is on this week's board yet. One session is enough to open it." : "This board is still empty. The first learner to join and practice opens it."}</p></div>}
         <p className="text-sm text-muted">10 XP for a right answer, up to 40 a day. 50 for a level, 100 for a Checkpoint, 40 for a study day. Weeks start on Monday, 00:00 UTC.</p></section></div>
-      <aside className="space-y-6">{!member ? <section className="card space-y-3 p-5"><h2 className="heading">Take part</h2><p>You can look around as a guest. An account lets your practice count toward quests, and a handle puts you on the board if you want that.</p><Link className="btn btn-primary w-full" to="/signup">Sign up</Link><Link className="btn w-full" to="/login" state={{ from: { pathname: "/squad" } }}>Log in</Link></section> : user && <CardForm key={card?.handle ?? "new"} tell={tell} />}
+      <aside className="space-y-6">{user && <CardForm key={card?.handle ?? "new"} tell={tell} />}
         {card && <section aria-labelledby="c" className="card space-y-3 p-5"><h2 id="c" className="heading">Study cheers</h2>{cheers.length ? <ul className="space-y-3">{cheers.slice(0, 6).map(c => <li key={`${c.from}${c.on}`} className="flex items-center gap-3"><Character look={lookOf(c.avatar)} size={44} /><span className="min-w-0 flex-1"><b className="block">{PHRASES[c.phrase]}</b><span className="block truncate text-sm text-muted">From {c.from}</span></span>{fresh.has(`${c.from}${c.on}`) && <span className="badge s-learn">New</span>}</li>)}</ul> : <p className="text-sm text-muted">No cheers yet. Send one from the board or your circle, and people can cheer you back.</p>}</section>}
         {card && <Circle rows={circle} cert={cert} line={line} code={card.code} tell={tell} waiting={!circle && !stuck} />}</aside></div></main>;
 }
@@ -58,7 +58,7 @@ export function QuestCard({ q }: { q: Quest }) {
 const Score = ({ r }: { r: Row }) => <span className="block text-sm text-muted">{r.levels_cleared} {r.levels_cleared === 1 ? "level" : "levels"}, {r.checkpoints_passed} {r.checkpoints_passed === 1 ? "Checkpoint" : "Checkpoints"}</span>;
 function Line({ r, open, canCheer, done, onOpen, onSend, extra }: { r: Row; open: boolean; canCheer: boolean; done: boolean; onOpen: () => void; onSend: (p: Phrase) => void; extra?: ReactNode }) {
   const xp = `${r.xp_or_mastery_score.toLocaleString("en-US")} XP`;
-  return <li className={`p-3 ${r.is_me ? "bg-tint" : ""}`}><div className="flex min-h-[52px] items-center gap-2 sm:gap-3">{r.place != null && <b className="min-w-6 shrink-0 text-center font-display text-xl tabular-nums"><span className="sr-only">Rank </span>{r.place}</b>}<Character look={lookOf(r.avatar_config)} size={46} />
+  return <li className={`p-3 ${r.is_me ? "bg-tint" : ""}`}><div className="flex min-h-[52px] items-center gap-2 sm:gap-3">{r.place != null && <b className="min-w-6 shrink-0 text-center font-display text-xl tabular-nums"><span className="sr-only">Rank </span>{r.place}</b>}<Character look={rowLook(r)} size={46} />
       <span className="min-w-0 flex-1"><b className="block [overflow-wrap:anywhere]">{r.display_name}{r.is_me && <span className="font-normal"> (you)</span>}</b><b className="block text-sm tabular-nums sm:hidden">{xp}</b><Score r={r} /></span><b className="hidden shrink-0 tabular-nums sm:block">{xp}</b>
       {canCheer && <button aria-expanded={open} disabled={done} aria-label={done ? `${r.display_name} cheered today` : `Cheer ${r.display_name}`} onClick={onOpen} className={`btn btn-small min-w-11 ${open ? "on" : ""}`}><Icon name={done ? "mastered" : "cheer"} className="size-5" /></button>}</div>
     {open && !done && <div role="group" aria-label={`Cheers for ${r.display_name}`} className="motion-reveal mt-3 flex flex-wrap gap-2">{(Object.keys(PHRASES) as Phrase[]).map(p => <button key={p} className="btn btn-small" onClick={() => onSend(p)}>{PHRASES[p]}</button>)}</div>}{extra}</li>;

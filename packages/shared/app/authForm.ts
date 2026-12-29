@@ -6,8 +6,8 @@ import { sb } from "./supabase";
 /** Logging in, signing up and email links: what is typed, what is checked, and what to say. Each app draws its own form around it. */
 export type Mode = "signin" | "signup" | "link";
 export type AuthNote = { kind: "ok" | "err"; text: string } | null;
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const friendly = (m: string) => /banned|turned off by an administrator/i.test(m) ? "This account has been turned off by an administrator. Contact the person who invited you." : /not authorized/i.test(m) ? "New accounts are not open to this address yet, because our email service is still being set up. Please try again later." : /invalid login/i.test(m) ? "Email or password is incorrect." : /not confirmed/i.test(m) ? "Confirm your email first. Check your inbox for the link, or send it again." : /rate limit|too many/i.test(m) ? "Too many attempts. Wait a minute and try again." : /fetch|network/i.test(m) ? "Could not reach the server. Check your connection." : /already registered/i.test(m) ? "An account with this email already exists. Log in instead." : /weak|password/i.test(m) ? "Choose a longer, less common password." : "That did not work. Try again in a minute.";
+export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+export const friendly = (m: string) => /banned|turned off by an administrator/i.test(m) ? "This account has been turned off by an administrator. Contact the person who invited you." : /not authorized/i.test(m) ? "New accounts are not open to this address yet, because our email service is still being set up. Please try again later." : /invalid login/i.test(m) ? "Email or password is incorrect." : /not confirmed/i.test(m) ? "Confirm your email first. Check your inbox for the link, or send it again." : /rate limit|too many/i.test(m) ? "Too many attempts. Wait a minute and try again." : /fetch|network/i.test(m) ? "Could not reach the server. Check your connection." : /already registered/i.test(m) ? "An account with this email already exists. Log in instead." : /weak|password/i.test(m) ? "Choose a longer, less common password." : "That did not work. Try again in a minute.";
 
 /** How often a waiting page asks whether the email is confirmed, and for how long. */
 const EVERY = 5000, WAIT = 15 * 60000;
@@ -53,11 +53,8 @@ export function useAuthForm(mode: Mode, cameWith: string) {
   const resend = async () => { if (cool > 0 || !guard()) return; setBusy(true); try {
       if (sentTo === "signup") { const { error } = await sb.auth.resend({ type: "signup", email: email.trim(), options: { emailRedirectTo: redirectTo } }); if (error) throw error; setCool(30); setNote({ kind: "ok", text: "Email sent again." }); } else await sendLink();
     } catch (e: any) { setNote({ kind: "err", text: friendly(e?.message ?? "Could not resend.") }); } finally { setBusy(false); } };
-  const forgot = async () => { setNote(null); if (!EMAIL.test(email.trim())) { setErrs({ email: "Enter your email first." }); return; } if (!guard()) return; setBusy(true);
-    const { error } = await sb.auth.resetPasswordForEmail(email.trim(), { redirectTo: platform.returnTo("/account") }); setBusy(false);
-    setNote(error ? { kind: "err", text: friendly(error.message) } : { kind: "ok", text: "Password reset link sent. It opens your account page where you can set a new password." }); };
 
   const setEmail = (v: string) => { typeEmail(v); setErrs({ ...errs, email: "" }); }, setPw = (v: string) => { typePw(v); setErrs({ ...errs, pw: "" }); }, setPw2 = (v: string) => { typePw2(v); setErrs({ ...errs, pw2: "" }); };
   const checkEmail = () => { if (email && !EMAIL.test(email.trim())) setErrs({ ...errs, email: "Enter a valid email address." }); };
-  return { email, setEmail, pw, setPw, pw2, setPw2, name, setName, errs, checkEmail, busy, note, sentTo, cool, clear: () => { setErrs({}); setNote(null); setSentTo(""); }, submit, resend, confirmed: awaiting ? confirmed : null, forgot };
+  return { email, setEmail, pw, setPw, pw2, setPw2, name, setName, errs, checkEmail, busy, note, sentTo, cool, clear: () => { setErrs({}); setNote(null); setSentTo(""); }, submit, resend, confirmed: awaiting ? confirmed : null };
 }

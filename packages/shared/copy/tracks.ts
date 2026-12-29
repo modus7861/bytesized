@@ -7,6 +7,8 @@ export const TRACKS: { code: Cert; name: string; blurb: string }[] = [
   { code: "CYSA+", name: "CySA+", blurb: "Read logs, rank findings, respond and report." },
   { code: "PT+", name: "PenTest+", blurb: "Scope, recon, attack and write it up, all with permission." },
 ];
+/** How many levels each path has, for the console, which opens no study material. tests/campaign.test.ts compares it with the real campaigns. */
+export const LEVELS: Record<Cert, number> = { CC: 60, "SEC+": 90, "CYSA+": 60, "PT+": 85 };
 export const nameOf = (c: Cert) => TRACKS.find(t => t.code === c)!.name;
 
 export const KIND: Record<Kind, { label: string; hint: string; icon: IconName }> = {

@@ -2,7 +2,7 @@ import { decodeAvatar } from "./avatar";
 
 /** Small choices that follow a learner between devices: their character, sound, sound mix, and active path. */
 export type PrefKey = "avatar" | "sound" | "mix" | "path";
-export type Pref = { value: string; at: string; owner: string | null };
+export type Pref = { value: string; at: string; owner: string | null; /** For the character: the profile has this very choice. Anything else still waits to be sent. */ sent?: boolean };
 export const isCert = (v: unknown): v is "CC" | "SEC+" | "CYSA+" | "PT+" => typeof v === "string" && ["CC", "SEC+", "CYSA+", "PT+"].includes(v);
 /** Volume of each kind of sound, 0 to 10, saved as "8.8.8.6". */
 export const BUSES = ["touch", "answers", "rewards", "alerts"] as const;

@@ -8,7 +8,7 @@ const hear = (t: EventTarget | undefined, names: string[], f: () => void): Off =
 const win = inPage ? window : undefined, doc = typeof document !== "undefined" ? document : undefined;
 
 export const platform: Platform = {
-  supabaseUrl: String(import.meta.env.VITE_SUPABASE_URL ?? ""), supabaseKey: String(import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? ""), accountRequired: __ACCOUNT_REQUIRED__, version: __APP_VERSION__,
+  supabaseUrl: String(import.meta.env.VITE_SUPABASE_URL ?? ""), supabaseKey: String(import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? ""), version: __APP_VERSION__,
   store: box(() => localStorage), session: box(() => sessionStorage),
   online: () => typeof navigator === "undefined" || navigator.onLine !== false, onOnline: f => hear(win, ["online"], f), onOffline: f => hear(win, ["offline"], f),
   visible: () => doc?.visibilityState !== "hidden", onVisible: f => hear(doc, ["visibilitychange"], () => { if (document.visibilityState === "visible") f(); }),

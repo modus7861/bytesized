@@ -167,7 +167,7 @@ export async function discardFailed() {
 
 // ---------- download ----------
 export async function syncContent(force = false) {
-  if (!envOk || !online()) return;
+  if (!envOk || !online() || !(await sessionUid())) return; // the server answers signed-in learners only
   try {
     const d = await db;
     const { data: m, error: e1 } = await sb.from("content_meta").select("content_version").single(); if (e1) throw e1;

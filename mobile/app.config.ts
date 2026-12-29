@@ -11,7 +11,7 @@ if (!/^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(url)) throw new Error("EXPO_P
 
 const CANVAS = "#10171F"; // the app's own dark background, so the splash screen turns into the first page with no flash
 const config: ExpoConfig = {
-  name: "ByteSized", slug: "bytesized", scheme: "bytesized", version: "1.0.6", ...(eas.owner ? { owner: eas.owner } : {}),
+  name: "ByteSized", slug: "bytesized", scheme: "bytesized", version: "1.0.7", ...(eas.owner ? { owner: eas.owner } : {}),
   orientation: "portrait", icon: "./assets/icon.png", userInterfaceStyle: "dark", backgroundColor: CANVAS,
   platforms: ["ios", "android", "web"],
   ios: { bundleIdentifier: "app.bytesized.exam", supportsTablet: true, config: { usesNonExemptEncryption: false }, ...(live.appleTeamId ? { associatedDomains: [`applinks:${new URL(live.site).host}`] } : {}) },
@@ -26,6 +26,6 @@ const config: ExpoConfig = {
   experiments: { typedRoutes: false, tsconfigPaths: false },
   runtimeVersion: { policy: "fingerprint" },
   updates: { ...(eas.projectId ? { url: `https://u.expo.dev/${eas.projectId}` } : {}), checkAutomatically: "ON_LOAD", fallbackToCacheTimeout: 0 },
-  extra: { supabaseUrl: url, supabaseKey: key, accountRequired: live.accountRequired, leaseKeys: live.leaseKeys, packsUrl: process.env.EXPO_PUBLIC_PACKS_URL || "https://bytesized-alpha.vercel.app/packs/", ...(eas.projectId ? { eas: { projectId: eas.projectId } } : {}) },
+  extra: { supabaseUrl: url, supabaseKey: key, leaseKeys: live.leaseKeys, packsUrl: process.env.EXPO_PUBLIC_PACKS_URL || "https://bytesized-alpha.vercel.app/packs/", ...(eas.projectId ? { eas: { projectId: eas.projectId } } : {}) },
 };
 export default config;

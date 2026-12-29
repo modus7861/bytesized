@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { platform } from "@bytesized/platform";
 import { readPolicy, STATUSES, type Policy, type Status } from "../lease";
 import type { Cert } from "../types";
@@ -28,7 +28,8 @@ function useAsk<T>(name: string, args: Record<string, unknown> | undefined, on: 
   useEffect(() => { if (!on) return; let live = true; set(x => ({ ...x, busy: true })); void call<T>(name, args).then(r => { if (live) set(x => ({ key, data: r.data ?? (x.key === key ? x.data : null), error: r.error, busy: false, shut: r.shut })); }); return () => { live = false; }; }, [name, key, n, on]); // eslint-disable-line react-hooks/exhaustive-deps -- key stands for args
   return { ...s, reload: useCallback(() => setN(x => x + 1), []) };
 }
-export const useGate = (user: string | null) => useAsk<Gate>("admin_status", undefined, !!user);
+/** Asks again when the role is given or taken while the page is open. */
+export function useGate(user: string | null, admin: boolean) { const g = useAsk<Gate>("admin_status", undefined, !!user); const { reload } = g; const was = useRef(admin); useEffect(() => { if (was.current !== admin) { was.current = admin; reload(); } }, [admin, reload]); return g; }
 export const useOverview = (on: boolean) => useAsk<Overview>("admin_overview", undefined, on);
 export type Find = { search: string; status: Status | null; cert: Cert | null };
 export const PAGE = 25;

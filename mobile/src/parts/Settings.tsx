@@ -8,9 +8,10 @@ import { play } from "~/ui/sound";
 import { tick } from "~/ui/touch";
 import { Choice, Toggle } from "./Controls";
 
-export function LookSettings() {
+/** `plain` is for a super admin, who has no character. */
+export function LookSettings({ plain }: { plain?: boolean }) {
   const theme = useTheme(); const dances = useDances();
-  return <V c="card gap-3 p-5"><H2>Look</H2><Choice label="Theme" value={theme} options={[["dark", "Dark"], ["light", "Light"]]} onPick={t => { saveTheme(t); play("tap"); }} /><Toggle on={dances} set={saveDances} title="Dance during long waits" text="Your character always holds still when your phone asks for less motion." /></V>;
+  return <V c="card gap-3 p-5"><H2>Look</H2><Choice label="Theme" value={theme} options={[["dark", "Dark"], ["light", "Light"]]} onPick={t => { saveTheme(t); play("tap"); }} />{!plain && <Toggle on={dances} set={saveDances} title="Dance during long waits" text="Your character always holds still when your phone asks for less motion." />}</V>;
 }
 /** Each slider plays its own kind of sound when you let go. */
 export function SoundSettings() {

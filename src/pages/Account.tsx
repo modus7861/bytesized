@@ -22,6 +22,7 @@ import { startTour } from "@bytesized/shared/app/tour";
 import { forgetPrefs, useAvatar, usePath } from "@bytesized/shared/app/prefs";
 import { play } from "../lib/sound";
 import { useStudy } from "@bytesized/shared/app/study";
+import AdminSettings from "./AdminSettings";
 import { CardForm } from "./Squad";
 import { LookSettings, SoundSettings } from "../components/Settings";
 import ChangePath from "../components/ChangePath";
@@ -29,7 +30,9 @@ import StreakCard from "../components/Streak";
 import { streakOf } from "@bytesized/shared/streak";
 
 
-export default function Account() {
+/** A super admin account does not study, so it has a page of its own. */
+export default function Account() { return useAuth().admin ? <AdminSettings /> : <Learner />; }
+function Learner() {
   const nav = useNavigate(); const [params, setParams] = useSearchParams(); const tab = settingsTab(params.get("tab")); const run = streakOf(useStudy().days); const { user, member, id, session, profile, refreshProfile, leave, ready } = useAuth(); const toured = useOnboarded(id); const sync = useSync(); const st = useStudy(); const look = useAvatar(); const path = usePath();
   const [name, setName] = useState(profile?.display_name ?? ""); const [msg, setMsg] = useState<{ k: "ok" | "err"; t: string } | null>(null);
   const [pw, setPw] = useState(""); const [pw2, setPw2] = useState(""); const [busy, setBusy] = useState(""); const [confirm, setConfirm] = useState("");
@@ -41,17 +44,16 @@ export default function Account() {
     <div role="tablist" aria-label="Settings" className="grid grid-cols-3 gap-2 lg:grid-cols-6" onKeyDown={e => { const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!step) return; const i = SETTINGS.findIndex(([k]) => k === tab); const to = SETTINGS[(i + step + SETTINGS.length) % SETTINGS.length][0]; pick(to); document.getElementById(`tab-${to}`)?.focus(); }}>{SETTINGS.map(([k, l, icon]) => <button key={k} id={`tab-${k}`} type="button" role="tab" aria-selected={k === tab} aria-controls="panel" tabIndex={k === tab ? 0 : -1} onClick={() => { play("tap"); pick(k); }} className={`btn min-h-14 flex-col !gap-0.5 !px-1 py-1.5 text-sm leading-tight ${k === tab ? "on" : ""}`}><Icon name={icon} className="size-5" />{l}</button>)}</div></>;
   const mine = <><section aria-label="Your progress">{!st.ready ? <StatsSkeleton /> : <ul className="stagger grid grid-cols-3 gap-3">{stat(levels, "Levels cleared", "gate", "bg-signal text-on-fill")}{stat(strong, "Strong terms", "mastered", "bg-phosphor text-on-fill")}{stat(run.now, run.now === 1 ? "Day streak" : "Days in a row", "flame", "bg-amber text-on-fill")}</ul>}</section><section aria-labelledby="path" className="card space-y-3 p-5"><h2 id="path" className="heading">Path</h2><p className="text-sm">{path ? `${nameOf(path)} is active, with ${st.tracks[path]?.cleared ?? 0} of ${st.campaigns[path].total} levels cleared.` : "No path is active."}</p><div className="flex flex-col gap-3 sm:flex-row"><ChangePath className="btn action !min-w-0" />{path && <ShareProgress cert={path} className="btn action !min-w-0" />}</div></section><StreakCard /></>;
   const tour = <section className="card space-y-3 p-5"><h2 className="heading">Help</h2><p className="text-sm">Your character walks you through the app again. It takes about two minutes and changes nothing.</p><button className="btn action" onClick={() => { play("ready"); startTour(); nav("/home"); }}>Replay tour</button></section>;
-  const signOut = async (wipe: boolean, to = "/") => { setBusy("out"); await flush(true).catch(() => {}); if (wipe) { await clearUserData().catch(() => {}); forgetPrefs(); } await leave(); nav(to, { replace: true }); };
+  const signOut = async (wipe: boolean) => { setBusy("out"); await flush(true).catch(() => {}); if (wipe) { await clearUserData().catch(() => {}); forgetPrefs(); } await leave(); nav("/login", { replace: true }); };
   const trouble = <section className="card space-y-4 p-5"><h2 className="heading">App trouble?</h2><p className="text-sm">Repair reloads fresh app files and keeps your progress.</p><button className="btn action" onClick={repairApp}>Repair app</button></section>;
-  const exit = <section className="card space-y-4 p-5"><h2 className="heading">Sign out</h2><p className="text-sm">Unsynced changes are uploaded first when you are online. Your progress stays on this device.</p><div className="flex flex-col gap-3 sm:flex-row"><button disabled={busy === "out"} className="btn action !min-w-0" onClick={() => signOut(false, "/login")}>Switch account</button><button disabled={busy === "out"} className="btn action !min-w-0" onClick={() => signOut(false)}>Sign out</button></div></section>;
+  const exit = <section className="card space-y-4 p-5"><h2 className="heading">Sign out</h2><p className="text-sm">Unsynced changes are uploaded first when you are online. Your progress stays on this device.</p><div className="flex flex-col gap-3 sm:flex-row"><button disabled={busy === "out"} className="btn action !min-w-0" onClick={() => signOut(false)}>Switch account</button><button disabled={busy === "out"} className="btn action !min-w-0" onClick={() => signOut(false)}>Sign out</button></div></section>;
   const about = <>{tour}{trouble}</>; const own = <section className="card space-y-3 p-5"><h2 className="heading">Character</h2><p className="text-sm">Change who studies with you, its color and what it wears.</p><Link className="btn action" to="/character">Edit your character</Link></section>;
   const offline = <section className="card space-y-3 p-5"><h2 className="heading">Offline</h2><p className="text-sm">Every lesson, term and question is kept on this device once the app has loaded, and so is your progress.</p></section>;
   const page = (panels: Partial<Record<SettingsTab, ReactNode>>, top?: ReactNode) => <main className="page md:max-w-5xl">{head}{top}<div id="panel" role="tabpanel" aria-labelledby={`tab-${tab}`} key={tab} className="motion-page grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">{panels[tab]}</div></main>;
   // Logged in, but the server is out of reach. Studying goes on, and so does signing out.
   const oversight = <section className="card space-y-3 p-5"><h2 className="heading">What administrators can see</h2><p className="text-sm">{OVERSIGHT}</p></section>;
   if (!user && member) return page({ account: <>{mine}{exit}</>, offline, sound: <SoundSettings />, look: <><LookSettings />{own}</>, privacy: <><TelemetryChoice />{oversight}</>, about }, <Notice tone="info" icon="offline">{ready ? "Your account could not be reached. Everything you do is saved here and joins it when you reconnect." : "Checking your account. Everything you do is saved here meanwhile."}</Notice>);
-  // Guests get the same settings, with an invitation where the account would be.
-  if (!user) return page({ account: <><section className="card space-y-3 p-5"><h2 className="heading">Keep your progress</h2><p>You are looking around as a guest, so anything you do lives on this device. A free account carries it to every device.</p><div className="flex flex-col gap-3 md:flex-row"><Link className="btn btn-primary action" to="/signup">Sign up</Link><Link className="btn action" to="/login" state={{ from: { pathname: "/account" } }}>Log in</Link></div></section>{mine}</>, offline, sound: <SoundSettings />, look: <><LookSettings />{own}</>, privacy: <section className="card space-y-3 p-5"><h2 className="heading">Privacy</h2><p className="text-sm">Nothing you do as a guest leaves this device. Leaderboards, cheers and shared results are choices that open with an account.</p></section>, about });
+  if (!user) return null; // nobody is logged in: the gate is already on its way to the log-in page
   const role = profile?.role ?? "learner";
   const say = (k: "ok" | "err", t: string) => setMsg({ k, t });
   const saveName = async (e: FormEvent) => { e.preventDefault(); setBusy("name");
@@ -61,7 +63,7 @@ export default function Account() {
   const changePw = async (e: FormEvent) => { e.preventDefault(); if (pw.length < 8) return say("err", "Use at least 8 characters."); if (pw !== pw2) return say("err", "Passwords do not match.");
     setBusy("pw"); const { error } = await sb.auth.updateUser({ password: pw }); setBusy(""); if (error) return say("err", "That did not save. Check your connection and try again."); setPw(""); setPw2(""); say("ok", "Password updated."); };
   const deleteAccount = async () => { setBusy("del"); const { error } = await sb.rpc("delete_my_account"); setBusy(""); if (error) return say("err", "That did not save. Check your connection and try again.");
-    await clearUserData().catch(() => {}); forgetPrefs(); await leave(); nav("/", { replace: true }); };
+    await clearUserData().catch(() => {}); forgetPrefs(); await leave(); nav("/login", { replace: true }); };
   const row = (k: string, v: string) => <div className="flex justify-between gap-4 py-2 border-b border-line last:border-0"><dt className="font-bold">{k}</dt><dd className="text-right [overflow-wrap:anywhere]">{v}</dd></div>;
   const card = "card p-5 space-y-4";
   const step = sync.stage && sync.status !== "offline" ? STAGES[sync.stage] : "";

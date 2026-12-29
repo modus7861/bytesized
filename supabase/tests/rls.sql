@@ -18,8 +18,8 @@ select pg_temp.ok((select display_name from public.profiles where id=:'B')='b','
 select id as sid from public.scenarios where slug='cc-public-bucket' \gset
 
 select pg_temp.be('','anon');
-select pg_temp.ok((select count(*) from public.scenarios)=20,'anon reads the published pack only');
-select pg_temp.ok((select array_agg(s) from public.withdrawn_slugs() s)='{t-draft}','anon sees withdrawn slugs');
+select pg_temp.denied('select * from public.scenarios','anon reads no questions'); select pg_temp.denied('select * from public.certifications','anon reads no exams'); select pg_temp.denied('select * from public.study_packs','anon reads no packs'); select pg_temp.denied('select * from public.content_meta','anon reads no versions'); select pg_temp.denied('select * from public.quests','anon reads no quests');
+select pg_temp.denied('select public.withdrawn_slugs()','anon sees no withdrawn slugs'); select pg_temp.denied('select public.save_avatar(''owl'',''cyan.none.none'',0)','anon saves no character');
 select pg_temp.denied('select * from public.profiles','anon cannot read profiles');
 select pg_temp.denied('select * from public.domain_discussions','anon cannot read discussions');
 select pg_temp.denied('insert into public.scenarios(cert_code,slug,title,kind,payload) values(''CC'',''x'',''x'',''log'',''{}'')','anon cannot write scenarios');
@@ -80,12 +80,14 @@ select pg_temp.ok(array[public.save_player_card('a','x',true,true),public.save_p
 select pg_temp.ok(public.save_player_card('PatchOtter','v3.owl.cyan.none.none.aurora',false,true)='ok','a card is saved');
 select pg_temp.ok((select avatar='v3.owl.cyan.none.none' and not show_on_leaderboard from public.player_cards),'a card is saved off the board, without a frame that is not earned');
 reset role;
-select pg_temp.be('','anon');
+select pg_temp.be(:'R','authenticated');
 select pg_temp.ok((select count(*) from public.leaderboard('CC'))=0,'nobody is on the board before they opt in');
+reset role;
+select pg_temp.be('','anon');
 select pg_temp.denied('select public.my_squad()','anon cannot read squad details');
 select pg_temp.denied('select * from public.player_cards','anon cannot read cards');
 select pg_temp.denied('select * from public.practice_sessions','anon cannot read sessions');
-select pg_temp.ok((select count(*)=5 and bool_and(goal>0 and mine=0) from public.quest_status()),'anon sees five quests as totals');
+select pg_temp.denied('select * from public.quest_status()','anon sees no quests'); select pg_temp.denied('select * from public.leaderboard(''CC'')','anon sees no board');
 reset role;
 update auth.users set email='jun.cruz@example.com' where id=:'B';
 select pg_temp.be(:'B','authenticated');
@@ -106,7 +108,7 @@ select pg_temp.ok((select jsonb_array_length(q->'cheers')=1 and q->'cheers'->0->
 select pg_temp.ok(public.reset_invite_code() <> :'code','a new code');
 select pg_temp.ok(public.save_player_card('PatchOtter','v3.owl.cyan.none.none',true,false)='ok','joins the board, cheers off');
 reset role;
-select pg_temp.be('','anon');
+select pg_temp.be(:'R','authenticated');
 select pg_temp.ok((select count(*)=1 and bool_and(display_name='PatchOtter' and place=1 and not is_me and track_id='CC') from public.leaderboard('CC')),'the board shows the handle once the learner opts in');
 select pg_temp.ok((select array_agg(k order by k) from public.leaderboard('CC') l, jsonb_object_keys(to_jsonb(l)) k)='{avatar_config,checkpoints_passed,display_name,is_me,levels_cleared,place,track_id,updated_at,xp_or_mastery_score}','the board returns nothing else');
 reset role;
@@ -170,11 +172,37 @@ do $$ declare good jsonb := '{"vendor_track":"isc2_cc","reviewer_source_id":"cc"
 -- access control. R is the super admin, A and B are testers
 insert into public.user_roles(user_id,role) values(:'R','super_admin');
 select pg_temp.ok((select count(*) from public.account_controls where status='active')=3,'every account starts as active');
+select pg_temp.ok((select version from public.account_controls where user_id=:'R') > (select version from public.account_controls where user_id=:'B'),'an open app hears about the role at once');
+-- a super admin only oversees
+select pg_temp.be(:'R','authenticated');
+select pg_temp.ok(not public.may_write() and not public.may_write('CC'),'a super admin account does not study');
+select pg_temp.denied('insert into public.practice_days(day) values(current_date)','and nothing it practices is stored');
+select pg_temp.ok(public.save_player_card('Overseer','v3.owl.cyan.none.none',true,true)='ok','it may still have a card'); reset role;
+select pg_temp.ok((select hidden from public.player_cards where user_id=:'R'),'but nobody sees it');
+insert into public.practice_sessions(id,user_id,cert_code,mode,level,right_count,total,passed,finished_at) values(gen_random_uuid(),:'R','PT+','level',1,8,8,true,now());
+select pg_temp.ok(not exists(select 1 from public.quest_shares('PT+',(public.week_start() at time zone 'utc')::date) where user_id=:'R'),'older practice of a super admin does not move a quest');
+select pg_temp.be(:'B','authenticated'); select pg_temp.ok(not exists(select 1 from public.leaderboard('PT+',true,50) where display_name='Overseer') and public.pin_friend('Overseer')='not_found','and it is on no board and in no circle'); reset role;
+savepoint demoted; delete from public.user_roles where user_id=:'R'; select pg_temp.ok((select not hidden from public.player_cards where user_id=:'R'),'without the role it is a learner again'); rollback to savepoint demoted;
+savepoint gone; select pg_temp.be('','anon'); reset role; delete from auth.users where id=:'R'; select pg_temp.ok(not exists(select 1 from public.user_roles where user_id=:'R'),'an overseer account can be deleted'); rollback to savepoint gone;
+delete from public.practice_sessions where user_id=:'R' and cert_code='PT+';
 select pg_temp.ok((select new_state='super_admin' and admin_id is null from public.admin_audit_log),'naming a super admin is logged');
 create function pg_temp.app(v text) returns void language sql as $$ select set_config('request.headers', jsonb_build_object('x-client-info',v)::text, true) $$;
 create function pg_temp.aal(v text) returns void language sql as $$ select set_config('request.jwt.claims', jsonb_build_object('aal',v)::text, true) $$;
 create function pg_temp.sets(u uuid, s text, p jsonb default '{}') returns text language plpgsql as $$ declare r text; begin perform pg_temp.be('00000000-0000-4000-8000-00000000000c','authenticated'); r := public.admin_set_access(u, s, 'a test', p); reset role; return r; end $$;
 grant execute on all functions in schema pg_temp to public;
+
+-- one character per learner, kept in the profile
+select pg_temp.be(:'A','authenticated');
+select pg_temp.ok((select avatar_id='shihtzu' and avatar_accessories='amber.glasses.cap' and avatar_updated_at=now() from public.save_avatar('shihtzu','amber.glasses.cap',0)),'a character is saved with the server time');
+select pg_temp.ok((select avatar_id='shihtzu' from public.save_avatar('whale','coral.none.none',60000)),'a choice made earlier on another device does not replace it, and the answer says which one counts');
+select pg_temp.ok((select avatar_id='shihtzu' from public.profiles where id=:'A') and (select count(*)=1 from public.profiles),'every device of the learner reads it, and nobody else''s');
+select pg_temp.denied('update public.profiles set avatar_id=''whale''','a character is only saved through its function');
+select pg_temp.ok((select avatar_accessories='amber.glasses.cap.aurora' from public.save_avatar('shihtzu','amber.glasses.cap.aurora',-5000)),'a clock that runs ahead gains nothing');
+do $$ begin perform public.save_avatar('owl','<svg>',0); raise exception 'FAILED: odd character'; exception when invalid_parameter_value then raise notice 'ok   an unknown character is refused'; end $$;
+reset role;
+select pg_temp.ok((select avatar='v3.shihtzu.amber.glasses.cap' from public.player_cards where user_id=:'A'),'the board shows the same character, without a frame that is not earned');
+select pg_temp.ok((select avatar_id is null from public.profiles where id=:'B'),'nobody else changed');
+
 insert into auth.sessions(user_id) values(:'A'),(:'B');
 
 select pg_temp.be('','anon');

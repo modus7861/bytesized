@@ -63,6 +63,18 @@ To change the words, edit `scripts/emails.mjs` and run `npm run emails`.
 - Remove `testApk` from the same list. It is the standard key every React Native test build is signed with, so anybody has it.
 - For iPhone, put the Apple team id in `appleTeamId`. The site then publishes its file for Apple and the app asks to open its links.
 
+## Forgot password
+
+1. Forgot password? on the log-in page opens `/forgot-password`. It asks Supabase for a link and says the same whether or not the account exists. A new email can be asked for after 60 seconds.
+2. The link comes back to `bytesized://reset-password` in the app, or `/reset-password` on the website. This works because of the Redirect URLs in step 2 above. `bytesized://**` has to be there exactly like that.
+3. `mobile/src/app/+native-intent.tsx` receives every address the app is opened with, whether it was closed or already open. It stands in for `Linking.getInitialURL()` and the `url` event, which expo-router reads itself. A `code`, a `token_hash` and an `access_token` are all accepted, and removed from the address first.
+4. From then on only Set a new password opens, also after the app was closed halfway (`packages/shared/app/resetting.ts`). Cancel signs out.
+5. After saving, the learner can sign out every other device (`scope: "others"`).
+
+A link asked for in the app only works on the phone that asked, because the app keeps the second half of the key (PKCE). The email templates in step 4 lift that limit: their links work on any device. A link that was used, ran out, or was opened by a mail scanner first shows This link no longer works, with a button for a new one.
+
+Until step 3 is done, Supabase sends these emails only to members of the Supabase organization, two an hour.
+
 ## If the link opens a browser
 
 Android decides when the app is installed. On the phone open Settings, Apps, ByteSized, Set as default, and see that Open supported links is on and `bytesized-alpha.vercel.app` is listed. If it is not, reinstall after the merge. Until then the page's Open the ByteSized app button does the same job.

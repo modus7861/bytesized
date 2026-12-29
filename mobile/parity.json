@@ -5,8 +5,8 @@
       "mobile/src/app/(tabs)/_layout.tsx",
       "mobile/src/parts/Alias.tsx"
     ],
-    "web": "5b57f68da3d58e57",
-    "phone": "bb27aad39747b6b3"
+    "web": "5f8896c376ccba30",
+    "phone": "7b09862f22f60d6d"
   },
   "src/components/Buddy.tsx": {
     "native": [
@@ -69,8 +69,8 @@
     "native": [
       "mobile/src/parts/Gate.tsx"
     ],
-    "web": "e2dd029eaa675bde",
-    "phone": "3f398599ac59a1f7"
+    "web": "1b92797ef2b91360",
+    "phone": "e700b9ec056a55c3"
   },
   "src/components/Icon.tsx": {
     "native": [
@@ -104,8 +104,8 @@
     "native": [
       "mobile/src/parts/Screen.tsx"
     ],
-    "web": "1b59e41a7d56f407",
-    "phone": "0b60a1984723dd50"
+    "web": "4b1ecf93b988934a",
+    "phone": "d03b54668dd246dd"
   },
   "src/components/RequireAuth.tsx": {
     "native": [
@@ -119,16 +119,16 @@
     "native": [
       "mobile/src/parts/Skeleton.tsx"
     ],
-    "note": "Pages are part of the installed app, so there is no page to wait for.",
-    "web": "f915b88013e0648e",
+    "note": "the phone draws the same wait inside Console",
+    "web": "c1ec8a09cef5a2e6",
     "phone": "a553cda985103fa1"
   },
   "src/components/Settings.tsx": {
     "native": [
       "mobile/src/parts/Settings.tsx"
     ],
-    "web": "ec3cd5f4f0ac1a01",
-    "phone": "c629b526d145e77e"
+    "web": "2e53e7257c29a6a0",
+    "phone": "61000eb8ec393f50"
   },
   "src/components/ShareDialog.tsx": {
     "native": [
@@ -148,14 +148,15 @@
     "native": [
       "mobile/src/parts/Screen.tsx"
     ],
-    "web": "ae6f5ad0143cdaa3",
-    "phone": "0b60a1984723dd50"
+    "web": "10b4be4e175bdb75",
+    "phone": "c8dce372f8d5fc44"
   },
   "src/components/Skeleton.tsx": {
     "native": [
       "mobile/src/parts/Skeleton.tsx"
     ],
-    "web": "3ec30b47f613fe38",
+    "note": "Only the skeleton of the removed intro page went",
+    "web": "498ece192582f9a6",
     "phone": "a553cda985103fa1"
   },
   "src/components/SoundToggle.tsx": {
@@ -183,7 +184,8 @@
     "native": [
       "mobile/src/parts/Controls.tsx"
     ],
-    "web": "ddd1ab75d34d3553",
+    "note": "The pill itself is in mobile/src/parts/Screen.tsx",
+    "web": "940c8b51e144b75a",
     "phone": "adbbc6057547c099"
   },
   "src/components/TelemetryChoice.tsx": {
@@ -293,8 +295,15 @@
     "native": [
       "mobile/src/pages/Account.tsx"
     ],
-    "web": "8087acea1395d739",
-    "phone": "a28e8e401ec59b82"
+    "web": "2271cdd6f486555d",
+    "phone": "c1d7fea9d1068bf5"
+  },
+  "src/pages/AdminSettings.tsx": {
+    "native": [
+      "mobile/src/pages/AdminSettings.tsx"
+    ],
+    "web": "9818125d4c2e8678",
+    "phone": "d571746829d965d5"
   },
   "src/pages/Almanac.tsx": {
     "native": [
@@ -307,23 +316,38 @@
     "native": [
       "mobile/src/pages/Auth.tsx"
     ],
-    "web": "a42d3734f04e1a04",
-    "phone": "31ede524e5518680"
+    "web": "5a33c733c840e7a1",
+    "phone": "fc6063143bd013a9"
   },
   "src/pages/CharacterPage.tsx": {
     "native": [
       "mobile/src/pages/CharacterPage.tsx"
     ],
-    "web": "2bb6ac319d345dd6",
-    "phone": "5ab0d080597ea980"
+    "web": "22e27d30871a795c",
+    "phone": "407d508b1f7a4570"
   },
   "src/pages/Confirm.tsx": {
     "native": [
       "mobile/src/app/auth/confirm.tsx",
       "mobile/src/platform/link.ts"
     ],
-    "web": "5cc1cbcb9fab1e18",
-    "phone": "72c770157b51ba58"
+    "note": "the phone finishes a link on its log-in page, which waits for the role itself",
+    "web": "26537fb524538344",
+    "phone": "2a63417dd3047e21"
+  },
+  "src/pages/Console.tsx": {
+    "native": [
+      "mobile/src/pages/Console.tsx"
+    ],
+    "web": "87b1436a62085c21",
+    "phone": "8955e3a1da279b16"
+  },
+  "src/pages/ConsoleAccount.tsx": {
+    "native": [
+      "mobile/src/pages/ConsoleAccount.tsx"
+    ],
+    "web": "dd2f9418688172ae",
+    "phone": "3c80abc3673737b7"
   },
   "src/pages/Discuss.tsx": {
     "native": [
@@ -332,20 +356,20 @@
     "web": "12ff2d32a2f18c04",
     "phone": "9d40fa8d96b2538b"
   },
+  "src/pages/ForgotPassword.tsx": {
+    "native": [
+      "mobile/src/pages/ForgotPassword.tsx"
+    ],
+    "web": "12a88a66b0e6053e",
+    "phone": "56cf00a279df3241"
+  },
   "src/pages/Home.tsx": {
     "native": [
       "mobile/src/pages/Home.tsx",
       "mobile/src/parts/Resume.tsx"
     ],
-    "web": "bd52e5a18efb89ec",
-    "phone": "e2a35c1e467f1aa1"
-  },
-  "src/pages/Landing.tsx": {
-    "native": [
-      "mobile/src/pages/Landing.tsx"
-    ],
-    "web": "840e4a1389b0f66b",
-    "phone": "9f2eed4410089ce9"
+    "web": "957d69a1097158bd",
+    "phone": "f13a6aeaf6dca83d"
   },
   "src/pages/Lesson.tsx": {
     "native": [
@@ -365,8 +389,8 @@
     "native": [
       "mobile/src/pages/Paths.tsx"
     ],
-    "web": "c9c2f613cadd0b64",
-    "phone": "1fc810bf5ee45079"
+    "web": "101af5b7b5772111",
+    "phone": "5c564e5137e0ee75"
   },
   "src/pages/Play.tsx": {
     "native": [
@@ -382,12 +406,20 @@
     "web": "786dd98780e661f7",
     "phone": "a241b51c7378349a"
   },
+  "src/pages/ResetPassword.tsx": {
+    "native": [
+      "mobile/src/pages/ResetPassword.tsx",
+      "mobile/src/platform/link.ts"
+    ],
+    "web": "181aad3ca09d23b2",
+    "phone": "9bc4d5e6428ce3de"
+  },
   "src/pages/Squad.tsx": {
     "native": [
       "mobile/src/pages/Squad.tsx"
     ],
-    "web": "617423260365fea3",
-    "phone": "866bda96a633fc17"
+    "web": "73ca81018345a8cd",
+    "phone": "5d793f86d03cafc3"
   },
   "src/pages/Studio.tsx": {
     "native": [
@@ -401,16 +433,16 @@
     "native": [
       "mobile/src/pages/Welcome.tsx"
     ],
-    "web": "159b2ea9b34832af",
-    "phone": "58ed57c845ee75ed"
+    "web": "d24278e8389ac275",
+    "phone": "f95f90928da21518"
   },
   "src/platform.ts": {
     "native": [
       "mobile/src/platform/index.ts",
       "mobile/src/platform/device.ts"
     ],
-    "web": "8f0973d6175d55b9",
-    "phone": "81953e06ef9dbe5a"
+    "web": "14a474b404c7e1ff",
+    "phone": "73b962c909a92a8b"
   },
   "tailwind.config.js": {
     "native": [

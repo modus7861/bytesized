@@ -57,7 +57,7 @@ A status always has an icon and a word as well as a color, so no hue carries mea
 - **`Buddy`** adds hover, tap (tricks, a voice and a line) and drag (stretches, then springs back). Every fifth tap gets the full show.
 - Characters are decorative and hidden from screen readers. The text beside them must carry the meaning.
 
-An avatar is one short string, such as `v3.owl.cyan.glasses.cap` (`packages/shared/avatar.ts`). The account's metadata can be written by its owner, so always pass it through `decodeAvatar`. A fifth part, such as `.ring`, is a frame earned in weekly quests.
+An avatar is one short string, such as `v3.owl.cyan.glasses.cap` (`packages/shared/avatar.ts`). It is written by its owner, so always pass it through `decodeAvatar`. A fifth part, such as `.ring`, is a frame earned in weekly quests.
 
 ## Sound
 
@@ -70,7 +70,7 @@ An avatar is one short string, such as `v3.owl.cyan.glasses.cap` (`packages/shar
 | `rewards` | `mastered`, `checkpoint`, `milestone` |
 | `alerts` | `decay`, `ready`, `synced` |
 
-Pitch and force vary a little each time. Avatar, sound, mix and path are saved on the device, then in the account's `user_metadata`, each with an `_at` time. The newest copy wins (`packages/shared/prefs.ts`).
+Pitch and force vary a little each time. Sound, mix and path are saved on the device, then in the account's `user_metadata`, each with an `_at` time. The newest copy wins (`packages/shared/prefs.ts`). The avatar lives in the learner's `profiles` row instead, see [mobile-app.md](mobile-app.md#the-character).
 
 ## Type
 
