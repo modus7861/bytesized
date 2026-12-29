@@ -1,5 +1,6 @@
 import { Redirect, useLocalSearchParams, usePathname, type Href } from "expo-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useAccess, useSettled } from "@bytesized/shared/app/access";
 import { useAuth } from "@bytesized/shared/app/auth";
 import { useAuthForm, type Mode } from "@bytesized/shared/app/authForm";
 import { intent, isFresh } from "@bytesized/shared/app/onboarding";
@@ -18,10 +19,10 @@ function Form() {
   const at = usePathname(); const { from } = useLocalSearchParams<{ from?: string }>(); const { user, ready, member } = useAuth(); const look = useAvatar(); const came = useCame(); const [first] = useState(came.error); useEffect(() => { if (first) settled(); }, [first]);
   const [link, setLink] = useState(false); const [show, setShow] = useState(false); const mode: Mode = at === "/signup" ? "signup" : link ? "link" : "signin"; const pwBox = useRef<Input>(null), pw2Box = useRef<Input>(null);
   const { email, setEmail, pw, setPw, pw2, setPw2, name, setName, errs, checkEmail, busy, note, sentTo, cool, clear, submit, resend, confirmed, forgot } = useAuthForm(mode, first); const back = from?.startsWith("/") ? from : null; // only ever a page of this app
-  const asked = new URLSearchParams(back?.startsWith("/paths") ? back.split("?")[1] : "").get("cert") ?? intent(); const chosen = TRACKS.find(t => t.code === asked)?.name; const to = ready && user ? (came.recovery ? "/account" : back && !isFresh(user) ? back : homeFor(user)) : null;
+  const asked = new URLSearchParams(back?.startsWith("/paths") ? back.split("?")[1] : "").get("cert") ?? intent(); const chosen = TRACKS.find(t => t.code === asked)?.name; const { admin } = useAccess(); const settledIn = useSettled(); const [late, setLate] = useState(false); useEffect(() => { if (!user || settledIn) return; const t = setTimeout(() => setLate(true), 4000); return () => clearTimeout(t); }, [user, settledIn]); const to = ready && user ? (came.recovery ? "/account" : back && !isFresh(user) ? back : admin ? "/console" : homeFor(user)) : null;
   useEffect(() => { if (to) settled(); }, [to]);
   const waiting = (label: string) => <Screen at={at} top="public"><Page><ListSkeleton rows={2} label={label} /></Page></Screen>;
-  if (came.busy) return waiting("Signing you in"); if (to) return <Redirect href={to as Href} />; // back to the page that asked, straight to study, or on to choosing a path
+  if (came.busy) return waiting("Signing you in"); if (to && !settledIn && !late) return waiting("Signing you in"); if (to) return <Redirect href={to as Href} />; // back to the page that asked, straight to study, or on to choosing a path
   if (!ready && member && !entryFor(member, ready, user)) return waiting("Signing you in"); if (member && !first) return <Redirect href={(entryFor(member, ready, user) ?? "/paths") as Href} />; // already logged in on this device, even if the server is out of reach
 
   const switchMode = (m: Mode) => { setLink(m === "link"); clear(); const next = m === "signup" ? "/signup" : "/login"; if (next !== at) go(`${next}${back ? `?from=${encodeURIComponent(back)}` : ""}`, "replace"); };

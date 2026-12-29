@@ -13,4 +13,7 @@ const unconfigured = () => new Proxy({} as SupabaseClient, {
   get() { throw new Error(`Supabase is not configured. ${envProblem}`); },
 });
 
-export const sb: SupabaseClient = envOk ? createClient(SUPABASE_URL, SUPABASE_KEY, platform.auth ? { auth: platform.auth } : undefined) : unconfigured();
+let named = () => ""; /** Every request says which app and version it comes from. The server can hold one version back by it. */
+export const nameClient = (f: () => string) => { named = f; };
+const signedFetch: typeof fetch = (to, init) => { const name = named(); if (!name) return fetch(to, init); const headers = new Headers(init?.headers); headers.set("x-client-info", name); return fetch(to, { ...init, headers }); };
+export const sb: SupabaseClient = envOk ? createClient(SUPABASE_URL, SUPABASE_KEY, { global: { fetch: signedFetch }, ...(platform.auth ? { auth: platform.auth } : {}) }) : unconfigured();

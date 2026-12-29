@@ -6,6 +6,7 @@ import { isFresh, useOnboarded } from "@bytesized/shared/app/onboarding";
 import { useTour } from "@bytesized/shared/app/tour";
 import PublicShell from "./components/PublicShell";
 import { page } from "./lib/page";
+import Gate from "./components/Gate";
 import Shell from "./components/Shell";
 import Auth from "./pages/Auth";
 import Confirm from "./pages/Confirm";
@@ -27,7 +28,7 @@ function Guide({ at }: { at: string }) {
   return due ? <Navigate to="/welcome" replace /> : on ? <Suspense fallback={null}><Tour at={at} /></Suspense> : null;
 }
 
-const pages = (shown: Location) => <><Routes location={shown}>
+const pages = (shown: Location) => <Gate at={shown}><Routes location={shown}>
     <Route element={<PublicShell />}>
       <Route path="/" element={<Suspense fallback={<LandingSkeleton />}><Landing /></Suspense>} />
       <Route path="/login" element={<Auth />} /><Route path="/signup" element={<Auth />} /><Route path="/auth/confirm" element={<Confirm />} /><Route path="/auth" element={<Alias to="/login" />} />
@@ -43,6 +44,6 @@ const pages = (shown: Location) => <><Routes location={shown}>
       <Route path="/admin" element={<RequireAuth><Studio /></RequireAuth>} />
     </Route>
     <Route path="*" element={<Navigate to="/home" replace />} />
-  </Routes><Guide at={shown.pathname} /></>;
+  </Routes><Guide at={shown.pathname} /></Gate>;
 
 export default function App() { return <BrowserRouter><AuthProvider><Views>{pages}</Views></AuthProvider></BrowserRouter>; }

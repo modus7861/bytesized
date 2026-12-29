@@ -1,4 +1,5 @@
 import type { SupabaseClientOptions } from "@supabase/supabase-js";
+import type { Key } from "../lease";
 import type { Base } from "../library";
 import type { Theme } from "./prefs";
 
@@ -22,8 +23,12 @@ export interface Platform {
   theme(): Theme; applyTheme(t: Theme): void;
   /** The address an email link brought the learner in on. */ arrivedOn(): string;
   /** Where an email link should lead back to. */ returnTo(path: string): string;
+  /** The safest place to keep a few small things. */ vault: { getItem(k: string): Promise<string | null>; setItem(k: string, v: string): Promise<void>; removeItem(k: string): Promise<void> };
+  /** Whether the vault is closed to everyone but this app. */ sealed: boolean;
+  /** The public keys the server signs with. */ leaseKeys: Key[];
+  /** What the device is, and signs that it or the app was changed. */ device(): { platform: string; model: string; os: string; flags: string[] };
   auth?: SupabaseClientOptions<"public">["auth"];
   /** Clears one entry of a sign-in store that is not `store`. */ forget?(key: string): Promise<void>;
 }
 /** Study material as the app has it. The web app ships all of it. The phone app has what was downloaded, and says when that changes. */
-export interface Material { base(): Base; watch(f: () => void): Off }
+export interface Material { base(): Base; watch(f: () => void): Off; /** How many exams can be opened with no connection. */ count(): number }

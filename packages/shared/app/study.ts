@@ -5,6 +5,7 @@ import { buildStudy, type Study } from "../library";
 import { stageOf, weight, WEAK, type Miscon, type Progress } from "../srs";
 import { dayOf } from "../streak";
 import type { Cert } from "../types";
+import { accessNow, countPacks } from "./access";
 import { getDays, getMisc, getPacks, getProgress, getScenarios, getTracks, getWithdrawn, onSynced, onWipe, saveTrack, syncAll } from "./bytesizedDb";
 import { loadDrafts } from "./drafts";
 import { activePath, savePath } from "./prefs";
@@ -23,6 +24,7 @@ export async function reload() {
   const mine = JSON.stringify([tracks, prog, misc, days]); if (stamp === was && mine === seen && state.ready) return; seen = mine; // several reloads run at the start, and most bring nothing new
   put({ ...study, ready: true, tracks: Object.fromEntries(tracks.map(t => [t.cert_code, readTrack(t.data)])), progress: new Map(prog.map(p => [p.scenario_id, p])), weak: misc.filter(m => weight(m) >= WEAK).sort((a, b) => weight(b) - weight(a)), days });
 }
+countPacks(() => material.count());
 let begun = false;
 function begin() { if (begun) return; begun = true; onSynced(() => void reload()); onWipe(() => void reload()); material.watch(() => { known = ""; void reload(); }); void reload().then(() => syncAll()).then(reload).catch(() => {}); }
 const watch = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
@@ -42,7 +44,7 @@ export function change(c: Cert, f: (t: Track) => Track): Track {
   const next = f(trackOf(c)); seen = ""; put({ tracks: { ...state.tracks, [c]: next } }); const save = writing.then(() => saveTrack(c, next)); writing = save.catch(() => {}); return next;
 }
 /** One path at a time. Starting another pauses the current one first, with its progress kept on the shelf. */
-export function activate(c: Cert) { const from = activePath(); if (from === c) return; if (from) change(from, pause); change(c, t => (t.paused ? resume(t) : t)); savePath(c); }
+export function activate(c: Cert) { const from = activePath(); const only = accessNow().policy.tracks; if (from === c || (only && !only.includes(c))) return; if (from) change(from, pause); change(c, t => (t.paused ? resume(t) : t)); savePath(c); }
 export function pauseActive() { const from = activePath(); if (from) change(from, pause); savePath(null); }
 
 const RANK = { due: 0, new: 1, missed: 2, learning: 3, mastered: 4 } as const;

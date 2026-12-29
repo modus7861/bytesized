@@ -33,4 +33,4 @@ test("a server row that rests on another exam is held back at run time, and an o
 test("the build stops when a file is tampered with", () => {
   const e = material.base.entries.find(x => x.vendor_track === "isc2_cc")!; const say = (x: Partial<typeof e>) => materialProblems({ ...material, base: { ...material.base, entries: material.base.entries.map(y => (y === e ? { ...e, ...x } : y)) } }).join();
   expect(say({ src: ["secplus 1.1"] })).toContain("another exam's reviewer"); const other = material.base.entries.find(x => x.vendor_track === "security_plus")!; expect(say({ is: other.is })).toContain("repeats");
-});
+}, 20_000); // reads every exam three times, which a small machine needs seconds for

@@ -6,6 +6,7 @@ import { clearUserData, discardFailed, flush, syncAll } from "@bytesized/shared/
 import { sb } from "@bytesized/shared/app/supabase";
 import { useAuth } from "@bytesized/shared/app/auth";
 import { eraseDevice, repairApp } from "../lib/reset";
+import { OVERSIGHT } from "@bytesized/shared/copy/access";
 import TelemetryChoice from "../components/TelemetryChoice";
 import ShareProgress from "../components/ShareProgress";
 import SyncPill, { useSync } from "../components/SyncPill";
@@ -47,7 +48,8 @@ export default function Account() {
   const offline = <section className="card space-y-3 p-5"><h2 className="heading">Offline</h2><p className="text-sm">Every lesson, term and question is kept on this device once the app has loaded, and so is your progress.</p></section>;
   const page = (panels: Partial<Record<SettingsTab, ReactNode>>, top?: ReactNode) => <main className="page md:max-w-5xl">{head}{top}<div id="panel" role="tabpanel" aria-labelledby={`tab-${tab}`} key={tab} className="motion-page grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">{panels[tab]}</div></main>;
   // Logged in, but the server is out of reach. Studying goes on, and so does signing out.
-  if (!user && member) return page({ account: <>{mine}{exit}</>, offline, sound: <SoundSettings />, look: <><LookSettings />{own}</>, privacy: <TelemetryChoice />, about }, <Notice tone="info" icon="offline">{ready ? "Your account could not be reached. Everything you do is saved here and joins it when you reconnect." : "Checking your account. Everything you do is saved here meanwhile."}</Notice>);
+  const oversight = <section className="card space-y-3 p-5"><h2 className="heading">What administrators can see</h2><p className="text-sm">{OVERSIGHT}</p></section>;
+  if (!user && member) return page({ account: <>{mine}{exit}</>, offline, sound: <SoundSettings />, look: <><LookSettings />{own}</>, privacy: <><TelemetryChoice />{oversight}</>, about }, <Notice tone="info" icon="offline">{ready ? "Your account could not be reached. Everything you do is saved here and joins it when you reconnect." : "Checking your account. Everything you do is saved here meanwhile."}</Notice>);
   // Guests get the same settings, with an invitation where the account would be.
   if (!user) return page({ account: <><section className="card space-y-3 p-5"><h2 className="heading">Keep your progress</h2><p>You are looking around as a guest, so anything you do lives on this device. A free account carries it to every device.</p><div className="flex flex-col gap-3 md:flex-row"><Link className="btn btn-primary action" to="/signup">Sign up</Link><Link className="btn action" to="/login" state={{ from: { pathname: "/account" } }}>Log in</Link></div></section>{mine}</>, offline, sound: <SoundSettings />, look: <><LookSettings />{own}</>, privacy: <section className="card space-y-3 p-5"><h2 className="heading">Privacy</h2><p className="text-sm">Nothing you do as a guest leaves this device. Leaderboards, cheers and shared results are choices that open with an account.</p></section>, about });
   const role = profile?.role ?? "learner";
@@ -86,7 +88,7 @@ export default function Account() {
       <dl>{row("Waiting to upload", String(sync.pending))}{row("Last sync", when(sync.lastSync))}{sync.failed ? row("Could not be saved", String(sync.failed)) : null}</dl>
       {sync.status === "error" && <p className="text-sm text-muted">The last sync did not finish. Everything is saved here and will be sent again.</p>}{!!sync.held && <p className="text-sm text-muted">Some of your work, such as activities you have not finished, is saved on this device. It joins your account after the next server update, with nothing for you to do.</p>}
       <button disabled={busy === "sync"} onClick={syncNow} className="btn action">{busy === "sync" ? "Syncing" : "Sync now"}</button>
-      {sync.failed > 0 && <button className="link text-miss" onClick={() => void discardFailed()}>Clear them</button>}</section>{offline}</>, sound: <SoundSettings />, look: <><LookSettings />{own}</>, privacy: <><CardForm tell={r => say(r.ok ? "ok" : "err", r.text)} /><TelemetryChoice /></>, about },
+      {sync.failed > 0 && <button className="link text-miss" onClick={() => void discardFailed()}>Clear them</button>}</section>{offline}</>, sound: <SoundSettings />, look: <><LookSettings />{own}</>, privacy: <><CardForm tell={r => say(r.ok ? "ok" : "err", r.text)} /><TelemetryChoice />{oversight}</>, about },
     <>{role !== "learner" && <Link className="btn action" to="/admin">Open the Content Studio</Link>}{msg && <Notice tone={msg.k === "err" ? "miss" : "ok"} alert={msg.k === "err"}>{msg.t}</Notice>}</>);
 }
 

@@ -5,8 +5,8 @@
       "mobile/src/app/(tabs)/_layout.tsx",
       "mobile/src/parts/Alias.tsx"
     ],
-    "web": "84eba59b3f3e62de",
-    "phone": "7ad3ed5f0c8359bf"
+    "web": "5b57f68da3d58e57",
+    "phone": "bb27aad39747b6b3"
   },
   "src/components/Buddy.tsx": {
     "native": [
@@ -64,6 +64,13 @@
     ],
     "web": "fc0d809116fb3a95",
     "phone": "6d6d9502ad676e72"
+  },
+  "src/components/Gate.tsx": {
+    "native": [
+      "mobile/src/parts/Gate.tsx"
+    ],
+    "web": "e2dd029eaa675bde",
+    "phone": "3f398599ac59a1f7"
   },
   "src/components/Icon.tsx": {
     "native": [
@@ -212,8 +219,8 @@
     "native": [
       "mobile/src/platform/material.ts"
     ],
-    "web": "127d9e4d08a4041f",
-    "phone": "a367b76b5a276c4f"
+    "web": "17fe353206a81690",
+    "phone": "e538c14af57eb923"
   },
   "src/data/officialPointers.ts": {
     "native": [
@@ -286,8 +293,8 @@
     "native": [
       "mobile/src/pages/Account.tsx"
     ],
-    "web": "cdeaef4c9b902a51",
-    "phone": "6b7eb35c72da3c84"
+    "web": "8087acea1395d739",
+    "phone": "a28e8e401ec59b82"
   },
   "src/pages/Almanac.tsx": {
     "native": [
@@ -337,8 +344,8 @@
     "native": [
       "mobile/src/pages/Landing.tsx"
     ],
-    "web": "096742f97cc6ddb8",
-    "phone": "a63b86589819d16e"
+    "web": "840e4a1389b0f66b",
+    "phone": "9f2eed4410089ce9"
   },
   "src/pages/Lesson.tsx": {
     "native": [
@@ -402,8 +409,8 @@
       "mobile/src/platform/index.ts",
       "mobile/src/platform/device.ts"
     ],
-    "web": "0ae08ffcbe8468bd",
-    "phone": "6ee5d0c693237e78"
+    "web": "8f0973d6175d55b9",
+    "phone": "81953e06ef9dbe5a"
   },
   "tailwind.config.js": {
     "native": [

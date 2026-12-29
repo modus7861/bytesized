@@ -53,6 +53,9 @@ const set = (p: Partial<SyncState>) => { state = { ...state, ...p }; subs.forEac
 export const onSync = (f: (s: SyncState) => void) => { subs.add(f); f(state); return () => { subs.delete(f); }; };
 /** Runs f after every sync that finished, so an open page can show what just arrived. */
 export const onSynced = (f: () => void) => { let seen = state.lastSync; return onSync(s => { if (s.lastSync !== seen) { seen = s.lastSync; f(); } }); };
+export const syncState = () => state;
+/** "all" keeps this device from talking to the account at all, and "up" only from sending. Everything waits in the outbox meanwhile. */
+let hold = (): "all" | "up" | null => null; export const holdUploads = (f: typeof hold) => { hold = f; };
 const message = (e: unknown) => (e as { message?: string })?.message ?? String(e);
 const fail = (e: unknown) => set({ status: online() ? "error" : "offline", error: message(e) });
 const now = () => new Date().toISOString();
@@ -124,6 +127,7 @@ async function drain(force: boolean) {
   if (!c.pending && !c.held) return set({ ...c, status: resting(), signedOut: false, error: undefined });
   if (!envOk) return set(c);
   if (!online()) return set({ ...c, status: "offline" });
+  if (hold()) return set({ ...c, status: resting(), error: undefined });
   const uid = await sessionUid();
   if (!uid) return set({ ...c, status: resting(), signedOut: true });
   await ensureOwner(uid);
@@ -198,7 +202,7 @@ async function adoptSeedProgress() {
 
 const newer = (remote?: string | null, local?: string | null) => !local || new Date(remote ?? 0) >= new Date(local);
 export async function pullUserData() {
-  if (!envOk || !online()) return;
+  if (!envOk || !online() || hold() === "all") return;
   const uid = await sessionUid(); if (!uid) return;
   try {
     await ensureOwner(uid); const d = await db;
@@ -237,6 +241,7 @@ async function joinTrack(cert_code: string, other: Track) {
 let last = 0; let syncing: Promise<void> | null = null;
 /** Upload first, then download, so local work is never overwritten by an older server copy. */
 export function syncAll(force = false): Promise<void> {
+  if (hold() === "all") return flush();
   if (syncing) return syncing;
   if (!force && Date.now() - last < 60_000) return Promise.resolve();
   last = Date.now();

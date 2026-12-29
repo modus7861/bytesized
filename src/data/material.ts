@@ -22,4 +22,4 @@ const QUESTIONS: ScenarioRow[] = [
 
 const base = { outlines: OFFICIAL_POINTERS, entries: ENTRIES, lessons: LESSONS, questions: QUESTIONS, place: PLACE };
 /** The web app carries all of it, so it never changes while the page is open. */
-export const material: Material = { base: () => base, watch: () => () => {} };
+export const material: Material = { base: () => base, watch: () => () => {}, count: () => 4 };

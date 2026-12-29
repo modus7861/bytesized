@@ -37,6 +37,14 @@ Development mode is much slower than a real build. Judge speed on an APK, or sta
 - Timings are written to the console in development, or in a build made with `EXPO_PUBLIC_TRACE=1`. They hold names and milliseconds only.
 - Leave Reanimated's `ANDROID_SYNCHRONOUSLY_UPDATE_UI_PROPS` off. Its documentation says a `Pressable` inside an animated view can then lose taps, and every button here is one.
 
+## Opening
+
+`parts/Launch.tsx` starts as an exact copy of the system's splash screen, then plays for 1.7 seconds while the exams load underneath. One clock on the UI thread moves everything. It ends as soon as the app is ready and the motion is over, and after 6 seconds in any case. With reduced motion it is a still picture that fades. Its background is `CANVAS`, the same as the splash screen, so there is no flash.
+
+## Remote switch and Admin Console
+
+See [access-control.md](access-control.md). `parts/Gate.tsx` covers the app while an account is held, and `/console` is the Admin Console.
+
 ## Sound and touch
 
 - The cues are recordings made from the web app's own recipes by `npm run sounds` in `mobile/`. They are compiled into the app and never downloaded.

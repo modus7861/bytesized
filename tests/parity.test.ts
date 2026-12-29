@@ -36,7 +36,7 @@ test("the phone app carries each exam whole, at the version its list names, with
 });
 test("shared code runs without a browser", () => {
   const found = files("packages/shared").filter(f => /\.tsx?$/.test(f)).flatMap(f => [...code(read(f)).matchAll(/\b(?:window|document|localStorage|sessionStorage|navigator|indexedDB|import\.meta|matchMedia|location)(?:\.[a-zA-Z]|[([])/g)].map(m => `${f}: ${m[0]}`)); expect(found).toEqual([]);
-  const web = files("packages/shared").filter(f => /\.tsx?$/.test(f)).flatMap(f => [...read(f).matchAll(/from "([^".][^"]*)"/g)].map(m => m[1])); expect([...new Set(web)].filter(n => !["react", "idb", "@supabase/supabase-js", "@bytesized/platform", "@bytesized/material"].includes(n))).toEqual([]);
+  const web = files("packages/shared").filter(f => /\.tsx?$/.test(f)).flatMap(f => [...read(f).matchAll(/from "([^".][^"]*)"/g)].map(m => m[1])); expect([...new Set(web)].filter(n => !["react", "idb", "@supabase/supabase-js", /* plain JavaScript, no browser needed */ "@noble/curves/nist.js", "@bytesized/platform", "@bytesized/material"].includes(n))).toEqual([]);
 });
 test("no secret and no private key is in the phone app or its settings", () => {
   const text = [...files("mobile/src"), "mobile/app.config.ts", "mobile/eas.json", "mobile/eas-project.json", "config/public.json"].map(f => [f, read(f)]); expect(text.filter(([, s]) => /sb_secret_[A-Za-z0-9]|service_role["']?\s*:\s*["']ey|BEGIN (RSA |EC )?PRIVATE KEY|postgres(ql)?:\/\/\w/.test(s)).map(([f]) => f)).toEqual([]);

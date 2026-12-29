@@ -46,7 +46,7 @@ export default defineConfig(({ mode, command }) => {
   return {
     // What the shared code asks of the web app. See packages/shared/app/platform.ts.
     resolve: { alias: { "@bytesized/platform": at("./src/platform.ts"), "@bytesized/material": at("./src/data/material.ts") }, dedupe: ["react", "react-dom"] },
-    define: { __ACCOUNT_REQUIRED__: JSON.stringify(process.env.ACCOUNT_REQUIRED ? process.env.ACCOUNT_REQUIRED === "1" : json("./config/public.json").accountRequired === true), __APP_VERSION__: JSON.stringify(json("./package.json").version) },
+    define: { __ACCOUNT_REQUIRED__: JSON.stringify(process.env.ACCOUNT_REQUIRED ? process.env.ACCOUNT_REQUIRED === "1" : json("./config/public.json").accountRequired === true), __LEASE_KEYS__: JSON.stringify(json("./config/public.json").leaseKeys), __APP_VERSION__: JSON.stringify(json("./package.json").version) },
     plugins: [sealedMaterial(), offlinePacks(), appLinks(), react(), VitePWA({
       registerType: "autoUpdate", includeAssets: ["icon.svg", "apple-touch-icon.png"],
       workbox: { globPatterns: ["**/*.{js,css,html,svg,png,woff2}"], cleanupOutdatedCaches: true, skipWaiting: true, clientsClaim: true, navigateFallback: "/index.html" },

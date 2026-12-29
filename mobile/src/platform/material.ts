@@ -31,7 +31,8 @@ const rebuild = () => {
   const loaded = [...state.held.values()].filter(h => packs.has(h.key)).sort((a, b) => a.at.localeCompare(b.at) || Number(!a.n) - Number(!b.n)); const m = { ...state.manifest, tracks: state.manifest.tracks.map(t => using[t.cert] ?? t) };
   base = baseFrom(m, loaded.map(h => packs.get(h.key)!)); changed.forEach(f => f());
 };
-export const material: Material = { base: () => base, watch(f) { changed.add(f); return () => { changed.delete(f); }; } };
+export const material: Material = { base: () => base, watch(f) { changed.add(f); return () => { changed.delete(f); }; }, count: () => CERTS.filter(c => heldBy(c).length).length };
+let refuse = (_c: Cert, _asked: boolean) => false; /** Lets the account's switch say no to a download. */ export const guardDownloads = (f: typeof refuse) => { refuse = f; };
 
 const db = openDB("bytesized-packs", 1, { upgrade(d) { d.createObjectStore("held", { keyPath: "key" }); d.createObjectStore("data"); d.createObjectStore("meta"); } });
 db.catch(() => {});
@@ -91,7 +92,7 @@ async function fetchPack(f: FileRef, cert: Cert, n: number, onBytes: (n: number)
  * Every file is checked before the first one is stored, and they are stored together or not at all.
  */
 export async function download(cert: Cert, levels: number[], kept = true): Promise<boolean> {
-  if (state.jobs[cert]) return false; const wanted = [...levels, ...heldBy(cert).filter(staleFor).map(h => h.n)]; if (!platform.online() && !wanted.every(n => inApp(cert, n) || (state.held.has(keyOf(cert, n)) && !staleFor(state.held.get(keyOf(cert, n))!)))) { if (kept || !heldBy(cert).length) put({ errors: { ...state.errors, [cert]: WORDS.offline } }); return false; }
+  if (state.jobs[cert] || refuse(cert, kept)) return false; const wanted = [...levels, ...heldBy(cert).filter(staleFor).map(h => h.n)]; if (!platform.online() && !wanted.every(n => inApp(cert, n) || (state.held.has(keyOf(cert, n)) && !staleFor(state.held.get(keyOf(cert, n))!)))) { if (kept || !heldBy(cert).length) put({ errors: { ...state.errors, [cert]: WORDS.offline } }); return false; }
   const stop = new AbortController(); stops.set(cert, stop); const job = (j?: Job, error?: string) => { const jobs = { ...state.jobs }, errors = { ...state.errors }; if (j) jobs[cert] = j; else delete jobs[cert]; if (error) errors[cert] = error; else delete errors[cert]; put({ jobs, errors }); };
   job({ got: 0, total: 1, what: levels });
   const run = async (retry: boolean): Promise<void> => {
@@ -120,7 +121,7 @@ async function openShipped(cert: Cert) {
 const bringing = new Map<Cert, Promise<void>>();
 /** Keeps an exam at hand without being asked. The copy inside the app comes first and needs no connection. Then the site is asked for a newer one. It counts as a temporary copy. */
 export function keepAtHand(cert: Cert): Promise<void> {
-  const now = bringing.get(cert); if (now) return now;
+  const now = bringing.get(cert); if (now) return now; if (refuse(cert, false)) return Promise.resolve();
   const missing = () => { const h = state.held.get(keyOf(cert, 0)); return !h || (!h.kept && staleFor(h)); };
   const p = (async () => { if (!heldBy(cert).length) await openShipped(cert).catch(e => { if (__DEV__) console.warn("[packs] the exam in the app did not open:", e); }); if (!state.held.has(keyOf(cert, 0))) await download(cert, [0], false); void checkForUpdates().then(() => { if (missing() && state.held.has(keyOf(cert, 0))) return download(cert, [0], false); }); })().finally(() => { bringing.delete(cert); });
   bringing.set(cert, p); return p;
@@ -150,4 +151,6 @@ export const useDownloads = () => useSyncExternalStore(watch, () => state, () =>
 export const useDownloadsWith = <T extends string | number | boolean | undefined>(pick: (s: State) => T): T => useSyncExternalStore(watch, () => pick(state), () => pick(state));
 export const downloads = () => state;
 export type Downloads = State;
+/** Takes every exam out of memory while the account is held. The files stay where they are, and loadPacks brings them back. */
+export function shelve() { if (!packs.size) return; packs.clear(); rebuild(); put({}); }
 export const closePacks = async () => (await db).close();

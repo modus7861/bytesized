@@ -1,6 +1,7 @@
 import { createContext, createElement, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { platform } from "@bytesized/platform";
 import type { Session, User } from "@supabase/supabase-js";
+import { accept, openAccess, signedIn, signedOut, willLeave } from "./access";
 import { syncAll } from "./bytesizedDb";
 import { endOnboardingSession, syncOnboarding } from "./onboarding";
 import { endPrefsSession, syncPrefs } from "./prefs";
@@ -17,6 +18,9 @@ type Known = { id: string; name: string }; const KNOWN = "bs:member";
 const recall = (): Known | null => { try { const k = JSON.parse(platform.store.getItem(KNOWN) ?? "null"); return typeof k?.id === "string" ? { id: k.id, name: String(k.name ?? "") } : null; } catch { return null; } };
 const remember = (k: Known | null) => { try { if (k) platform.store.setItem(KNOWN, JSON.stringify(k)); else platform.store.removeItem(KNOWN); } catch { /* storage blocked */ } };
 
+/** Reads whether this device may go on. The phone app waits for it before it opens any material. */
+export const readAccess = () => openAccess(recall()?.id ?? null);
+
 /** The stored session can be older than a change made on another device, so ask the server when there is one to ask. */
 async function refreshPrefs(stored: User) {
   let user = stored; if (platform.online()) try { const { data } = await sb.auth.getUser(); if (data.user?.id === stored.id) user = data.user; } catch { /* use the stored copy */ }
@@ -27,13 +31,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null); const [profile, setProfile] = useState<Profile | null>(null); const [ready, setReady] = useState(!envOk); const [known, setKnown] = useState(recall);
   const know = useCallback((k: Known | null) => { remember(k); setKnown(k); }, []);
   useEffect(() => {
-    if (!envOk) return;
+    void readAccess(); if (!envOk) return;
     let on = true;
     sb.auth.getSession().then(({ data, error }) => { if (!on) return; setSession(data.session); if (!data.session && !error && platform.online()) know(null); }).catch(() => {}).finally(() => { if (on) setReady(true); });
     const { data } = sb.auth.onAuthStateChange((event, s) => {
-      setSession(s); if (!s) { endPrefsSession(); endOnboardingSession(); } if (event === "SIGNED_OUT") know(null);
+      setSession(s); if (!s) { endPrefsSession(); endOnboardingSession(); } if (event === "SIGNED_OUT") { signedOut(); know(null); }
       if (s) { syncOnboarding(s.user); const old = recall(); if (old?.id !== s.user.id) know({ id: s.user.id, name: String(s.user.user_metadata?.display_name ?? "") }); }
-      if ((event === "SIGNED_IN" || event === "INITIAL_SESSION") && s) setTimeout(() => { void syncAll(event === "SIGNED_IN"); void refreshPrefs(s.user); }, 0); // never await Supabase calls inside this callback
+      if ((event === "SIGNED_IN" || event === "INITIAL_SESSION") && s) setTimeout(() => { void readAccess().then(() => signedIn(s)).catch(() => {}).then(() => syncAll(event === "SIGNED_IN")); void refreshPrefs(s.user); }, 0); else if (event === "TOKEN_REFRESHED" && s) setTimeout(() => { void accept(s); }, 0); // never await Supabase calls inside this callback
     });
     const back = () => { void sb.auth.getSession().then(({ data }) => { setSession(data.session); if (data.session) return refreshPrefs(data.session.user); }).catch(() => {}); };
     const off = platform.onOnline(back);
@@ -47,6 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => { refreshProfile(); }, [refreshProfile]);
   /** Signs out on this device. It also works with no signal, when the server cannot be told. */
   const leave = useCallback(async () => {
+    willLeave();
     try { await sb.auth.signOut({ scope: "local" }); } catch { /* cleared below */ }
     try { for (const k of platform.store.keys()) if (/^sb-.+-auth-token/.test(k)) platform.store.removeItem(k); } catch { /* storage blocked */ }
     if (envOk && platform.forget) { const key = `sb-${new URL(platform.supabaseUrl).hostname.split(".")[0]}-auth-token`; for (const k of [key, `${key}-code-verifier`, `${key}-user`]) await platform.forget(k).catch(() => {}); }

@@ -19,5 +19,7 @@ export const platform: Platform = {
   uuid: () => crypto.randomUUID(), buzz: kind => { navigator.vibrate?.(kind === "right" ? 12 : [10, 40, 10]); },
   theme: () => (doc?.documentElement.dataset.theme === "light" ? "light" : "dark"),
   applyTheme(t: Theme) { if (t === "light") document.documentElement.dataset.theme = "light"; else delete document.documentElement.dataset.theme; document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content = t === "light" ? "#f1f5f8" : "#10171f"; },
+  vault: { getItem: async k => localStorage.getItem(k), setItem: async (k, v) => localStorage.setItem(k, v), removeItem: async k => localStorage.removeItem(k) }, sealed: false, leaseKeys: __LEASE_KEYS__, // a browser has no store of its own, so the signature is checked again on every visit
+  device: () => ({ platform: "web", model: "", os: typeof navigator === "undefined" ? "" : /Android|iPhone|iPad|Windows|Mac OS|Linux|CrOS/.exec(navigator.userAgent)?.[0] ?? "", flags: typeof navigator !== "undefined" && navigator.webdriver ? ["emulator"] : [] }),
   arrivedOn: () => (typeof location === "undefined" ? "" : location.href), returnTo: path => location.origin + path,
 };
