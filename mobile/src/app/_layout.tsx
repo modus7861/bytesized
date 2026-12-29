@@ -20,6 +20,7 @@ import Tour from "~/parts/Tour";
 import { platform, useCalm, useOnline } from "~/platform";
 import { checkForUpdates, guardDownloads, keepAtHand, loadPacks, shelve } from "~/platform/material";
 import { mark, timed, watchStalls } from "~/platform/trace";
+import { opened } from "~/ui/rest";
 import { InkRoot, useColor, useEnv } from "~/ui/kit";
 import { startSound } from "~/ui/sound";
 import { SpeechLayer } from "~/ui/speech";
@@ -48,9 +49,11 @@ function Pages() {
     <View style={{ flex: 1 }} pointerEvents={held ? "none" : "auto"} accessibilityElementsHidden={!!held} importantForAccessibility={held ? "no-hide-descendants" : "auto"}><Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color("canvas") }, animation: calm ? "none" : "default" }}><Stack.Screen name="index" options={{ animation: "fade" }} /><Stack.Screen name="(tabs)" options={{ animation: calm ? "none" : "fade" }} /><Stack.Screen name="login" options={{ animation: "fade" }} /><Stack.Screen name="signup" options={{ animation: "fade" }} /><Stack.Screen name="play" options={{ animation: calm ? "none" : "slide_from_bottom", gestureEnabled: false }} /></Stack>{!held && <Guide />}<SpeechLayer /></View><Shelf />{held && <Gate held={held} />}</View>;
 }
 export default function Root() {
-  const [fonts, failed] = useFonts(FONTS); const [stocked, setStocked] = useState(false); const [late, setLate] = useState(false); const [over, setOver] = useState(false);
+  const [fonts, failed] = useFonts(FONTS); const [stocked, setStocked] = useState(false); const [late, setLate] = useState(false); const [build, setBuild] = useState(false); const [over, setOver] = useState(false);
   useEffect(() => { void timed("opening the packs", async () => { await readAccess().catch(() => {}); if (accessNow().view === "open") await loadPacks(); }).finally(() => setStocked(true)); const t = setTimeout(() => setLate(true), LIMIT); return () => clearTimeout(t); }, []);
-  const ready = ((fonts || !!failed) && stocked) || late; useEffect(watchStalls, []); useEffect(startSound, []); useEffect(() => { if (ready) requestAnimationFrame(() => mark("first page")); }, [ready]);
-  const shown = useCallback(() => { void SplashScreen.hideAsync().catch(() => {}); }, []); const done = useCallback(() => setOver(true), []);
-  return <GestureHandlerRootView style={{ flex: 1, backgroundColor: CANVAS }}><SafeAreaProvider><InkRoot>{ready && <AuthProvider><Pages /></AuthProvider>}{!over && <Launch ready={ready} fonts={fonts} onShown={shown} onDone={done} />}</InkRoot></SafeAreaProvider></GestureHandlerRootView>;
+  const ready = ((fonts || !!failed) && stocked) || late; useEffect(watchStalls, []); useEffect(() => (over ? startSound() : undefined), [over]); // players are made on the thread that draws, so they wait for the animation
+  useEffect(() => { if (build) requestAnimationFrame(() => mark("first page")); }, [build]);
+  const shown = useCallback(() => SplashScreen.hideAsync(), []); const start = useCallback(() => setBuild(true), []); const done = useCallback(() => { setOver(true); opened(); }, []);
+  useEffect(() => { const t = setTimeout(() => { shown().catch(() => {}); start(); done(); }, LIMIT + 3000); return () => clearTimeout(t); }, [shown, start, done]); // even if the animation never reports back
+  return <GestureHandlerRootView style={{ flex: 1, backgroundColor: CANVAS }}><SafeAreaProvider><InkRoot>{build && <AuthProvider><Pages /></AuthProvider>}{!over && <Launch ready={ready} fonts={fonts || !!failed} onShown={shown} onBuild={start} onDone={done} />}</InkRoot></SafeAreaProvider></GestureHandlerRootView>;
 }

@@ -39,7 +39,14 @@ Development mode is much slower than a real build. Judge speed on an APK, or sta
 
 ## Opening
 
-`parts/Launch.tsx` starts as an exact copy of the system's splash screen, then plays for 1.7 seconds while the exams load underneath. One clock on the UI thread moves everything. It ends as soon as the app is ready and the motion is over, and after 6 seconds in any case. With reduced motion it is a still picture that fades. Its background is `CANVAS`, the same as the splash screen, so there is no flash.
+`parts/Launch.tsx` starts as an exact copy of the system's splash screen. Movement and heavy work take turns, because building pages drops frames on a small phone whatever the animation is made with:
+
+1. All pictures are painted under the splash screen.
+2. They move for 1.3 seconds while the exams are read. If that takes longer, only a ring goes on.
+3. The pages are built behind a picture that stands still.
+4. `ui/settle.ts` waits for three frames in a row that came on time, then the picture fades. Characters on the page and the sound players start after that.
+
+It uses React Native's own `Animated` with the native driver, not Reanimated, because Reanimated commits a layout for every frame. The learner's character is two still pictures. Do not put the live `Character`, an `Svg` that changes, or a mount in step 2. With reduced motion only the fade remains. The app is shown after about 9 seconds whatever happens.
 
 ## Remote switch and Admin Console
 
