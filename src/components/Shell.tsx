@@ -1,8 +1,8 @@
 import { Suspense, useEffect, useRef } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import { useAuth } from "../lib/auth";
-import { useAvatar } from "../lib/prefs";
-import { envOk } from "../lib/env";
+import { useAuth } from "@bytesized/shared/app/auth";
+import { useAvatar } from "@bytesized/shared/app/prefs";
+import { envOk } from "@bytesized/shared/app/env";
 import Character from "./Character";
 import { play } from "../lib/sound";
 import Icon, { type IconName } from "./Icon";

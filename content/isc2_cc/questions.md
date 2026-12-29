@@ -81,7 +81,7 @@ title: Write the risk entry
 ask: Build a register entry that says who, what and by when.
 topic: risk-register
 parts: Owner: sales director ~ Risk: old till software ~ Treatment: mitigate ~ Review: March 1
-or: Risk: old till software ~ Owner: sales director ~ Treatment: mitigate ~ Review: March 1
+order: any
 extra: Owner: everyone :: If everyone owns it, nobody does. ~ Review: someday :: Without a date it is forgotten.
 why: Each entry needs one accountable owner, a chosen treatment and a review date.
 src: cc 1.2
@@ -118,6 +118,7 @@ title: The 3-2-1 rule
 ask: Build the backup rule.
 topic: 3-2-1-rule
 parts: 3 copies ~ on 2 kinds of media ~ with 1 off site
+order: any
 extra: with 1 on the same disk :: One failure would take both. ~ on 1 kind of media :: One fault could ruin every copy.
 why: Different media and a distant copy protect against different disasters.
 src: cc 2.2
@@ -127,6 +128,7 @@ title: A message that feels wrong
 ask: Build the safe response to a strange request for money.
 topic: C2.3
 parts: Do not reply ~ Call a known number ~ Report the message
+order: any
 extra: Call the number in the email :: The attacker controls that number. ~ Forward it to friends :: That spreads the lure.
 why: Verify through a channel that you already trust, then report it so others are protected.
 src: cc 2.3
@@ -142,7 +144,7 @@ src: cc 2.4
 
 ## build-containment | command | C5.3
 title: The first ten minutes
-ask: Build the opening steps for an infected laptop.
+ask: Malware is active on a laptop, and evidence is needed. Build the opening steps in order.
 topic: containment
 parts: Isolate from the network ~ Keep it powered on ~ Capture memory ~ Call the incident lead
 or: Isolate from the network ~ Keep it powered on ~ Call the incident lead ~ Capture memory
@@ -155,7 +157,8 @@ title: A complete change request
 ask: Build a change request that could be approved.
 topic: change-management
 parts: What: update the firewall ~ Risk: VPN may drop ~ Test: passed in staging ~ Backout: restore saved settings
-extra: Backout: hope for the best :: Without a way back, a failure becomes an outage. ~ Test: in production :: Staff and customers would find the faults.
+order: any
+extra: Backout: fix it if it breaks :: Without a prepared way back, a failure becomes an outage. ~ Test: in production :: Staff and customers would find the faults.
 why: Approvers need the change, the impact, proof that it was tested and a way back.
 src: cc 5.4
 
@@ -164,6 +167,7 @@ title: Agree on the test rules
 ask: Build one clear line for the rules of engagement.
 topic: C5.5
 parts: Test 10.10.5.0/24 ~ from 01:00 to 05:00 ~ without denial of service ~ and call the duty phone if anything fails
+order: any
 extra: and anything connected to it :: Connected is not the same as in scope. ~ whenever convenient :: Testing outside the agreed window is not authorized.
 why: Targets, times, limits and a contact make a test safe and legal.
 src: cc 5.5
@@ -329,7 +333,7 @@ src: cc 4.2
 
 ## response-notes | log | C5.3
 title: What went wrong here?
-ask: Mark the steps that hurt the response.
+ask: This is the log of a response to malware on a laptop. Mark the steps that hurt it.
 topic: containment
 - 09:10 Laptop disconnected from the network :: Containing first stops the spread.
 * 09:12 Laptop switched off to be safe :: Memory was lost, and evidence with it.
@@ -340,7 +344,7 @@ src: cc 5.3
 
 ## vital-signs | log | C2.4 C2.2
 title: Early warnings
-ask: Mark the numbers that warn of growing risk.
+ask: This is one month of security measures. Mark the numbers that warn of growing risk.
 topic: key-risk-indicator
 * Overdue critical patches: 12, then 25, then 41 :: The trend is climbing before anything happens.
 - Training completed: 96 percent, target 95 :: Performance is on target.
@@ -363,7 +367,7 @@ src: cc 4.1
 
 ## risk-steps | sequence | C1.2 C2.1
 title: From worry to decision
-ask: Put the steps of handling a risk in order.
+ask: A manager reports that the old till software may fail. Put the steps of handling this risk in order.
 topic: C1.2
 1. Identify it
 2. Judge its likelihood and impact
@@ -376,7 +380,7 @@ src: cc 1.2
 
 ## account-life | sequence | C3.1
 title: The life of an account
-ask: Put the stages in order.
+ask: Follow one employee's account from the first day until after they leave. Put the stages in order.
 topic: C3.1
 1. A manager requests access
 2. The account is created with the role's rights
@@ -412,7 +416,7 @@ src: cc 3.2
 
 ## cloud-move | sequence | C4.3
 title: Moving to the cloud
-ask: Put a careful move in order.
+ask: A clinic moves its booking system to a cloud provider. Put a careful move in order.
 topic: shared-responsibility-model
 1. Classify the data that will move
 2. Choose the service and deployment model

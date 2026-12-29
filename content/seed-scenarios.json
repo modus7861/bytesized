@@ -5,7 +5,7 @@
     "title": "Spot the brute force",
     "kind": "log",
     "payload": {
-      "prompt": "Highlight every line that shows a brute-force attempt.",
+      "prompt": "This is the sign-in log of a Linux server. Mark every line that belongs to a brute-force attack.",
       "lines": [
         "Dec 1 10:01 sshd: Failed password for root from 203.0.113.5",
         "Dec 1 10:01 sshd: Failed password for root from 203.0.113.5",
@@ -30,12 +30,12 @@
     "title": "Least privilege",
     "kind": "policy",
     "payload": {
-      "prompt": "A new intern needs read access to one report folder. Pick the policy.",
+      "prompt": "An intern has to read the reports in one shared folder and do nothing else. Which access do you grant?",
       "options": [
-        "Add to Domain Admins",
-        "Read-only on that folder",
-        "Share the admin password",
-        "Full control on file server"
+        "Membership of Domain Admins",
+        "Read-only rights on that folder",
+        "The shared admin password",
+        "Full control of the file server"
       ],
       "answer": 1,
       "misconception_tag": "least-privilege",
@@ -51,7 +51,7 @@
     "title": "Server room at 2 a.m.",
     "kind": "log",
     "payload": {
-      "prompt": "Highlight the badge events that suggest tailgating or misuse.",
+      "prompt": "The office opens at 8:30. Mark the badge events that suggest tailgating or misuse.",
       "lines": [
         "08:58 DOOR-A badge 4411 (J. Reyes) GRANTED",
         "09:01 DOOR-A badge 4411 (J. Reyes) GRANTED",
@@ -99,7 +99,7 @@
     "title": "Customer data in a public bucket",
     "kind": "policy",
     "payload": {
-      "prompt": "A storage bucket holding customer records is publicly readable. Which security property failed?",
+      "prompt": "Strangers could read a storage bucket that holds customer records. Nothing was changed or lost. Which security property failed?",
       "options": [
         "Availability",
         "Confidentiality",
@@ -155,12 +155,12 @@
     "title": "Stop credential stuffing",
     "kind": "policy",
     "payload": {
-      "prompt": "Which control best reduces credential-stuffing risk?",
+      "prompt": "Attackers try passwords stolen from another site on your login page, and some of them work. Which control stops them best?",
       "options": [
-        "Longer banner text",
-        "MFA",
-        "Disable logging",
-        "Rotate DNS"
+        "A warning banner on the login page",
+        "A second factor at sign-in",
+        "Turning off the sign-in logs",
+        "Changing the site's DNS records"
       ],
       "answer": 1,
       "misconception_tag": "authn-controls",
@@ -250,7 +250,7 @@
     "title": "Find the beacon",
     "kind": "log",
     "payload": {
-      "prompt": "Highlight proxy lines that look like C2 beaconing.",
+      "prompt": "One laptop made these proxy requests. Mark the lines that look like beaconing to a command and control server.",
       "lines": [
         "10:00:00 GET cdn.example.com/app.js 200",
         "10:05:00 POST 198.51.100.9/up 200 64B",
@@ -275,7 +275,7 @@
     "title": "Triage with grep",
     "kind": "command",
     "payload": {
-      "prompt": "Count failed SSH logins in auth.log.",
+      "prompt": "Count the lines in auth.log that record a failed SSH password.",
       "tokens": [
         "grep",
         "-c",
@@ -303,7 +303,7 @@
     "title": "Login success after failures",
     "kind": "log",
     "payload": {
-      "prompt": "Highlight the lines showing the account was likely compromised.",
+      "prompt": "Mark the lines that show the svc-backup account was taken over, not only attacked.",
       "lines": [
         "Failed password for svc-backup from 198.51.100.23",
         "Failed password for svc-backup from 198.51.100.23",
@@ -431,12 +431,12 @@
     "title": "Rules of engagement",
     "kind": "policy",
     "payload": {
-      "prompt": "You find an out-of-scope host. What do you do?",
+      "prompt": "The signed scope covers 10.10.5.0/24. You notice an open file share on 10.10.7.2, which is not in it. What do you do?",
       "options": [
         "Test it anyway",
         "Stop and notify the client",
-        "Delete logs",
-        "Pivot quietly"
+        "Delete the logs that show the visit",
+        "Use it quietly to reach other systems"
       ],
       "answer": 1,
       "misconception_tag": "scope-roe",

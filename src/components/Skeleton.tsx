@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { LEG } from "../../shared/campaign";
-import { useAvatar, useDances } from "../lib/prefs";
+import { LEG } from "@bytesized/shared/campaign";
+import { useAvatar, useDances } from "@bytesized/shared/app/prefs";
 import Character from "./Character";
 const Bar = ({ c }: { c: string }) => <div className={`skeleton ${c}`} />;
 const LONG = 3500; let turn = 0;

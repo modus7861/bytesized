@@ -14,7 +14,7 @@ src: secplus 1.2
 
 ## Availability | concept | S1.2
 is: Systems and data are there when authorized people need them.
-seen: A clinic cannot open patient records because the server room lost power.
+seen: Doctors cannot open patient records for three hours because the server room lost power.
 myth: Availability is only an operations concern, not a security one.
 truth: It is one third of the CIA triad. Denial of service and ransomware both attack it.
 src: secplus 1.2
@@ -49,7 +49,7 @@ src: secplus 1.2
 
 ## Privacy | concept | S5.4
 is: A person's right to control how information about them is collected and used.
-seen: A customer asks a shop to delete the birthday and address it holds about them.
+seen: A shopper chooses which personal details a store may keep and what it may use them for.
 myth: Privacy and confidentiality are the same thing.
 truth: Confidentiality keeps data secret. Privacy is also about whether it should be collected or used at all.
 src: secplus 5.4
@@ -63,14 +63,14 @@ src: secplus 5.2
 
 ## Vulnerability | concept | S2.3
 is: Being open to attack or harm because of a weakness.
-seen: A virtual machine lets a guest escape to its host.
+seen: A web server still runs a version with a known weakness, although nobody has attacked it yet.
 myth: Only software has them.
 truth: Hardware, settings, supply chains and people can be weak points as well.
 src: secplus 2.3
 
 ## Risk mitigation | process | S5.2
 is: Addressing a risk by making it less serious.
-seen: A company adds a filter and backups so that an attack would hurt less.
+seen: A company adds a mail filter and daily backups, so an attack would be less likely and would hurt less.
 myth: It means the risk is gone.
 truth: Some risk always remains, and someone must accept it.
 src: secplus 5.2
@@ -98,7 +98,7 @@ src: secplus 5.2
 
 ## Policy | concept | S5.1
 is: A formal statement of the requirements and rules that must be met.
-seen: One document says that remote access must be approved.
+seen: Management signs a short statement: all remote access must be approved. It does not say how to set it up.
 myth: It explains each step to take.
 truth: Steps belong in procedures. This says what is required.
 up: NIST CSF 2.0: Govern
@@ -129,14 +129,14 @@ src: secplus 5.4
 
 ## Technical control | control | S1.1
 is: Protection carried out by hardware or software.
-seen: A firewall drops traffic to a port nobody should reach.
+seen: A review lists encryption, access lists and antivirus in one group, apart from guards and paperwork.
 myth: A written password policy is a technical control.
 truth: The document is administrative. The system setting that enforces it is technical.
 src: secplus 1.1
 
 ## Administrative control | control | S1.1
 is: A managerial safeguard, such as policy, risk assessment or oversight.
-seen: A manager reviews the risk assessment before a project may start.
+seen: Management requires a signed risk assessment before any project may start.
 myth: Managerial and operational controls are the same.
 truth: Managerial ones direct and oversee. Operational ones are carried out by people each day.
 src: secplus 1.1
@@ -238,7 +238,7 @@ src: secplus 5.1
 
 ## Compliance | concept | S5.4
 is: Meeting the laws, contracts and standards that apply to you.
-seen: A shop fills in a yearly questionnaire to keep the right to take card payments.
+seen: A shop shows an outside body that it meets every rule it agreed to when it began to take card payments.
 myth: A compliant organization is a secure one.
 truth: Compliance shows that set requirements were met. Attackers are not limited to that list.
 up: NIST CSF 2.0: Govern
@@ -255,7 +255,7 @@ src: secplus 5.1
 
 ## Disaster recovery plan | process | S3.4 S5.1
 is: The documented process for restoring IT resources after a significant disruption.
-seen: A checklist names which servers come back first.
+seen: After the data center is lost, engineers follow a document that says which servers to rebuild first and from which copies.
 near: Business continuity plan
 myth: Backups are a plan.
 truth: Backups are one ingredient. The plan says who restores what, and in what order.
@@ -436,7 +436,7 @@ src: secplus 4.6
 
 ## Access review | process | S5.5
 is: Checking that the rights people were assigned still match their duties.
-seen: An audit finds a former intern who can still approve payments.
+seen: Each quarter, managers compare everyone's rights with their duties and remove those of a former intern.
 myth: It is only needed when someone leaves.
 truth: Rights also pile up when people change roles.
 up: NIST CSF 2.0: Protect
@@ -470,7 +470,7 @@ src: secplus 1.2
 
 ## Multifactor authentication | control | S4.6 S2.5
 is: Using more than one type of credential to sign in.
-seen: A bank asks for a password and then a fingerprint.
+seen: A stolen password is not enough, because the bank also asks for a fingerprint.
 myth: Two passwords count.
 truth: They are the same type. The factors must differ.
 up: NIST CSF 2.0: Protect
@@ -504,7 +504,7 @@ src: secplus 4.6
 
 ## VPN | control | S3.2
 is: A technology that lets authorized users reach a private network over an untrusted one.
-seen: A salesperson opens the internal price list from a hotel.
+seen: A salesperson opens the internal price list from a hotel through an encrypted tunnel.
 myth: Full and split tunnels work the same way.
 truth: A full tunnel sends all traffic through. A split tunnel sends only company traffic.
 src: secplus 3.2
@@ -520,7 +520,7 @@ src: secplus 3.2
 
 ## WPA3 | protocol | S4.1
 is: Wi-Fi protection that uses SAE during the handshake and encrypts each user's data separately.
-seen: Guests on one network cannot read each other's traffic.
+seen: Two guests share one café network, yet neither can read the other's wireless traffic.
 myth: It makes a weak password safe.
 truth: It resists offline guessing, but a strong password still matters.
 src: secplus 4.1
@@ -570,7 +570,7 @@ src: secplus 3.1
 
 ## Internet of Things | concept | S3.1
 is: Everyday devices with network connections, often with weak or fixed settings.
-seen: A thermostat ships with the password "admin" and never gets updates.
+seen: A smart TV, a thermostat and a door lock join the office Wi-Fi, each with settings that cannot be changed.
 near: Industrial control system
 myth: Small smart devices are not worth attacking.
 truth: They can be a foothold into the network or part of a botnet.
@@ -643,7 +643,7 @@ src: secplus 4.2
 
 ## Data at rest | concept | S3.3
 is: Data sitting in storage, such as on a disk or in a database.
-seen: A stolen laptop gives up nothing because its drive is encrypted.
+seen: A customer table sits in a database overnight, waiting to be used.
 near: Data in transit
 myth: TLS protects data stored on a server's disk.
 truth: TLS protects data while it moves. Storage needs its own encryption.
@@ -702,14 +702,14 @@ src: secplus 1.4
 
 ## Certificate authority | concept | S1.4
 is: A trusted party that issues certificates linking a public key to an identity.
-seen: A browser warns you because nobody it trusts vouches for the site's key.
+seen: A company proves that it owns its domain, and a trusted outside party then vouches for its public key.
 myth: A padlock in the browser means the site is honest.
 truth: It means the connection is encrypted to that domain. A scam site can have one too.
 src: secplus 1.4
 
 ## High availability | concept | S3.4
 is: Design that keeps a service running when a part fails.
-seen: One of two servers dies and customers notice nothing.
+seen: When one of two servers dies, the other takes over within seconds and the service stays up.
 near: RTO
 myth: High availability replaces backups.
 truth: Copies kept in step also copy mistakes and ransomware. You still need backups.
@@ -811,7 +811,7 @@ src: secplus 2.2
 
 ## Smishing | attack | S2.2
 is: A form of phishing that uses text messages.
-seen: A message says your account is locked and gives a link.
+seen: A text on your phone says that your bank account is locked and gives a link.
 near: Phishing; Vishing
 myth: Text messages are safer than email.
 truth: They have fewer filters, and short links hide where they lead.
@@ -960,7 +960,7 @@ src: secplus 2.5
 
 ## SIEM | tool | S4.4
 is: A product that brings security events together with real-time monitoring and management.
-seen: One screen shows events from firewalls, servers and sensors.
+seen: One system collects events from firewalls, servers and sensors, links them and raises an alert in real time.
 near: EDR; SOAR
 myth: It works well right out of the box.
 truth: Its rules need tuning, or real alerts are lost in noise.
@@ -1174,7 +1174,7 @@ src: secplus 4.8
 
 ## Tabletop exercise | process | S4.8
 is: A discussion that walks a team through an incident scenario.
-seen: A facilitator adds a surprise: the backup is damaged as well.
+seen: Managers talk through an attack around a table, and the facilitator adds a surprise: the backup is damaged too.
 myth: It tests whether systems really fail over.
 truth: It tests the plan and the people. A failover test checks systems.
 up: NIST CSF 2.0: Respond
@@ -1191,7 +1191,7 @@ src: secplus 4.8
 
 ## Eradication | process | S4.8
 is: Removing the cause of an incident.
-seen: Every account the intruder made is deleted.
+seen: After the damage is contained, the team deletes every account and file that the intruder left behind.
 near: Containment; Recovery
 myth: Rebooting clears an infection.
 truth: Many threats survive a reboot. Remove the cause and check.
@@ -1200,7 +1200,7 @@ src: secplus 4.8
 
 ## Recovery | process | S4.8
 is: Restoring systems and data to normal operation.
-seen: The order system returns from a clean copy and is tested before opening.
+seen: After the malware is gone, the order system is rebuilt from a clean copy and tested before it reopens.
 near: Containment; Eradication; Disaster recovery plan
 myth: It starts as soon as the attack is noticed.
 truth: Contain and remove first, or the attacker comes back with the system.
@@ -1303,7 +1303,7 @@ src: secplus 2.2
 
 ## Authentication factor | concept | S4.6
 is: One kind of proof of identity: something you know, have or are.
-seen: A login asks for a PIN and then a fingerprint.
+seen: A PIN is something you know, and a fingerprint is something you are.
 near: Multifactor authentication
 myth: A password plus a PIN is two of them.
 truth: Both are things you know, so they count once.
@@ -1311,7 +1311,7 @@ src: secplus 4.6
 
 ## Threat | concept | S5.2
 is: A possible danger that could compromise an asset.
-seen: A former employee still knows the alarm code.
+seen: A former employee who left in anger still knows the alarm code.
 near: Vulnerability; Risk
 myth: It is the same as a vulnerability.
 truth: A threat takes advantage of a vulnerability. One is the danger, the other the weak spot.
@@ -1319,7 +1319,7 @@ src: secplus 5.2
 
 ## Exploit | concept | S2.3
 is: A way to use a flaw to attack a program or system.
-seen: Code slips in between the moment a file is checked and the moment it is used.
+seen: A short program uses a known flaw in a mail server to open a command line on it.
 near: Vulnerability
 myth: A flaw is harmless until its exploit is published.
 truth: Attackers may already have a private one.
@@ -1378,7 +1378,7 @@ src: secplus 5.2
 
 ## Guideline | concept | S5.1
 is: General guidance that is voluntary and supports the mandatory documents.
-seen: A note suggests how to choose a safe seat on a train.
+seen: A note suggests, but does not require, sitting with your back to a wall when you work on a train.
 near: Standard; Policy
 myth: Ignoring one is a violation.
 truth: It is voluntary. Policies, standards and procedures are not.
@@ -1396,7 +1396,7 @@ src: secplus 5.1
 
 ## GDPR | framework | S5.4
 is: A regulation that includes a person's right to have their data erased.
-seen: A former customer asks an online shop to delete their history.
+seen: A shop in Manila sells to people in France, so a European law lets those customers have their data erased.
 near: Regulation
 myth: Data must be erased whenever someone asks.
 truth: Some records must be kept, for example for tax law.
@@ -1559,7 +1559,7 @@ src: secplus 2.2
 
 ## SAML | protocol | S4.6
 is: A standard for exchanging sign-in and access data between secure web domains.
-seen: A company portal opens a travel site without asking for another password.
+seen: A company portal sends a travel site a signed statement in XML that says who the user is.
 near: OpenID Connect; OAuth; Federation; Single sign-on
 myth: It is a kind of encryption.
 truth: It is a format for statements about a user, written in XML.
@@ -1575,7 +1575,7 @@ src: secplus 4.6
 
 ## OpenID Connect | protocol | S4.6
 is: An identity standard that lets systems from different vendors work together.
-seen: A learning site offers a sign-in button from a large email provider.
+seen: A learning site lets people sign in with their email provider and receives a token that says who they are.
 near: OAuth; SAML; Single sign-on
 myth: It is the same as OAuth.
 truth: OAuth grants access. This one adds who the user is.
@@ -1652,7 +1652,7 @@ src: secplus 4.6
 
 ## IPsec | protocol | S3.2 S1.4
 is: A protocol suite that secures IP packets in transit, often for a VPN.
-seen: Two offices exchange data as if they shared a private cable.
+seen: Two office routers encrypt and check every packet they exchange, whatever program sent it.
 near: VPN; TLS
 myth: It works only for web traffic.
 truth: It works at the network layer, so it covers any traffic.
@@ -1686,7 +1686,7 @@ src: secplus 3.2
 
 ## Proxy server | control | S3.2
 is: Makes web requests on behalf of users so they can be filtered and logged.
-seen: Staff browsing leaves the office through one server that blocks gambling sites.
+seen: Staff browsers never contact websites themselves. One server fetches each page for them and logs the request.
 near: Reverse proxy; Web filter
 myth: It protects your public website.
 truth: That is a reverse proxy, which sits in front of servers.
@@ -1695,7 +1695,7 @@ src: secplus 3.2
 
 ## Reverse proxy | control | S3.2
 is: Routes requests from an external network to the correct internal server.
-seen: One entry point shares visitors among three hidden servers.
+seen: Outside visitors only ever see one address. A server there passes each request to the right hidden web server.
 near: Proxy server; Load balancer; Web application firewall
 myth: It serves the staff inside.
 truth: That is a forward proxy. This one fronts your servers.
@@ -1704,7 +1704,7 @@ src: secplus 3.2
 
 ## Load balancer | control | S3.2 S3.4
 is: Spreads work across several servers.
-seen: One of three web servers dies and shoppers notice nothing.
+seen: A device in front of three web servers sends each new visitor to the least busy one.
 near: Reverse proxy; High availability
 myth: It is only about speed.
 truth: It also keeps a service up when one server fails.
@@ -1884,7 +1884,7 @@ src: secplus 3.1
 
 ## CASB | control | S3.2
 is: A service that enforces policy on cloud use, often delivered as part of SASE.
-seen: A report lists forty cloud apps that nobody approved.
+seen: A service between staff and their cloud apps stops an upload of client files to a personal account.
 near: Data loss prevention; SASE
 myth: It protects the office network.
 truth: It watches the use of cloud services, wherever the user is.
@@ -1927,7 +1927,7 @@ src: secplus 4.5
 
 ## Data in use | concept | S3.3
 is: Data being processed in memory.
-seen: A decrypted card number sits in memory while a payment is approved.
+seen: A card number sits decrypted in memory for the second in which the payment is approved.
 near: Data at rest; Data in transit
 myth: Disk encryption covers it.
 truth: It is decrypted while it is being worked on, which makes it the hardest state to protect.
@@ -1950,7 +1950,7 @@ src: secplus 3.3
 
 ## Intellectual property | concept | S3.3
 is: Creations of the mind that someone owns, such as designs, code and brands.
-seen: A rival copies a company's app artwork.
+seen: A company goes to court because a rival copied its app's artwork and code.
 near: Trade secret
 myth: It only means patents.
 truth: It also covers copyright, trademarks and trade secrets.
@@ -1973,7 +1973,7 @@ src: secplus 1.4
 
 ## Trusted Platform Module | tool | S1.4
 is: A chip in a computer that stores keys and checks startup.
-seen: A stolen drive will not unlock in another laptop.
+seen: A chip on the motherboard holds the disk's key, so a stolen drive will not unlock in another laptop.
 near: Hardware security module; Secure enclave
 myth: It is a removable device for data centers.
 truth: It is built into one machine. The shared appliance is an HSM.
@@ -2061,7 +2061,7 @@ src: secplus 1.4
 
 ## Full-disk encryption | control | S1.4 S2.5
 is: Encrypts everything on a drive.
-seen: A laptop left in a taxi shows nothing without its unlock key.
+seen: Everything on a laptop, including the operating system, stays unreadable until its owner unlocks it at startup.
 near: Data at rest
 myth: It protects files you email.
 truth: It protects the device when it is off or locked, not files that leave it.
@@ -2155,7 +2155,7 @@ src: secplus 1.2
 
 ## Dependency | concept | S1.3
 is: Something another system needs in order to work.
-seen: Updating the login service breaks three apps that rely on it.
+seen: Updating the login service would break three apps, because they cannot run without it.
 near: Impact analysis
 myth: Only code libraries count.
 truth: Services, networks and suppliers count too.
@@ -2265,14 +2265,14 @@ src: secplus 2.3
 
 ## Firmware | concept | S2.3 S3.1
 is: The software built into a device that starts its hardware.
-seen: A router keeps a known hole because its maker stopped releasing updates.
+seen: A router keeps a known hole in its built-in code, because only its maker can write the fix.
 myth: A factory reset fixes flaws in it.
 truth: Only an update from the maker does.
 src: secplus 2.3
 
 ## Resource reuse | concept | S2.3
 is: Leftover data in memory or storage handed to the next user.
-seen: A new virtual disk still holds pieces of another customer's files.
+seen: A customer rents a new virtual disk and finds pieces of another customer's files on it.
 myth: Deleted means gone.
 truth: It must be cleared before it is reassigned.
 src: secplus 2.3
@@ -2463,14 +2463,14 @@ src: secplus 2.5
 
 ## Heat map | tool | S4.1
 is: A picture of Wi-Fi signal strength across a floor.
-seen: A colored floor plan shows strong signal in the parking lot.
+seen: A colored floor plan shows that the Wi-Fi signal is strong in the parking lot.
 myth: It shows where people stand.
 truth: It shows signal, including where it leaks outside.
 src: secplus 4.1
 
 ## BYOD | concept | S4.1
 is: Staff use their own devices for work.
-seen: A nurse checks the schedule on a personal phone.
+seen: A nurse checks the work schedule on a phone they bought with their own money.
 near: COPE; CYOD
 myth: The company can wipe the whole phone at will.
 truth: Personal data is on it, so work data is usually kept in a separate container.
@@ -2478,7 +2478,7 @@ src: secplus 4.1
 
 ## COPE | concept | S4.1
 is: The company owns the device and allows personal use.
-seen: A work phone may also hold family photos.
+seen: The company buys and manages the phone, but staff may keep family photos on it.
 near: BYOD; CYOD
 myth: Personal use means the employee owns it.
 truth: The company owns and controls it.
@@ -2678,7 +2678,7 @@ src: secplus 4.7
 
 ## Ticketing | process | S4.7
 is: Recording an incident, alert or request that needs action.
-seen: An alert creates a numbered case for the night team.
+seen: Each alert becomes a numbered case with an owner, so the night team can see what is still open.
 myth: It is only for the help desk.
 truth: Security teams use it to track who does what and when.
 src: secplus 4.7
@@ -2803,21 +2803,21 @@ src: secplus 5.5
 
 ## Situational awareness | concept | S5.6
 is: Noticing what does not fit around you.
-seen: Someone spots a stranger without a badge near the copy room.
+seen: An employee notices a stranger without a badge near the copy room and tells security.
 myth: It is only for guards.
 truth: Everyone in the building can notice.
 src: secplus 5.6
 
 ## Operational security | concept | S5.6
 is: Protects small details that an attacker could piece together.
-seen: A photo on social media shows a badge and a whiteboard.
+seen: Staff check the background of a photo before posting it, so no badge or whiteboard gives details away.
 myth: Only secret documents matter.
 truth: Harmless details add up.
 src: secplus 5.6
 
 ## Indicator of attack | concept | S2.4
 is: An observation that points to malicious activity under way.
-seen: An account is locked out again and again within minutes.
+seen: Analysts see an account locked out again and again within minutes and treat it as an attempt under way.
 myth: It is the same as an indicator of compromise.
 truth: Compromise leaves evidence afterward. This shows an attack in progress.
 up: NIST CSF 2.0: Detect
@@ -2859,7 +2859,7 @@ src: secplus 4.5
 
 ## Playbook | process | S5.1
 is: The response plan for one kind of incident.
-seen: The phishing plan says who to call and what to block.
+seen: For one kind of incident, phishing, a page says who to call, what to block and in which order.
 near: Incident response plan
 myth: It is the same as a runbook.
 truth: A runbook gives detailed steps for one task inside the plan.
@@ -2877,14 +2877,14 @@ src: secplus 4.1
 
 ## Nessus | tool | S4.4
 is: A tool that scans systems for vulnerabilities.
-seen: An admin runs a check on the new server before it goes live.
+seen: An admin points this scanner at a new server and gets a list of its known weaknesses by severity.
 myth: It fixes what it finds.
 truth: It reports. Patching and settings are up to the team.
 src: secplus 4.4
 
 ## Dictionary attack | attack | S2.4
 is: Tries words from a list of likely passwords.
-seen: A tool finds Summer2026 in the first minute.
+seen: A cracking tool works through a list of common words and finds Summer2026 in the first minute.
 near: Brute force; Password spraying
 myth: It tries every combination.
 truth: That is brute force. This one uses a list.

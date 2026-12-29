@@ -1,23 +1,19 @@
-import type { Campaign } from "../../shared/campaign";
-import type { Library } from "../../shared/compose";
-import type { Pointers } from "../../shared/pointers";
-import { refOf } from "../../shared/study";
-import { label } from "../../shared/text";
-import { KIND } from "../data/tracks";
+import { PASS, type Campaign } from "@bytesized/shared/campaign";
+import type { Library } from "@bytesized/shared/compose";
+import type { Pointers } from "@bytesized/shared/pointers";
+import { contents } from "@bytesized/shared/library";
+import { refOf } from "@bytesized/shared/study";
+import { label } from "@bytesized/shared/text";
+import { KIND } from "@bytesized/shared/copy/tracks";
 import Icon from "./Icon";
 
-/** What a campaign holds today, counted from the material itself. */
-export function contents(lib: Library, k: Campaign) {
-  const refs = new Set(k.levels.map(l => l.ref)); const on = (at?: string[]) => !!at?.some(a => refs.has(a)); const terms = lib.entries.filter(e => on(e.at));
-  return { terms: terms.length, lessons: lib.lessons.filter(l => on(l.at)).length, questions: lib.questions.filter(q => q.cert_code === k.cert).length, checked: terms.filter(e => lib.reviewed.has(e.id)).length + lib.questions.filter(q => q.cert_code === k.cert && q.reviewed_by).length };
-}
 /** Everything about one exam: scope, format, pointers, and the campaign built on them. */
 export default function PathDetail({ p, k, lib }: { p: Pointers; k: Campaign; lib: Library }) {
   const n = contents(lib, k); const fact = (k: string, v: string) => <div className="py-2 sm:flex sm:gap-4"><dt className="shrink-0 font-bold sm:w-32">{k}</dt><dd>{v}</dd></div>;
   return <div className="space-y-8"><p className="max-w-prose text-lg">{p.scope}</p>
     {p.notice && <p className="notice s-due"><Icon name="flag" className="mt-0.5 size-5" /><span><b>Before you book: </b>{p.notice}</span></p>}
     <section aria-labelledby="camp" className="space-y-3"><h3 id="camp" className="heading">The campaign</h3><ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">{([[k.total, "levels"], [k.total / 5, "Checkpoints"], [n.lessons, "lessons"], [n.terms, "Almanac terms"]] as const).map(([v, l]) => <li key={l} className="card p-3"><b className="block font-display text-3xl">{v}</b><span className="text-sm text-muted">{l}</span></li>)}</ul>
-      <p className="max-w-prose">Each practice level asks 8 questions, one in each format, and each Checkpoint asks 10. They draw on {n.questions} questions written one by one, and on many more built from the lessons and the Almanac, so a replay is rarely the same twice.</p>
+      <p className="max-w-prose">Each practice level asks 8 questions, one in each format, and {PASS.level}% passes. Each Checkpoint asks 12, and {PASS.checkpoint}% passes. They draw on {n.questions} questions written one by one, and on many more built from the lessons and the Almanac, so a replay is rarely the same twice.</p>
       <p className="notice s-info"><Icon name="flag" className="mt-0.5 size-5" /><span>{n.checked ? `${n.checked} of ${n.terms + n.questions} items have been checked by a human reviewer. The rest are drafts.` : "This material is a first draft. No human reviewer has signed it off yet, so check anything important against the official outline."}</span></p></section>
     <section aria-labelledby="exam" className="space-y-2"><h3 id="exam" className="heading">The exam</h3><dl className="divide-y divide-line">{fact("Exam", `${p.exam}. ${p.version}.`)}{fact("Questions", p.questions)}{fact("Length", p.length)}{fact("To pass", p.passing)}{fact("Experience", p.experience)}{fact("Pace", p.cadence)}</dl></section>
     <section aria-labelledby="fmt" className="space-y-2"><h3 id="fmt" className="heading">Question formats</h3><div className="grid gap-4 sm:grid-cols-2"><div><h4 className="font-bold">On the exam</h4><ul className="ml-5 list-disc">{p.formats.map(f => <li key={f}>{f}</li>)}</ul></div>

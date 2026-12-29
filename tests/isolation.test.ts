@@ -1,13 +1,13 @@
 import { expect, test } from "vitest";
 import { materialProblems } from "../scripts/material";
-import { backed, checkpointQuestions, levelQuestions, recallQuestions, retentionQuestions } from "../shared/compose";
-import { buildStudy, overlaps } from "../shared/library";
-import { parseAlmanac, parseLessons, parseQuestions } from "../shared/study";
-import type { ScenarioRow } from "../shared/types";
-import { breaches, CERTS, reviewerOf, REVIEWERS, TRACK_OF } from "../shared/vendor";
+import { backed, checkpointQuestions, levelQuestions, recallQuestions, retentionQuestions } from "../packages/shared/compose";
+import { buildStudy, overlaps } from "../packages/shared/library";
+import { parseAlmanac, parseLessons, parseQuestions } from "../packages/shared/study";
+import type { ScenarioRow } from "../packages/shared/types";
+import { breaches, CERTS, reviewerOf, REVIEWERS, TRACK_OF } from "../packages/shared/vendor";
 import { base, campaigns, libs, material, study } from "./lib";
 
-test("the build check finds nothing to refuse", () => { expect(materialProblems(material)).toEqual([]); expect(study.quarantine).toEqual([]); expect(overlaps(libs)).toEqual([]); });
+test("the build check finds nothing to refuse", () => { expect(materialProblems(material)).toEqual([]); expect(study.quarantine).toEqual([]); expect(overlaps(libs)).toEqual([]); }, 20_000);
 test.each(CERTS)("%s: every item has one exam tag, one reviewer and sources of that exam only", c => {
   const t = TRACK_OF[c]; const lib = libs[c];
   for (const x of [...lib.entries, ...lib.lessons, ...lib.questions.map(q => ({ id: q.slug, ...q.payload }))]) { expect(x.vendor_track, x.id).toBe(t); expect(REVIEWERS[x.reviewer_source_id!].track, x.id).toBe(t); expect(x.src!.length, x.id).toBeGreaterThan(0); for (const s of x.src!) expect(REVIEWERS[reviewerOf(s)!].track, `${x.id} ${s}`).toBe(t); }
@@ -33,4 +33,4 @@ test("a server row that rests on another exam is held back at run time, and an o
 test("the build stops when a file is tampered with", () => {
   const e = material.base.entries.find(x => x.vendor_track === "isc2_cc")!; const say = (x: Partial<typeof e>) => materialProblems({ ...material, base: { ...material.base, entries: material.base.entries.map(y => (y === e ? { ...e, ...x } : y)) } }).join();
   expect(say({ src: ["secplus 1.1"] })).toContain("another exam's reviewer"); const other = material.base.entries.find(x => x.vendor_track === "security_plus")!; expect(say({ is: other.is })).toContain("repeats");
-});
+}, 20_000); // reads every exam three times, which a small machine needs seconds for

@@ -1,4 +1,4 @@
-import { between, gap, lit, place, scrollFor, sheets, type Box } from "./spot";
+import { between, gap, lit, place, scrollFor, sheets, type Box } from "@bytesized/shared/spot";
 
 /**
  * Moves the tour's light, its ring and its card. One animation frame loop does everything: it reads the layout once, at the top of a frame,

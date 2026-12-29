@@ -1,18 +1,18 @@
 ## rank-vulns | policy | Y2.3 Y2.2
 title: Which one first?
-ask: You can fix one of these today. Which should it be?
+ask: You can fix one finding today. Weigh severity, exposure and active attacks. Which comes first?
 topic: Y2.3
 * CVSS 7.8 on the internet-facing VPN, exploited this week :: Exposed, active and important.
 - CVSS 9.8 on an isolated lab machine :: Severe, but nobody can easily reach it.
 - CVSS 9.1 on a server that is switched off :: No exposure while it is off.
-- CVSS 5.0 on the staff canteen screen :: Low severity and low value.
+- CVSS 7.9 on a test server with no real data and no known exploit :: The score is higher, but there is little to lose and nobody attacks it.
 why: Severity is only part of risk. Exposure and active exploitation raise the priority.
 refs: NIST SP 800-40; CISA Known Exploited Vulnerabilities
 src: cysa 2.3
 
 ## exec-report | policy | Y4.1 Y4.2
 title: One minute with the CEO
-ask: Which sentences belong in an executive summary? Pick every correct one.
+ask: You have one page for the CEO after a scan of the payment system. Which sentences belong in it? Pick every correct one.
 topic: Y4.1
 * An outsider could have changed customer payments :: Business impact in plain words.
 - The payload used a UNION SELECT with four columns :: Technical detail for the findings section.
@@ -51,7 +51,7 @@ title: Record one host's DNS
 ask: Capture DNS traffic for 10.0.2.31 on eth0 and save it to dns.pcap.
 topic: Y1.3
 parts: tcpdump ~ -i eth0 ~ -w dns.pcap ~ host 10.0.2.31 and port 53
-or: tcpdump ~ -w dns.pcap ~ -i eth0 ~ host 10.0.2.31 and port 53
+order: rest
 extra: -r dns.pcap :: It reads a file instead of recording. ~ port 80 :: DNS uses port 53.
 why: -i picks the interface and -w writes a file. -r would read one instead.
 refs: tcpdump manual
@@ -87,18 +87,20 @@ src: cysa 2.4
 
 ## build-hunt | command | Y1.4 Y1.2 Y3.1
 title: Write a hunt hypothesis
-ask: Build an idea that can be tested.
+ask: Build a hunt hypothesis that the logs can prove or disprove.
 topic: hunt-hypothesis
 parts: If an attacker uses scheduled tasks to stay, ~ new tasks will appear ~ on hosts outside the IT team ~ in the last 30 days
+or: If an attacker uses scheduled tasks to stay, ~ new tasks will appear ~ in the last 30 days ~ on hosts outside the IT team
 extra: We may be hacked :: It cannot be tested against data. ~ everywhere, for all time :: Without limits the search never ends.
 why: A good hypothesis names a behavior, the data that shows it, a place and a time.
 src: cysa 1.4
 
 ## build-ai-rule | command | Y1.6
 title: A rule for AI helpers
-ask: Build a rule for using AI with client data.
+ask: Analysts want to use an AI assistant on client logs. Build the rule they must follow.
 topic: ai-data-exposure
 parts: Use only approved tools ~ Remove names and secrets first ~ Check the answer against the logs
+order: any
 extra: Paste the full client report :: Sensitive data may be stored by the service. ~ Trust confident answers :: Confidence is not accuracy.
 why: Control the tool, the input and the output.
 src: cysa 1.6
@@ -108,6 +110,7 @@ title: One line of a timeline
 ask: Build an entry that another analyst could verify.
 topic: incident-timeline
 parts: 2026-05-04 09:14 UTC ~ laptop HR-07 ~ connected to 203.0.113.44 ~ (firewall log)
+order: any
 extra: around lunchtime :: Vague times cannot be matched with other sources. ~ (someone said so) :: Name a source that others can check.
 why: Time with zone, what, where to, and the source.
 src: cysa 4.2
@@ -164,6 +167,7 @@ title: Ask for a scan window
 ask: Build the request that gives the owner everything they need to agree.
 topic: Y2.1
 parts: Scan the 12 payroll servers ~ with a read-only account ~ on Sunday, 01:00 to 04:00 ~ and stop if response time doubles
+order: any
 extra: whenever we have time :: The owner needs an exact window. ~ with the domain admin password :: A scan account needs read access, not full control.
 why: State the scope, the access, the window and the stop rule.
 src: cysa 2.1
@@ -173,7 +177,7 @@ title: Which services, which versions
 ask: Check ports 22 and 443 on 10.0.4.12 and report the service versions.
 topic: Y2.1
 parts: nmap ~ -sV ~ -p 22,443 ~ 10.0.4.12
-or: nmap ~ -p 22,443 ~ -sV ~ 10.0.4.12
+order: rest
 extra: -sn :: It only finds hosts and skips the ports. ~ -p- :: It checks every port, and only two were asked for.
 why: -p picks the ports, and -sV asks each open one for its version.
 refs: Nmap Reference Guide
@@ -297,6 +301,7 @@ title: A ticket people can act on
 ask: Build a remediation ticket for the server team.
 topic: Y2.3
 parts: Install the vendor update on vpn-01 ~ because the flaw is in the KEV catalog ~ owner: network team ~ due Friday 18:00 ~ close after a clean rescan
+order: any
 extra: as soon as possible :: Give a date, or nobody can be late. ~ owner: everyone :: When everyone owns it, nobody does.
 why: What, why, who, when and how to prove it. Verification is part of the ticket.
 src: cysa 2.3; cysa 4.1
@@ -737,7 +742,7 @@ src: cysa 1.4
 
 ## fix-queue | log | Y2.3 Y2.2
 title: What goes first?
-ask: Mark the two findings to fix today.
+ask: The team can fix two findings today. Mark the two with the highest real risk.
 topic: cvss
 - CVSS 9.8, isolated lab machine, no known exploit :: Severe, but nobody can reach it.
 * CVSS 8.1, internet-facing VPN, exploited in the wild :: Reachable and already under attack.
@@ -760,7 +765,7 @@ src: cysa 3.1
 
 ## overdue-report | log | Y4.1 Y2.4
 title: Why is it late?
-ask: Mark the entries that name a real inhibitor to remediation.
+ask: These notes explain findings in the overdue report. Mark the entries that name a real inhibitor to remediation.
 topic: inhibitor-to-remediation
 * Patch waits for the vendor's approval under the contract :: An agreement blocks the fix.
 - Patched on time, rescan clean :: Nothing is blocking anything.
@@ -783,7 +788,7 @@ src: cysa 3.3
 
 ## beacon-case | sequence | Y1.2 Y1.3
 title: From odd traffic to a case
-ask: Put the investigation in order.
+ask: One PC calls the same address every 60 seconds. Put the investigation in order.
 topic: beaconing
 1. Notice a connection that repeats every 60 seconds
 2. Compare it with the normal baseline
@@ -795,11 +800,11 @@ src: cysa 1.2
 
 ## safe-scan | sequence | Y2.1
 title: Scanning a fragile network
-ask: Put a careful scan in order.
+ask: A plant's old controllers can crash when probed. Put a careful scan in order, from quietest to loudest.
 topic: passive-scan
-1. List what is on the network
-2. Listen passively first
-3. Agree a window with the operators
+1. Listen to the traffic without sending anything
+2. Compare what you heard with the operators' device list
+3. Agree on a scan window with the operators
 4. Scan one test device
 5. Scan the rest slowly and watch for faults
 why: Fragile equipment can crash, so learn quietly and widen step by step.
@@ -807,7 +812,7 @@ src: cysa 2.1
 
 ## log-basics | log | Y1.1
 title: Can we trust these logs?
-ask: Mark the problems that would spoil an investigation.
+ask: You will rely on these logs in an investigation. Mark the settings that would spoil it.
 topic: time-synchronization
 * One server's clock runs 11 minutes behind :: Events from it would appear in the wrong order.
 - All systems take their time from the same source :: Matching clocks let you line events up.

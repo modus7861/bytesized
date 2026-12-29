@@ -1,4 +1,4 @@
-import { closeDb } from "./bytesizedDb";
+import { closeDb } from "@bytesized/shared/app/bytesizedDb";
 
 /** Removes the service worker and its caches, then reloads. Saved progress in IndexedDB is kept. */
 export async function repairApp() {

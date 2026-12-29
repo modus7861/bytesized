@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { buildRefresher, isDue, newProgress, review, updateMisconception, weight, WEAK } from "../shared/srs";
+import { buildRefresher, isDue, newProgress, review, updateMisconception, weight, WEAK } from "../packages/shared/srs";
 const T = Date.UTC(2026, 0, 1), DAY = 864e5;
 test("correct answers space out, a mistake comes back in hours", () => {
   let p = newProgress("a", T); const gaps: number[] = [];

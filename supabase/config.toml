@@ -1,1 +1,26 @@
 project_id = "bytesized"
+
+# How sign-in links work. The live project is set in the dashboard to the same values: docs/email-and-sign-in.md has the steps.
+[auth]
+site_url = "https://bytesized-alpha.vercel.app"
+additional_redirect_urls = ["https://bytesized-alpha.vercel.app/**", "https://*-modus7861.vercel.app/**", "bytesized://**"]
+
+[auth.email]
+enable_confirmations = true
+otp_expiry = 3600
+
+[auth.email.template.confirmation]
+subject = "Confirm your email for ByteSized"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.magic_link]
+subject = "Your ByteSized sign-in link"
+content_path = "./supabase/templates/magic_link.html"
+
+[auth.email.template.recovery]
+subject = "Reset your ByteSized password"
+content_path = "./supabase/templates/recovery.html"
+
+[auth.email.template.email_change]
+subject = "Confirm your new email for ByteSized"
+content_path = "./supabase/templates/email_change.html"

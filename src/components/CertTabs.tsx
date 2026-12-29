@@ -1,5 +1,5 @@
-import type { Cert } from "../../shared/types";
-import { TRACKS } from "../data/tracks";
+import type { Cert } from "@bytesized/shared/types";
+import { TRACKS } from "@bytesized/shared/copy/tracks";
 
 export default function CertTabs({ value, onPick }: { value: Cert; onPick: (c: Cert) => void }) {
   return <div role="group" aria-label="Certification" className="grid grid-cols-2 gap-2 sm:grid-cols-4">{TRACKS.map(t =>

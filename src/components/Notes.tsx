@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import type { Cert } from "../../shared/types";
-import { nameOf } from "../data/tracks";
-import { onLeave } from "../lib/drafts";
-import { getNote, onSynced, saveNote } from "../lib/bytesizedDb";
+import type { Cert } from "@bytesized/shared/types";
+import { nameOf } from "@bytesized/shared/copy/tracks";
+import { onLeave } from "@bytesized/shared/app/drafts";
+import { getNote, onSynced, saveNote } from "@bytesized/shared/app/bytesizedDb";
 
 /** One private note per track. Saved on the device as you type, synced when signed in. Mount with key={cert}. */
 export default function Notes({ cert }: { cert: Cert }) {

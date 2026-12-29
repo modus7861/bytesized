@@ -1,19 +1,19 @@
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { encodeAvatar } from "../../shared/avatar";
-import { isCert } from "../../shared/prefs";
-import { amount, daysLeft, FRAME_AT, handleProblem, PHRASES, questTitle, suggestHandle, type Phrase, type Quest, type Row } from "../../shared/social";
-import type { Cert } from "../../shared/types";
+import { encodeAvatar } from "@bytesized/shared/avatar";
+import { isCert } from "@bytesized/shared/prefs";
+import { amount, daysLeft, FRAME_AT, handleProblem, PHRASES, questTitle, suggestHandle, type Phrase, type Quest, type Row } from "@bytesized/shared/social";
+import type { Cert } from "@bytesized/shared/types";
 import CertTabs from "../components/CertTabs";
 import Character, { HOSTS } from "../components/Character";
 import Icon from "../components/Icon";
 import { Signal } from "../components/Skeleton";
 import { Notice } from "../components/Status";
-import { nameOf } from "../data/tracks";
-import { useAuth } from "../lib/auth";
-import { useAvatar } from "../lib/prefs";
-import { useShownPath } from "../lib/tour";
-import { boardKey, circleKey, loadBoard, loadCircle, lookOf, newCode, pin, refreshSquad, saveCard, seeCheers, sendCheer, unpin, useSquad } from "../lib/social";
+import { nameOf } from "@bytesized/shared/copy/tracks";
+import { useAuth } from "@bytesized/shared/app/auth";
+import { useAvatar } from "@bytesized/shared/app/prefs";
+import { useShownPath } from "@bytesized/shared/app/tour";
+import { boardKey, circleKey, loadBoard, loadCircle, lookOf, newCode, pin, refreshSquad, saveCard, seeCheers, sendCheer, unpin, useSquad } from "@bytesized/shared/app/social";
 import { play } from "../lib/sound";
 
 type Said = { ok: boolean; text: string };

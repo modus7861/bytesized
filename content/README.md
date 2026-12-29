@@ -56,12 +56,12 @@ Between `ask` and `why`, by type:
 | --- | --- |
 | `policy` | `* right option :: reason` and `- wrong option :: reason`. More than one `*` makes it pick-all |
 | `log` | `* evidence line :: what it shows` and `- other line :: what it shows` |
-| `command` | `parts: a ~ b ~ c` in order, `or:` another right order, `extra: d :: reason ~ e :: reason` decoys |
+| `command` | `parts: a ~ b ~ c` in order, `or:` another right order, `extra: d :: reason ~ e :: reason` decoys. Add `order: any` when the parts can go in any order, or `order: rest` when only the first one is fixed |
 | `match` | `- left :: right`, three or more |
 | `map` | `clue:`, `from: situation` or `definition`, then options as in `policy` |
 | `truth` | `claim:` and `answer: myth` or `reality` |
 | `sequence` | `1.` `2.` `3.` in the right order |
-| `fill` | `text:` with `___` once, `accept: one; another`, `hint:` optional |
+| `fill` | `text:` with `___` once, `accept: one; another`, `hint:` optional. The app draws one blank per letter of the first accepted answer and sometimes fills in a few letters |
 
 ## Sources
 
@@ -73,7 +73,9 @@ Between `ask` and `why`, by type:
 
 - Every choice in a written `policy`, `log`, `map` or `command` question has a reason.
 - Every objective with a reviewer has its own `log` and `command` question, an ordered flow or `sequence`, and three or more takeaways.
-- Every level, checkpoint and Retention Exam holds 5 to 10 questions, uses all eight formats, and uses none more than twice.
+- Every level has a bank of at least 12 different questions and serves 8. Every checkpoint has at least 20 and serves 12. A Retention Exam serves 10. Each run uses all eight formats and none more than twice, and leaves out what was dealt lately.
+- No two questions in a bank are nearly the same, and no two choices in a question could both be right.
+- A situation must point to one term only. If a second term would also be a fair answer, add the detail that rules it out.
 
 Write in our own words. Never copy real exam questions or the publishers' documents.
 

@@ -1,6 +1,6 @@
 import { Link, Outlet, useLocation } from "react-router-dom";
-import { useAuth } from "../lib/auth";
-import { usePath } from "../lib/prefs";
+import { useAuth } from "@bytesized/shared/app/auth";
+import { usePath } from "@bytesized/shared/app/prefs";
 import SoundToggle from "./SoundToggle";
 
 /** The frame around everything before study: intro, sign up, log in and paths. */

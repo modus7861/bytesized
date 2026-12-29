@@ -1,4 +1,4 @@
-import { saveSound, useSound } from "../lib/prefs";
+import { saveSound, useSound } from "@bytesized/shared/app/prefs";
 import { play } from "../lib/sound";
 import Icon from "./Icon";
 

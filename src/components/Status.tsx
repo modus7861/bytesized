@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
-import type { Strength } from "../../shared/campaign";
-import { sourceLabel } from "../../shared/study";
-import type { Cert } from "../../shared/types";
-import { nameOf } from "../data/tracks";
+import type { Strength } from "@bytesized/shared/campaign";
+import { sourceLabel } from "@bytesized/shared/study";
+import type { Cert } from "@bytesized/shared/types";
+import { nameOf } from "@bytesized/shared/copy/tracks";
+import { STRENGTH } from "@bytesized/shared/copy/words";
 import Icon, { type IconName } from "./Icon";
 
-export const STRENGTH: Record<Strength, { label: string; tone: string; icon: IconName }> = { new: { label: "New", tone: "s-info", icon: "new" }, shaky: { label: "Shaky", tone: "s-miss", icon: "missed" }, learning: { label: "Learning", tone: "s-learn", icon: "learning" }, strong: { label: "Strong", tone: "s-ok", icon: "mastered" } };
 /** State is always an icon and a word, never color alone. */
 export const StrengthBadge = ({ k }: { k: Strength }) => <span className={`badge ${STRENGTH[k].tone}`}><Icon name={STRENGTH[k].icon} className="size-4" />{STRENGTH[k].label}</span>;
 export function Notice({ tone, icon, children, alert }: { tone: "ok" | "due" | "miss" | "info"; icon?: IconName; children: ReactNode; alert?: boolean }) {

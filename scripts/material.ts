@@ -1,10 +1,10 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { activityProblems, checkpointQuestions, levelQuestions, retentionQuestions } from "../shared/compose";
-import { buildStudy, overlaps, withReasons, type Base } from "../shared/library";
-import { parsePointers, type Pointers } from "../shared/pointers";
-import { parseAlmanac, parseLessons, parseQuestions } from "../shared/study";
-import type { Cert, ScenarioRow } from "../shared/types";
-import { CERTS, tagsFor, TRACK_OF, VENDOR_TRACKS } from "../shared/vendor";
+import { activityProblems, BANK, bankProblems, checkpointBank, checkpointQuestions, levelBank, levelQuestions, retentionQuestions } from "../packages/shared/compose";
+import { buildStudy, overlaps, withReasons, type Base } from "../packages/shared/library";
+import { parsePointers, type Pointers } from "../packages/shared/pointers";
+import { parseAlmanac, parseLessons, parseQuestions } from "../packages/shared/study";
+import type { Cert, ScenarioRow } from "../packages/shared/types";
+import { CERTS, tagsFor, TRACK_OF, VENDOR_TRACKS } from "../packages/shared/vendor";
 
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 /** Everything in content/, read the way the app reads it. Used by the build and by the tests. */
@@ -24,7 +24,7 @@ export function readMaterial() {
 export function materialProblems(m = readMaterial()): string[] {
   const s = buildStudy(m.base, [], [], []); const out = [...m.errors, ...s.quarantine.map(q => `${q.track} ${q.kind} ${q.id}: ${q.reasons.join(". ")}`), ...overlaps(s.libs)];
   for (const c of CERTS) { const k = s.campaigns[c]; const lib = s.libs[c]; const say = (name: string, list: string[]) => { if (list.length) out.push(`${c} ${name}: ${list.join(". ")}`); };
-    for (const l of k.levels) say(`level ${l.n}`, activityProblems(l.checkpoint ? checkpointQuestions(lib, k, l.n, `build${l.n}`) : levelQuestions(lib, l, `build${l.n}`)));
+    for (const l of k.levels) say(`level ${l.n}`, [...(l.checkpoint ? bankProblems(checkpointBank(lib, k, l.n), BANK.checkpoint) : bankProblems(levelBank(lib, l), BANK.level)), ...activityProblems(l.checkpoint ? checkpointQuestions(lib, k, l.n, `build${l.n}`) : levelQuestions(lib, l, `build${l.n}`))]);
     say("Retention Exam", activityProblems(retentionQuestions(lib, k, k.total, "build"))); }
   return out;
 }

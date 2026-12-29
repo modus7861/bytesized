@@ -1,6 +1,6 @@
 ## Confidentiality | concept | C1.1
 is: Viewing data is limited to the users, systems and processes that are authorized.
-seen: A nurse opens a chart on a ward they do not work on.
+seen: A nurse with no reason to see it opens the medical chart of a patient on another ward.
 myth: Confidential data only needs protection while it is stored.
 truth: It also needs protection in transit and in use, with encryption and access control.
 src: cc 1.1
@@ -122,14 +122,14 @@ src: cc 1.3
 
 ## Regulation | concept | C1.3
 is: A rule set by a government body, with penalties for breaking it.
-seen: A hospital is fined by a government agency for exposing patient records.
+seen: A government agency fines a hospital for breaking a law on patient records.
 myth: Following an industry framework always satisfies the law.
 truth: Frameworks are usually voluntary. Legal rules apply whether or not a framework is used.
 src: cc 1.3
 
 ## Technical control | control | C1.4
 is: A safeguard enforced directly by hardware, software or firmware.
-seen: A laptop refuses to start until its disk encryption is unlocked.
+seen: Software on every laptop blocks unknown USB drives. No guard or written rule is involved.
 myth: Technical and logical controls are two different categories.
 truth: They are two names for the same category.
 src: cc 1.4
@@ -150,14 +150,14 @@ src: cc 1.4
 
 ## Preventive control | control | C1.4
 is: Stops unauthorized activity or damage before it occurs.
-seen: A blocked port keeps an outside connection from ever starting.
+seen: A lock, a blocked port and a password rule are listed together, because each one stops an incident before it starts.
 myth: A security camera is mainly preventive.
 truth: Reviewing its recording finds an event afterward, which is detective.
 src: cc 1.4
 
 ## Detective control | control | C1.4
 is: Identifies attacks, odd activity or policy violations while or after they occur.
-seen: File integrity monitoring reports that a system file has changed.
+seen: The morning review of camera footage and door logs shows that someone entered the server room at 2 a.m.
 myth: A detective control also repairs what it finds.
 truth: It raises the alert. Repair is the work of a corrective control.
 src: cc 1.4
@@ -357,7 +357,7 @@ src: cc 2.4
 
 ## Risk register | tool | C2.4 C1.2
 is: The record of identified risks, their owners and the decisions made about them.
-seen: A manager is named beside each decision, so nobody can say it was missed.
+seen: One list holds every known danger to the business, with its score, its owner and the decision made about it.
 myth: The register is finished once every risk is written down.
 truth: It is reviewed as controls and indicators change.
 up: NIST CSF 2.0: Identify
@@ -365,7 +365,7 @@ src: cc 1.2
 
 ## Penetration testing | process | C5.5
 is: An authorized, simulated attack that shows what a real attacker could achieve.
-seen: With written permission, a hired team breaks in and reports how.
+seen: With written permission, a hired team breaks into the shop's systems and reports exactly how it got in.
 myth: A vulnerability scan and a penetration test are the same.
 truth: A scan lists possible weaknesses. A test exploits them, within agreed limits, to show impact.
 up: NIST CSF 2.0: Identify
@@ -413,7 +413,7 @@ src: cc 3.2
 
 ## Least privilege | concept | C3.2
 is: Giving only the access needed for the job, and no more.
-seen: An intern who writes one report can read one folder.
+seen: An intern who writes one report can read one folder and nothing else.
 myth: Trusted senior staff should have full access to save time.
 truth: Any account can be stolen. Its rights decide how bad that is.
 up: NIST CSF 2.0: Protect
@@ -605,7 +605,7 @@ src: cc 5.1
 
 ## Data sanitization | process | C5.1 C5.4
 is: Clearing leftover data at the end of its life by overwriting, erasing keys or destroying the media.
-seen: A retired phone's encryption key is destroyed before it is resold.
+seen: Before old laptops are donated, every drive is overwritten and checked, so nothing on it can be recovered.
 myth: Deleting files is enough before disposal.
 truth: Deleting leaves the data behind. Sanitization removes what remains.
 up: NIST CSF 2.0: Protect
@@ -708,7 +708,7 @@ src: cc 5.2
 
 ## Phishing | attack | C2.3
 is: Deceptive messages, now often written by AI, that lure people into unsafe actions.
-seen: A drill sends staff a fake payroll notice and counts who reports it.
+seen: An email dressed up as a payroll notice asks staff to sign in on a page that steals their passwords.
 near: Vishing; Smishing
 myth: Phishing is easy to spot by its bad spelling.
 truth: AI writes clean text, so check the sender and the request instead.
@@ -791,7 +791,7 @@ src: cc 5.2
 
 ## Vulnerability scan | process | C5.5
 is: An automated check for known weaknesses.
-seen: Overnight, a tool lists 40 machines missing a certain update.
+seen: Overnight, a tool checks 200 machines and lists the 40 that miss a certain update, without breaking into any.
 near: Penetration testing
 myth: A clean scan proves a system is secure.
 truth: It covers only what the tool knows and can reach. New and logic flaws are missed.
@@ -808,7 +808,7 @@ src: cc 2.5
 
 ## Incident response plan | process | C5.3
 is: A rehearsed plan that limits damage, preserves evidence and speeds recovery.
-seen: A tabletop drill shows that no one knew who calls the regulator.
+seen: One written document names who leads, who calls the regulator and what happens in each phase once an attack is found.
 near: Runbook
 myth: Writing the plan is the hard part, so it does not need practice.
 truth: An unpracticed plan fails under pressure. Rehearsals expose its gaps.
@@ -857,7 +857,7 @@ src: cc 5.2
 
 ## Cyber Kill Chain | framework | C5.2
 is: A model that follows an attack through seven phases in order.
-seen: An email filter breaks the chain before the payload can run.
+seen: Analysts line up an attack's seven phases and see that the email filter stopped it at the third one, delivery.
 near: MITRE ATT&CK
 myth: Defenders must stop every phase.
 truth: Breaking any one phase can stop the intrusion.
@@ -905,7 +905,7 @@ src: cc 1.1
 
 ## Authentication factor | concept | C1.1
 is: A category of proof: knowledge, possession or inherence.
-seen: A smart card plus a fingerprint draws on two categories.
+seen: A smart card counts as something you have, and a fingerprint counts as something you are.
 near: Multifactor authentication
 myth: A password and a security question make two factors.
 truth: Both are knowledge, so they count as one.
@@ -979,7 +979,7 @@ src: cc 1.2
 
 ## Single loss expectancy | concept | C1.2
 is: The cost of one event, found by multiplying asset value by exposure factor.
-seen: A 10,000 laptop cart with half its value at risk gives 5,000.
+seen: A cart holds 10,000 worth of laptops. One theft would take half of them, so one event costs 5,000.
 near: Exposure factor
 myth: Single loss expectancy covers a whole year.
 truth: It covers one event. Multiply by the yearly rate for the annual figure.
@@ -1103,7 +1103,7 @@ src: cc 1.4
 
 ## Risk owner | concept | C2.1
 is: The person accountable for one specific risk and its treatment.
-seen: The register lists the sales director next to the outdated ordering system.
+seen: The register names the sales director as the person who answers for the outdated ordering system.
 myth: The security team owns every risk.
 truth: The business side that benefits from the activity usually owns it.
 up: NIST CSF 2.0: Govern
@@ -1204,7 +1204,7 @@ src: cc 2.2
 
 ## Blame-free reporting | concept | C2.3
 is: A culture in which people can report their own mistakes without fear.
-seen: Someone clicks a bad link and calls the help desk within a minute.
+seen: Someone clicks a bad link, tells the help desk within a minute and is thanked for it.
 near: Security culture
 myth: It lets careless people off the hook.
 truth: It buys time. Early reports shrink incidents, and fear hides them.
@@ -1336,7 +1336,7 @@ src: cc 3.2
 
 ## Need to know | concept | C3.2
 is: Limits records to people whose current work requires them.
-seen: Two agents hold the same clearance, but only one can open the case file.
+seen: Two agents hold the same clearance, but only the one working on the case can open its file.
 near: Least privilege; Mandatory access control
 myth: A high enough rank opens everything.
 truth: Clearance is not enough. The task must require it.
@@ -1392,7 +1392,7 @@ src: cc 1.1
 
 ## IPv6 | protocol | C4.1
 is: The newer internet address format, with 128-bit addresses.
-seen: A server's address looks like 2001:db8::25.
+seen: A server's address is written as 2001:db8::25, with letters, digits and colons.
 myth: It is only IPv4 with more digits.
 truth: It has its own headers and features, and it needs its own firewall rules.
 up: OSI model: Layer 3, Network
@@ -1408,7 +1408,7 @@ src: cc 4.1
 
 ## IPsec | protocol | C4.1
 is: Protects IP traffic between two points, often to join two sites.
-seen: Two branch routers build an encrypted link over the public internet.
+seen: Two branch routers authenticate and encrypt every packet that passes between their sites, whatever app sent it.
 near: VPN; TLS
 myth: It always hides the original addresses.
 truth: Tunnel mode hides them. Transport mode protects only the contents.
@@ -1417,7 +1417,7 @@ src: cc 4.1
 
 ## TLS | protocol | C4.1 C1.1
 is: Encrypts traffic between an app and a server, as in HTTPS.
-seen: The browser shows a secure connection to the bank on port 443.
+seen: A mail app and its server agree on keys first, and only then exchange messages that nobody on the path can read.
 near: IPsec; HTTPS
 myth: The padlock means the site is honest.
 truth: It means the link is private. A scam site can have a certificate too.
@@ -1468,7 +1468,7 @@ src: cc 4.2
 
 ## Policy engine | concept | C4.2
 is: The zero trust part that decides whether to allow a request.
-seen: It weighs identity, device health and risk, then answers yes or no.
+seen: One part of a zero trust design weighs identity, device health and risk, then answers yes or no to each request.
 near: Policy enforcement point; Policy administrator
 myth: It blocks the traffic itself.
 truth: It only decides. The enforcement point does the blocking.
@@ -1476,7 +1476,7 @@ src: cc 4.2
 
 ## Policy administrator | concept | C4.2
 is: The zero trust part that carries a decision to the gate and opens or closes the session.
-seen: After a yes, it sets up the connection between the user and the app.
+seen: Once a request is approved, one part of a zero trust design tells the gate to open the session.
 near: Policy engine; Policy enforcement point
 myth: It is a person who writes policies.
 truth: It is a component that passes the decision on.
@@ -1547,7 +1547,7 @@ src: cc 4.3
 
 ## Hypervisor | concept | C4.3
 is: The layer that runs virtual machines and keeps them apart.
-seen: One physical server hosts twelve separate systems.
+seen: One physical server runs twelve separate systems, and a layer of software shares the hardware among them.
 myth: Virtual machines can never affect each other.
 truth: A flaw in this layer can let an attacker escape to the host.
 src: cc 4.3
@@ -1562,7 +1562,7 @@ src: cc 5.6
 
 ## DNS | protocol | C4.1
 is: Turns names into addresses, on port 53.
-seen: Websites stop opening by name but still open by number.
+seen: Websites stop opening by name, but still open when staff type the numeric address.
 myth: It only uses UDP.
 truth: TCP 53 carries large replies and zone transfers.
 up: OSI model: Layer 7, Application
@@ -1594,7 +1594,7 @@ src: cc 5.2
 
 ## SSH | protocol | C4.1
 is: Encrypted remote command line access, on TCP port 22.
-seen: An admin manages a Linux server from home without exposing the password.
+seen: An admin opens an encrypted command line on a Linux server through port 22.
 near: Telnet
 myth: Encryption makes it immune to guessing.
 truth: Weak passwords can still be guessed, so use keys.
@@ -1612,7 +1612,7 @@ src: cc 4.1
 
 ## FTP | protocol | C4.1
 is: Old file transfer in readable text, on TCP ports 20 and 21.
-seen: A capture shows both the login and the uploaded file.
+seen: A capture on port 21 shows a login in readable text, followed by the file being uploaded.
 near: SSH
 myth: SFTP is the same thing on another port.
 truth: SFTP runs over SSH and is encrypted.
@@ -1646,7 +1646,7 @@ src: cc 4.1
 
 ## HTTPS | protocol | C4.1
 is: Web traffic protected by TLS, on port 443.
-seen: A login form's contents are unreadable to others on the café Wi-Fi.
+seen: A login page loads over port 443 instead of 80, so others on the café Wi-Fi cannot read what is typed.
 near: TLS
 myth: It means the website is trustworthy.
 truth: It protects the connection, not the honesty of the owner.
@@ -1737,7 +1737,7 @@ src: cc 1.1
 
 ## Bollard | control | C1.4
 is: A physical post that keeps vehicles away from a building.
-seen: A delivery van cannot reach the server room wall.
+seen: Short steel posts stop a delivery van from reaching the server room wall.
 near: Fence
 myth: Bollards stop people on foot.
 truth: They stop vehicles. People need fences, gates and guards.
@@ -1779,7 +1779,7 @@ src: cc 5.4
 
 ## Standard operating procedure | concept | C1.3
 is: Required instructions for staff, used as a directive control.
-seen: A label on the machine lists the shutdown steps every worker must follow.
+seen: Every worker must follow the numbered shutdown steps posted on the machine, the same way each time.
 near: Procedure
 myth: Staff can skip steps they find unnecessary.
 truth: The procedure states required behavior, so changes go through its owner.
@@ -1803,14 +1803,14 @@ src: cc 5.2
 
 ## Impersonation | attack | C5.5
 is: Posing as a trusted person, such as a technician or auditor, to get past checks.
-seen: A visitor claims to be fixing the cooling and asks for the server room key.
+seen: A visitor in a repair uniform claims to be fixing the cooling and asks for the server room key.
 myth: A uniform is proof of identity.
 truth: Verify through a known contact before opening a door.
 src: cc 5.5
 
 ## Isolation | control | C5.3
 is: Containing an incident by cutting affected systems off from the rest.
-seen: The on-call lead has the authority to take a server off the network.
+seen: The on-call lead takes one infected server off the network, so it can reach nothing and nothing can reach it.
 near: Containment; Network segmentation
 myth: Always switch off an infected machine at once.
 truth: Power loss destroys evidence in memory. Disconnecting it usually comes first.
@@ -1835,7 +1835,7 @@ src: cc 5.2
 
 ## Security benchmark | concept | C5.4
 is: A formal, recognized specification for configuring systems securely.
-seen: A server image is built from a published hardening standard.
+seen: A server image is built from a hardening guide that an outside body publishes for everyone.
 near: Configuration baseline; CIS Controls
 myth: A benchmark is a law.
 truth: It is a recognized standard. A law or contract may require it.
@@ -1860,7 +1860,7 @@ src: cc 1.5
 
 ## XDR | tool | C5.2
 is: Detects and responds across endpoints, email, identity and cloud together.
-seen: One case joins a phishing email, a login and a strange process.
+seen: One product watches laptops, email and cloud accounts, joins three odd events into one case and blocks the account.
 near: SIEM
 myth: It is another word for antivirus.
 truth: It extends endpoint detection to other sources.

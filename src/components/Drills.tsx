@@ -1,7 +1,8 @@
 import { createContext, type PointerEvent, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { seeded, shuffle } from "../../shared/compose";
-import { isCorrect, type Answer } from "../../shared/grade";
-import type { CommandP, FillP, LogP, MatchP, ScenarioRow, SequenceP } from "../../shared/types";
+import { seeded, shuffle } from "@bytesized/shared/compose";
+import { blanks, spoken } from "@bytesized/shared/clue";
+import { builds, isCorrect, partsHint, wording, type Answer } from "@bytesized/shared/grade";
+import type { CommandP, FillP, LogP, MatchP, ScenarioRow, SequenceP } from "@bytesized/shared/types";
 import Icon, { type IconName } from "./Icon";
 
 /** `locked` shows the answer marked in place, after lock-in or in a reviewer's preview. */
@@ -35,7 +36,7 @@ function CommandDrill({ p, value, locked, onChange }: Props<CommandP>) {
   const zone = useRef<HTMLDivElement>(null); const start = useRef<Drag | null>(null); const dragged = useRef(false);
   const set = (a: Answer) => onChange?.(a); const keyOf = (i: number) => { const n = order.indexOf(i) + 1; return n < 10 ? n : undefined; }; // a part keeps its number while others move
   if (locked) {
-    const words = value.map(i => p.tokens[i as number]).join(" "); const ok = [p.answer, ...(p.alternatives ?? [])].some(a => a.join(" ") === words);
+    const built = value.map(i => p.tokens[i as number]); const words = built.join(" "); const ok = builds(p, built);
     const line = (text: string, k: MarkKind) => <div className="card flex flex-wrap items-center gap-3 p-3 font-mono"><code className="min-w-0 flex-1 break-words">{text}</code><Mark k={k} /></div>;
     return <div className="space-y-2">{line(words, ok ? "hit" : "wrong")}{!ok && line(p.answer.join(" "), "hit")}</div>;
   }
@@ -61,7 +62,7 @@ function CommandDrill({ p, value, locked, onChange }: Props<CommandP>) {
     onClick={() => { if (!dragged.current) tap(); }} className={`token max-w-full touch-none select-none break-all motion-settle ${verb === "Remove" ? "on" : ""} ${drag?.token === i ? "opacity-40" : ""}`}>{k && <span aria-hidden className="key mr-2">{k}</span>}{p.tokens[i]}</button>;
   return <div className="space-y-4 font-mono">
     <div ref={zone} role="group" aria-label="Your answer" className={`card flex min-h-[4.5rem] flex-wrap items-center gap-2 p-3 ${drag ? "on" : ""}`}>
-      {value.map(i => chip(i as number, "Remove", () => set(value.filter(x => x !== i))))}{!value.length && <span className="font-sans text-muted">Parts go here, in order</span>}</div>
+      {value.map(i => chip(i as number, "Remove", () => set(value.filter(x => x !== i))))}{!value.length && <span className="font-sans text-muted">{partsHint(p)}</span>}</div>
     <div role="group" aria-label="Available parts" className="flex flex-wrap gap-2">{order.filter(i => !value.includes(i)).map(i => chip(i, "Add", () => set([...value, i]), keyOf(i)))}</div>
     {drag && <span aria-hidden className="token on pointer-events-none fixed z-30" style={{ left: drag.x, top: drag.y, transform: "translate(-50%,-120%)" }}>{p.tokens[drag.token]}</span>}</div>;
 }
@@ -110,9 +111,10 @@ function SequenceDrill({ p, value, locked, onChange }: Props<SequenceP>) {
 function FillDrill({ p, value, locked, ok, onChange }: Props<FillP> & { ok: boolean }) {
   const memory = useContext(DrillMemory); const [hint, setHint] = useState(!!memory.hint); const [a, b] = p.text.split("___"); const box = useRef<HTMLInputElement>(null); const typed = String(value[0] ?? "");
   useEffect(() => { if (!locked && matchMedia("(hover: hover) and (min-width: 768px)").matches) box.current?.focus({ preventScroll: true }); }, [locked]); // on phones the keyboard would cover the question
-  const blank: ReactNode = <b className={`mx-1 inline-block min-w-16 border-b-2 px-1 text-center ${locked ? (ok ? "border-phosphor text-ok" : "border-coral text-miss") : "border-primary text-primary"}`}>{typed || "\u00a0"}</b>;
-  return <div className="space-y-4"><p className="card whitespace-pre-wrap break-words p-5 font-mono leading-relaxed">{a}{blank}{b}</p>
-    {locked ? <div className="flex flex-wrap items-center gap-3"><Mark k={ok ? "hit" : "wrong"} />{!ok && <p>Answer: <b className="font-mono text-ok">{p.accept[0]}</b></p>}</div>
+  const blank: ReactNode = <b className={`mx-1 inline-block min-w-16 border-b-2 px-1 text-center ${locked ? (ok ? "border-phosphor text-ok" : "border-coral text-miss") : "border-primary text-primary"}`}>{typed || "\u00a0"}</b>; const words = locked ? [] : blanks(p.accept[0], memory.seed, typed, hint); const exact = locked && ok ? wording(typed, p.accept) : null;
+  const gaps: ReactNode = <><span className="sr-only">{spoken(words)}</span><b aria-hidden data-blanks>{words.map((x, i) => <span key={i}>{i > 0 && " \u00a0 "}<span className="whitespace-nowrap">{x.map((c, k) => <span key={k} className={c.as === "typed" ? "text-primary" : c.as === "blank" ? "text-muted" : ""}>{k > 0 && "\u00a0"}{c.ch}</span>)}</span></span>)}</b></>;
+  return <div className="space-y-4"><p className="card whitespace-pre-wrap break-words p-5 font-mono leading-relaxed">{a}{words.length ? gaps : blank}{b}</p>
+    {locked ? <div className="flex flex-wrap items-center gap-3"><Mark k={ok ? "hit" : "wrong"} />{!ok && <p>Answer: <b className="font-mono text-ok">{p.accept[0]}</b></p>}{exact && <p>Exact wording: <b className="font-mono text-ok">{exact}</b></p>}</div>
       : <div className="space-y-2"><label className="block font-bold" htmlFor="fill">Your answer</label><input id="fill" ref={box} className="field max-w-md font-mono" autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} maxLength={80} value={typed} onChange={e => onChange?.(e.target.value ? [e.target.value] : [])} onKeyDown={e => { if (e.key === "Enter") document.querySelector<HTMLElement>("[data-lock]")?.focus(); }} />
         {p.hint && (hint ? <p className="motion-reveal text-muted">{p.hint}</p> : <button className="link" onClick={() => { setHint(true); memory.onHint?.(); }}>Give me a hint</button>)}</div>}</div>;
 }

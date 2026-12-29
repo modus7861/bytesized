@@ -1,7 +1,7 @@
 -- Read-only health check. Every row should say ok = true; rows named info_* are for your information.
-with t(name) as (values ('profiles'),('certifications'),('scenarios'),('content_meta'),('domain_discussions'),('user_progress'),('user_misconceptions'),('user_checkpoints'),('user_notes'),('attempt_events'),('user_tracks'),('study_packs'),('session_drafts'),('player_cards'),('practice_sessions'),('quests'),('cheers'),('circle_pins')),
+with t(name) as (values ('profiles'),('certifications'),('scenarios'),('content_meta'),('domain_discussions'),('user_progress'),('user_misconceptions'),('user_checkpoints'),('user_notes'),('attempt_events'),('user_tracks'),('study_packs'),('session_drafts'),('practice_days'),('player_cards'),('practice_sessions'),('quests'),('cheers'),('circle_pins'),('user_roles'),('account_controls'),('release_pauses'),('account_devices'),('admin_audit_log')),
 checks(check_name, expected, actual) as (
- select 'tables_present', '18', (select count(*) from t join pg_tables p on p.schemaname='public' and p.tablename=t.name)::text
+ select 'tables_present', '24', (select count(*) from t join pg_tables p on p.schemaname='public' and p.tablename=t.name)::text
  union all select 'tables_without_rls', '0', (select count(*) from pg_tables where schemaname='public' and not rowsecurity)::text
  union all select 'tables_without_policy', '0', (select count(*) from t where not exists(select 1 from pg_policies p where p.schemaname='public' and p.tablename=t.name))::text
  union all select 'certifications', '4', (select count(*) from public.certifications where code in ('CC','SEC+','CYSA+','PT+'))::text
@@ -21,6 +21,14 @@ checks(check_name, expected, actual) as (
  union all select 'questions_from_another_exam', '0', (select count(*) from public.scenarios where not public.sealed(cert_code,payload))::text
  union all select 'published_without_exam_tag', '0', (select count(*) from public.scenarios where status='published' and not payload ? 'vendor_track')::text
  union all select 'learner_can_sync_drafts', 'true', has_table_privilege('authenticated','public.session_drafts','select,insert,update')::text
+ union all select 'learner_can_add_days_only', 'true', (has_table_privilege('authenticated','public.practice_days','select,insert') and not has_table_privilege('authenticated','public.practice_days','update,delete'))::text
+ union all select 'pass_marks', '80 85 80', concat_ws(' ', public.pass_mark('level'), public.pass_mark('checkpoint'), public.pass_mark('retention'))
+ union all select 'accounts_without_switch', '0', (select count(*) from public.profiles p where not exists(select 1 from public.account_controls c where c.user_id=p.id))::text
+ union all select 'gated_tables', '10', (select count(*) from pg_policies where schemaname='public' and policyname='gate_add' and permissive='RESTRICTIVE')::text
+ union all select 'learner_can_use_switch', 'false', (has_table_privilege('authenticated','public.account_controls','insert,update,delete') or has_table_privilege('authenticated','public.user_roles','insert,update,delete') or has_table_privilege('authenticated','public.admin_audit_log','select,insert'))::text
+ union all select 'lease_hook_closed', 'false', (has_function_privilege('authenticated','public.lease_hook(jsonb)','execute') or has_function_privilege('anon','public.lease_hook(jsonb)','execute'))::text
+ union all select 'changes_reach_open_apps', 'true', exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and tablename='account_controls')::text
+ union all select 'info_super_admins', null, (select count(*) from public.user_roles)::text
  union all select 'info_published', null, (select count(*) from public.scenarios where status='published')::text
  union all select 'info_published_unreviewed', null, (select count(*) from public.scenarios where status='published' and reviewed_by is null)::text
  union all select 'info_staff_accounts', null, (select count(*) from public.profiles where role<>'learner')::text)

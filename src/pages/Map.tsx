@@ -1,22 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
-import { health, isOpen, LEG, newTrack, nextCheckpoint, type Level, type Track } from "../../shared/campaign";
-import type { Cert } from "../../shared/types";
+import { health, newTrack, nextCheckpoint, type Level, type Track } from "@bytesized/shared/campaign";
+import type { Cert } from "@bytesized/shared/types";
+import { levelText, stateOf, WORDS, type LevelState as State } from "@bytesized/shared/copy/words";
 import Buddy from "../components/Buddy";
 import Character, { HOSTS } from "../components/Character";
 import Decay from "../components/Decay";
 import Icon, { type IconName } from "../components/Icon";
 import { MapSkeleton } from "../components/Skeleton";
 import { Arc } from "../components/Status";
-import { nameOf } from "../data/tracks";
-import { useShownPath } from "../lib/tour";
+import { nameOf } from "@bytesized/shared/copy/tracks";
+import { useShownPath } from "@bytesized/shared/app/tour";
 import { play } from "../lib/sound";
-import { useStudy } from "../lib/study";
+import { useStudy } from "@bytesized/shared/app/study";
 
 const W = 320, H = 104, SWAY = [0, 62, 92, 48, 0, -62, -92, -48]; const LANDMARK: IconName[] = ["gate", "bolt", "build", "log", "map", "cards"];
-type State = "done" | "skipped" | "next" | "gate" | "locked";
-const stateOf = (t: Track, l: Level, blocked: boolean): State => l.n <= t.cleared ? (t.skipped.includes(l.n) ? "skipped" : "done") : blocked || !isOpen(t, l.n) ? "locked" : l.n === t.cleared + 1 ? "next" : "gate";
-const WORDS: Record<State, string> = { done: "Cleared", skipped: "Credited", next: "Up next", gate: "Open: skip ahead", locked: "Locked" };
 const FILL: Record<State, string> = { done: "bg-phosphor text-on-fill", skipped: "bg-stage text-ok border-phosphor", next: "bg-signal text-on-fill", gate: "bg-amber text-on-fill", locked: "bg-raised text-muted border-line" };
 
 /** The active path as an expedition: domains are regions, objectives are stretches of trail, and every fifth stop is a checkpoint. */
@@ -42,8 +40,7 @@ function Expedition({ cert }: { cert: Cert }) {
       <aside aria-label="Selected level" aria-live="polite" className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 border-t border-line bg-surface p-4 md:left-60 md:bottom-0 lg:sticky lg:left-auto lg:top-6 lg:z-0 lg:space-y-6 lg:border-0 lg:bg-transparent lg:p-0"><Panel key={sel.n} l={sel} s={stateOf(t, sel, blocked)} t={t} blocked={blocked} /><div className="hidden space-y-6 lg:block">{!blocked && <Decay t={t} />}<div className="flex items-end gap-3"><Buddy look={HOSTS[cert].look} size={104} name={HOSTS[cert].name} /><p className="bubble text-sm">{t.cleared === 0 ? "Level 1 is the easy part. Tap me if you get bored." : `Checkpoint at level ${Math.min(k.total, nextCheckpoint(t))}. Think you know it already?`}</p></div></div></aside></div></main>;
 }
 function Panel({ l, s, t, blocked }: { l: Level; s: State; t: Track; blocked: boolean }) {
-  const best = t.best[l.n]; const from = Math.max(1, l.n - LEG + 1);
   return <div className="motion-reveal space-y-3 lg:card lg:border lg:border-line lg:bg-surface lg:p-5 lg:rounded-xl"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="text-sm text-muted">Level {l.n}{l.parts > 1 ? `, part ${l.part} of ${l.parts}` : ""}</p><h2 className="heading">{l.title}</h2></div><span className={`badge ${s === "locked" ? "s-info" : s === "gate" ? "s-due" : s === "next" ? "s-learn" : "s-ok"}`}>{WORDS[s]}</span></div>
-    <p className="text-sm text-muted">{s === "locked" ? (blocked && l.n > t.cleared ? "Locked until the Retention Exam is done." : l.checkpoint ? "Opens when you reach this stretch of the trail." : `Clear level ${t.cleared + 1} first, or skip ahead with the Checkpoint at level ${nextCheckpoint(t)}.`) : l.checkpoint ? `10 questions on levels ${from} to ${l.n - 1}. ${s === "gate" ? `Pass and you are credited for levels ${t.cleared + 1} to ${l.n - 1}.` : "You need 7 to pass."}` : `A short lesson, then 8 questions.${s === "skipped" ? " Credited by a Checkpoint, and open to replay." : ""}`}{best !== undefined && ` Best score ${best}%.`}</p>
+    <p className="text-sm text-muted">{levelText(l, s, t, blocked)}</p>
     {s !== "locked" && <Link className="btn btn-primary w-full" to={`/lesson/${l.n}`} onClick={() => play("page")}>{l.checkpoint ? "See the Checkpoint" : l.n <= t.cleared ? "Review lesson" : "Open lesson"}</Link>}</div>;
 }

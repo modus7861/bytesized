@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { ListSkeleton } from "../components/Skeleton";
-import { useAuth } from "../lib/auth";
-import { finishOnboarding, isFresh } from "../lib/onboarding";
-import { afterTour, startTour } from "../lib/tour";
-import { homeFor } from "../lib/prefs";
+import { useAuth } from "@bytesized/shared/app/auth";
+import { finishOnboarding, isFresh } from "@bytesized/shared/app/onboarding";
+import { afterTour, startTour } from "@bytesized/shared/app/tour";
+import { homeFor } from "@bytesized/shared/app/prefs";
 import { play } from "../lib/sound";
 import { Builder } from "./CharacterPage";
 
