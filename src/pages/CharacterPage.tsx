@@ -6,8 +6,7 @@ import Buddy from "../components/Buddy";
 import Character, { type Act } from "../components/Character";
 import { FRAME_AT } from "@bytesized/shared/social";
 import { useSquad } from "@bytesized/shared/app/social";
-import { useAuth } from "@bytesized/shared/app/auth";
-import { saveAvatar, useAvatar } from "@bytesized/shared/app/prefs";
+import { saveAvatar, useLookSaved, useAvatar } from "@bytesized/shared/app/prefs";
 import { play, voice } from "../lib/sound";
 
 /** Preview and parts. Each pick is saved on the device at once, and to the account when signed in. The welcome brings its own buttons. */
@@ -29,9 +28,9 @@ export function Builder({ actions }: { actions?: ReactNode }) {
           <div role="group" aria-labelledby={`g-${k}`} className="grid grid-cols-3 gap-2 sm:grid-cols-5">{PARTS[k].map(v => { const need = k === "frame" && v !== "none" ? FRAME_AT[v as keyof typeof FRAME_AT] : 0; const shut = need > done && (look[k] ?? "none") !== v; const on = (look[k] ?? "none") === v; return <button key={v} aria-pressed={on} disabled={shut} onClick={() => save({ ...look, [k]: v })} className={`btn flex-col gap-1 px-1 py-2 text-sm ${on ? "on" : ""}`}>
             <Character look={{ ...look, [k]: v }} size={60} />{g.names[v]}{shut && <span className="text-xs font-normal">{need === 1 ? "1 quest" : `${need} quests`}</span>}</button>; })}</div></section>; })}</div></div>;
 }
-/** The character builder. Open to guests. */
+/** The character builder. */
 export default function CharacterPage() {
-  const { member } = useAuth();
-  return <main className="page wide"><div className="space-y-3"><h1 className="title">Your character</h1><p>{member ? "Saved to your account, so it follows you to every device." : "Saved on this device. It moves into your account if you create one."} Tap or drag to say hello.</p></div>
+  const saved = useLookSaved();
+  return <main className="page wide"><div className="space-y-3"><h1 className="title">Your character</h1><p>{saved ? "Saved to your account, so every device shows the same one." : "Saved on this device. It reaches your account and your other devices with the next connection."} Tap or drag to say hello.</p></div>
     <Builder /></main>;
 }

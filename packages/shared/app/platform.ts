@@ -11,7 +11,7 @@ import type { Theme } from "./prefs";
 export type Store = Pick<Storage, "getItem" | "setItem" | "removeItem"> & { keys(): string[] };
 export type Off = () => void;
 export interface Platform {
-  supabaseUrl: string; supabaseKey: string; accountRequired: boolean; version: string;
+  supabaseUrl: string; supabaseKey: string; version: string;
   /** Kept until the learner clears it. */ store: Store; /** Kept until the app closes. */ session: Store;
   online(): boolean; /** Runs f when the connection comes back or goes. */ onOnline(f: () => void): Off; onOffline(f: () => void): Off;
   /** Whether a learner can see the app right now. */ visible(): boolean; onVisible(f: () => void): Off;

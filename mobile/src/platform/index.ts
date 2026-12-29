@@ -13,7 +13,7 @@ import { store } from "./device";
 import { vault } from "./vault";
 
 /** The phone's answers to packages/shared/app/platform.ts. The browser's are in src/platform.ts. */
-const extra = (Constants.expoConfig?.extra ?? {}) as { supabaseUrl: string; supabaseKey: string; accountRequired: boolean; packsUrl: string; leaseKeys?: Key[] };
+const extra = (Constants.expoConfig?.extra ?? {}) as { supabaseUrl: string; supabaseKey: string; packsUrl: string; leaseKeys?: Key[] };
 export const PACKS_URL = extra.packsUrl;
 const memory = new Map<string, string>(); const session: Store = { getItem: k => memory.get(k) ?? null, setItem: (k, v) => { memory.set(k, v); }, removeItem: k => { memory.delete(k); }, keys: () => [...memory.keys()] };
 const list = () => { const fs = new Set<() => void>(); return { on: (f: () => void): Off => { fs.add(f); return () => { fs.delete(f); }; }, tell: () => fs.forEach(f => f()) }; };
@@ -33,7 +33,7 @@ const signs = new Set<string>(); if (__DEV__) signs.add("dev"); if (System.OS !=
 const about = { platform: System.OS, model: [Device.manufacturer, Device.modelName].filter(Boolean).join(" "), os: [Device.osName, Device.osVersion].filter(Boolean).join(" ") };
 
 export const platform: Platform = {
-  supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL || extra.supabaseUrl || "", supabaseKey: process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY || extra.supabaseKey || "", accountRequired: extra.accountRequired !== false, version: Constants.expoConfig?.version ?? "",
+  supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL || extra.supabaseUrl || "", supabaseKey: process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY || extra.supabaseKey || "", version: Constants.expoConfig?.version ?? "",
   store, session, online: () => connected, onOnline: up.on, onOffline: down.on, visible: () => seen, onVisible: shown.on, onLeave: hidden.on, calm: () => still, quiet: () => false,
   exclusive(_name, run) { const mine = line.then(run); line = mine.catch(() => {}); return mine; },
   uuid: () => Crypto.randomUUID(), buzz: kind => { void Haptics.notificationAsync(buzzes[kind]).catch(() => {}); },

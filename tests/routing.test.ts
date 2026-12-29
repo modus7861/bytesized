@@ -10,7 +10,7 @@ const user = (meta: Record<string, unknown> = {}, id = "u1") => ({ id, user_meta
 const load = async () => { vi.resetModules(); return { ...(await import("../packages/shared/app/prefs")), ...(await import("../packages/shared/app/onboarding")) }; };
 beforeEach(() => { store.clear(); sent.length = 0; online = true; });
 
-test("a guest gets the intro, whatever is saved on the device", async () => { const m = await load(); expect(m.entryFor(false, true, null)).toBe("/"); m.savePath("CC"); expect(m.entryFor(false, true, null)).toBe("/"); });
+test("without an account the app opens on the log-in page, whatever is saved on the device", async () => { const m = await load(); expect(m.entryFor(false, true, null)).toBe("/login"); m.savePath("CC"); expect(m.entryFor(false, true, null)).toBe("/login"); });
 test("a new account starts with its welcome, even with progress from before", async () => { const m = await load(); m.savePath("CC"); expect(m.entryFor(true, true, user({ onboarding_completed: false }))).toBe("/welcome"); });
 test("a returning learner goes to study, or to choose a path first", async () => { const m = await load(); expect(m.homeFor(user())).toBe("/paths"); expect(m.homeFor(user({ path: "SEC+" }))).toBe("/home"); m.savePath("CC"); expect(m.homeFor(user())).toBe("/home"); });
 test("a remembered learner with no signal goes straight to study", async () => { const m = await load(); m.savePath("CC"); online = false; expect(m.entryFor(true, false, null)).toBe("/home"); m.savePath(null); expect(m.entryFor(true, false, null)).toBe("/paths"); online = true; expect(m.entryFor(true, false, null)).toBe(null); });

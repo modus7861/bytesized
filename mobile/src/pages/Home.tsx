@@ -18,7 +18,6 @@ import type { Cert } from "@bytesized/shared/types";
 import Buddy from "~/parts/Buddy";
 import { HOSTS } from "~/parts/Character";
 import ChangePath from "~/parts/ChangePath";
-import { Word } from "~/parts/Controls";
 import Decay from "~/parts/Decay";
 import { PackBadge } from "~/parts/Downloads";
 import Resume from "~/parts/Resume";
@@ -37,9 +36,8 @@ import { play } from "~/ui/sound";
 let pinged = false; // the decay or refresher cue plays once a visit
 /** Study starts here. With no path active, choosing one comes first. */
 export default function Home() {
-  const { ready, member, user } = useAuth(); const path = useShownPath(); const [waited, setWaited] = useState(false); useEffect(() => { const t = setTimeout(() => setWaited(true), 4000); return () => clearTimeout(t); }, []);
+  const { ready, user } = useAuth(); const path = useShownPath(); const [waited, setWaited] = useState(false); useEffect(() => { const t = setTimeout(() => setWaited(true), 4000); return () => clearTimeout(t); }, []);
   if (path) return <Screen at="/home" top="main" bottom={false}><Hub key={path} cert={path} /></Screen>;
-  if (!member) return <Redirect href="/" />; // nothing to study yet, so start at the intro
   if (!waited && (!ready || isCert(user?.user_metadata?.path))) return <Screen at="/home" top="main" bottom={false}><Page><ListSkeleton rows={3} label="Opening your path" /></Page></Screen>; // the account knows the path and is about to say so
   return <Redirect href="/paths" />;
 }
@@ -78,7 +76,7 @@ const More = memo(function More({ cert }: { cert: Cert }) {
 
 /** Answers one question: what should I do next? Everything else stays one tap away, and is drawn once the answer is on screen. */
 function Hub({ cert }: { cert: Cert }) {
-  const st = useStudy(cert); const { user, member } = useAuth(); const [party, setParty] = useState(false); useFocusEffect(useCallback(() => { if (!takeParty()) return; setParty(true); const t = setTimeout(() => play("milestone"), 250); return () => clearTimeout(t); }, [])); const { list, y } = useScroller(); const { wide } = useEnv(); const later = useLater();
+  const st = useStudy(cert); const { user } = useAuth(); const [party, setParty] = useState(false); useFocusEffect(useCallback(() => { if (!takeParty()) return; setParty(true); const t = setTimeout(() => play("milestone"), 250); return () => clearTimeout(t); }, [])); const { list, y } = useScroller(); const { wide } = useEnv(); const later = useLater();
   const { ready, lib, terms, tracks, progress } = st; const k = st.campaigns[cert]; const mine = tracks[cert]; const t = useMemo(() => mine ?? newTrack(), [mine]); const state = health(t).state; const due = useMemo(() => dueIds(t).length, [t]);
   const deck = useMemo(() => (ready ? refresher(st, cert, t, "count").length : 0), [ready, lib, progress, cert, t]); const incident = useMemo(() => (ready ? nextIncident(st, cert) : null), [ready, lib, progress, cert]); // eslint-disable-line react-hooks/exhaustive-deps
   const shaky = useMemo(() => termsMet(t).filter(id => termStrength(t, id) === "shaky").flatMap(id => terms.get(id) ?? []).slice(0, 6), [t, terms]); const paused = TRACKS.filter(x => x.code !== cert && tracks[x.code]); const titleOf = useCallback((ref: string) => lessonAt(lib, ref)?.title, [lib]);
@@ -91,7 +89,6 @@ function Hub({ cert }: { cert: Cert }) {
       {later && !!shaky.length && <V c="gap-3"><H2>Shaky right now</H2><V c="flex-row flex-wrap gap-2">{shaky.map(e => <Press key={e.id} accessibilityRole="link" onPress={() => go(`/almanac?term=${e.id}`)} c="badge s-miss min-h-11"><Icon name="missed" c="size-4" /><T style={{ flexShrink: 1 }}>{e.term}</T></Press>)}</V></V>}{later && user && <TelemetryChoice once />}</>}
     {later && <Grid cols={1} wide={2} gap={24}>{[ready && <Spot key="r" id="retention"><Decay t={t} action={false} /></Spot>, <StreakCard key="s" />, <LookUp key="l" />,
       !!paused.length && <V key="p" c="card gap-2 p-5"><H2>Paused</H2>{paused.map(x => <Row key={x.code} c="justify-between gap-2"><T c="flex-1">{x.name}, {tracks[x.code]!.cleared} levels</T>{health(tracks[x.code]!).state !== "fresh" && <Badge tone="s-due" icon="clock">At risk</Badge>}</Row>)}<Link c="text-sm" to="/paths">Open the shelf</Link></V>,
-      <WeeklyQuest key="q" cert={cert} />, <More key="d" cert={cert} />,
-      !member && <T key="g" c="text-sm text-muted">You are practicing as a guest, so progress stays on this device. <Word onPress={() => go("/signup")}>Sign up</Word> or <Word onPress={() => go("/login")}>log in</Word> to keep it everywhere.</T>]}</Grid>}</Page>
+      <WeeklyQuest key="q" cert={cert} />, <More key="d" cert={cert} />]}</Grid>}</Page>
     {party && <View pointerEvents="none" style={{ position: "absolute", left: "50%", top: wide ? "34%" : "30%" }}><Burst /><Burst late={260} /></View>}</Profiler>;
 }

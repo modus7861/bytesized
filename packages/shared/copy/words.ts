@@ -19,11 +19,6 @@ export function decayLine(t: Track): { tone: "s-ok" | "s-due" | "s-miss"; label:
   return { tone: "s-ok", label: `${days(h.left)} left`, text: t.paused ? `Paused paths fade slowly. After ${DECAY.paused.exam} days away, a Retention Exam checks what stuck.` : "Fresh. Any practice resets the clock." };
 }
 /** The front page. */
-export const LOG_LINES = ["22:14:03 login ok       ana   from 10.0.4.21", "22:14:40 login failed   root  from 203.0.113.9", "22:14:41 login failed   root  from 203.0.113.9", "22:14:42 login ok       root  from 203.0.113.9"];
-export const demoSays = (pick: number | null) => pick === null ? "Four log lines. Which one worries you most?" : pick === 3 ? "Yes. Two failures, then root gets in from the same address. That is a guess that worked." : pick === 0 ? "That one is routine: a known user on an internal address. Look for what follows the failures." : "Good eye, that is an attack in progress. One line is worse, though: the one where it works.";
-export const SHORT: [IconName, string, string, string][] = [["log", "3 minutes", "Incidents", "A small case from a real shift. Read the evidence, decide what it shows, and see why the other answers fail."], ["cards", "2 minutes", "Refreshers", "A quick round on the ideas you mixed up, mostly the myths behind common wrong answers."], ["offline", "Any time", "No signal needed", "Lessons, questions and your progress are saved on your device. They sync when you reconnect."]];
-export const DEAL: [IconName, string, string][] = [["book", "60 to 90 levels per exam", "Every level opens with a short lesson: the mental model, how it flows, the usual trap and one worked example. Two minutes, then you practice."], ["bolt", "Eight kinds of question", "Mark log lines, build commands, order steps, match pairs, fill in values, and more."], ["gate", "Checkpoints you can skip to", "Every fifth level is a Checkpoint. Pass it early and the levels before it are credited."], ["clock", "Memory that stays honest", "Leave a path too long and a short Retention Exam checks what stuck. You can lose one Checkpoint, never everything."]];
-/** The character builder. */
 export const GROUPS: { [K in keyof Avatar]-?: { title: string; names: Record<NonNullable<Avatar[K]>, string> } } = {
   kind: { title: "Companion", names: { bot: "Terminal bot", tortoise: "Tortoise", owl: "Owl", octopus: "Octopus", capybara: "Capybara", shihtzu: "Shih tzu", whale: "Whale" } },
   tint: { title: "Color", names: { cyan: "Cyan", cobalt: "Cobalt", phosphor: "Phosphor", amber: "Amber", coral: "Coral" } },
@@ -79,3 +74,5 @@ export type SettingsTab = (typeof SETTINGS)[number][0];
 export const settingsTab = (v: unknown): SettingsTab => SETTINGS.find(([k]) => k === v)?.[0] ?? "account";
 /** What changing the path does, in one line, for each path in the list. */
 export const pathLine = (t: Track | undefined, active: boolean) => !t ? "Not started" : active ? `${t.cleared} ${t.cleared === 1 ? "level" : "levels"} cleared` : `Paused with ${t.cleared} ${t.cleared === 1 ? "level" : "levels"} cleared`;
+/** What the app is, above the log-in form. It is all that anyone without an account gets to see. */
+export const INTRO = { title: "Pass the exam. Keep the skill.", text: "Study for ISC2 CC, Security+, CySA+ or PenTest+ one short level at a time. Free, and it works with no signal once you are logged in." };

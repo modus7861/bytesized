@@ -6,7 +6,7 @@ import type { Cert } from "../types";
 import { useAuth } from "./auth";
 import { getSquad, onSynced, onWipe, putSquad } from "./bytesizedDb";
 import { envOk } from "./env";
-import { useAvatar } from "./prefs";
+import { avatarNow, lookKnown, useAvatar, useLookSaved } from "./prefs";
 import { sb } from "./supabase";
 
 /** Community data: the last copy seen shows at once, and a fresh one replaces it when there is a connection. Only what the server's functions return is ever held here. */
@@ -67,9 +67,11 @@ function begin() {
 let matched = ""; // the look already sent, so a frame the server left off is not sent again and again
 /** Community data for the learner who is here. Keeps the card's character the same as the one they use. */
 export function useSquad() {
-  const { ready, user } = useAuth(); const look = useAvatar(); const s = useSyncExternalStore(watch, () => state); const uid = user?.id ?? null;
+  const { ready, user } = useAuth(); const look = useAvatar(); const known = useLookSaved(); const s = useSyncExternalStore(watch, () => state); const uid = user?.id ?? null;
   useEffect(() => { if (!ready) return; begin(); void open(uid).then(() => refreshSquad()); }, [ready, uid]);
-  const card = s.squad?.card; useEffect(() => { const now = encodeAvatar(look); if (!card || s.status !== "idle" || card.avatar === now || matched === now || !platform.online()) return; matched = now; void saveCard({ ...card, avatar: now }); }, [card, look, s.status]);
+  const card = s.squad?.card; useEffect(() => { const now = encodeAvatar(look); if (!card || !lookKnown() || s.status !== "idle" || card.avatar === now || matched === now || !platform.online()) return; matched = now; void saveCard({ ...card, avatar: now }); }, [card, look, s.status, known]);
   return s;
 }
 export const lookOf = (v: string | null) => decodeAvatar(v) ?? DEFAULT_AVATAR;
+/** A row on a board. The learner's own row shows the character they use now, even while the board is a minute old. */
+export const rowLook = (r: Pick<Row, "avatar_config" | "is_me">) => (r.is_me ? avatarNow() : lookOf(r.avatar_config));

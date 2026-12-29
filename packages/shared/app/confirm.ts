@@ -1,4 +1,5 @@
 import { envOk } from "./env";
+import { beginReset } from "./resetting";
 import { sb } from "./supabase";
 
 /** The link in a ByteSized email: a one-time code and what it is for. The code is spent only when somebody means it, and it works on any device, not just the one that asked. */
@@ -13,4 +14,4 @@ export function appLink(c: Confirm, agent: string): string | null {
   const rest = `auth/confirm?token_hash=${encodeURIComponent(c.token_hash)}&type=${c.type}`;
   return /android/i.test(agent) ? `intent://${rest}#Intent;scheme=bytesized;package=app.bytesized.exam;end` : /iphone|ipad|ipod/i.test(agent) ? `bytesized://${rest}` : null;
 }
-export async function confirm(c: Confirm): Promise<boolean> { if (!envOk) return false; try { const { data, error } = await sb.auth.verifyOtp({ token_hash: c.token_hash, type: c.type }); return !error && !!data.session; } catch { return false; } }
+export async function confirm(c: Confirm): Promise<boolean> { if (!envOk) return false; try { const { data, error } = await sb.auth.verifyOtp({ token_hash: c.token_hash, type: c.type }); const ok = !error && !!data.session; if (ok && c.type === "recovery") beginReset(); return ok; } catch { return false; } }

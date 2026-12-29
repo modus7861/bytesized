@@ -3,7 +3,7 @@ import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { useAuth } from "@bytesized/shared/app/auth";
 import { useAvatar } from "@bytesized/shared/app/prefs";
-import { boardKey, circleKey, loadBoard, loadCircle, lookOf, newCode, pin, refreshSquad, seeCheers, sendCheer, unpin, useSquad } from "@bytesized/shared/app/social";
+import { boardKey, circleKey, loadBoard, loadCircle, lookOf, rowLook, newCode, pin, refreshSquad, seeCheers, sendCheer, unpin, useSquad } from "@bytesized/shared/app/social";
 import { useShownPath } from "@bytesized/shared/app/tour";
 import { nameOf } from "@bytesized/shared/copy/tracks";
 import { isCert } from "@bytesized/shared/prefs";
@@ -22,10 +22,10 @@ import { play } from "~/ui/sound";
 /** Same height as a real row, so nothing moves when names arrive. */
 const Waiting = ({ rows }: { rows: number }) => <V accessible={false} c="card">{Array.from({ length: rows }, (_, i) => <Row key={i} c={`min-h-[76px] gap-3 p-3 ${i ? "border-t border-line" : ""}`}><V c="skeleton size-6" /><V c="skeleton size-12 rounded-full" /><V c="flex-1 gap-2"><V c="skeleton h-4 w-1/2" /><V c="skeleton h-3 w-2/3" /></V></Row>)}</V>;
 
-/** Quests, boards, cheers and a study circle. Guests can look. Taking part needs an account and a handle, never a real name. */
+/** Quests, boards, cheers and a study circle. Taking part needs a handle, never a real name. */
 export default function Squad() { return <Screen at="/squad" top="main" bottom={false}><Body /></Screen>; }
 function Body() {
-  const { user, member } = useAuth(); const s = useSquad(); const path = useShownPath(); const { cert: asked } = useLocalSearchParams<{ cert?: string }>(); const cert: Cert = isCert(asked) ? asked as Cert : path ?? "CC"; const [weekly, setWeekly] = useState(true); const [said, setSaid] = useState<Said | null>(null); const [to, setTo] = useState<string | null>(null); const { list: scroller, y } = useScroller();
+  const { user } = useAuth(); const s = useSquad(); const path = useShownPath(); const { cert: asked } = useLocalSearchParams<{ cert?: string }>(); const cert: Cert = isCert(asked) ? asked as Cert : path ?? "CC"; const [weekly, setWeekly] = useState(true); const [said, setSaid] = useState<Said | null>(null); const [to, setTo] = useState<string | null>(null); const { list: scroller, y } = useScroller();
   const card = s.squad?.card ?? null; const board = s.lists[boardKey(cert, weekly)]?.rows; const circle = s.lists[circleKey(cert)]?.rows; const stuck = s.status === "offline" || s.status === "soon" || s.status === "error"; const uid = user?.id;
   useEffect(() => { void loadBoard(cert, weekly); if (uid && card) void loadCircle(cert); }, [cert, weekly, uid, card?.handle, s.at]); // eslint-disable-line react-hooks/exhaustive-deps
   useFocusEffect(useCallback(() => { void refreshSquad(); const t = setInterval(() => { if (platform.visible()) void refreshSquad(); }, 60_000); return () => clearInterval(t); }, []));
@@ -41,7 +41,7 @@ function Body() {
     <V c="gap-3"><V c="flex-row flex-wrap items-center justify-between gap-3"><H2>{nameOf(cert)} leaderboard</H2><Row accessibilityRole="radiogroup" accessibilityLabel="Period" c="gap-2">{([[true, "Weekly"], [false, "All-time"]] as const).map(([w, l]) => <Btn key={l} accessibilityRole="radio" accessibilityState={{ checked: weekly === w }} onPress={() => { setWeekly(w); play("tap"); }} c={`btn-small ${weekly === w ? "on" : ""}`}>{l}</Btn>)}</Row></V>
       <Mine me={me} signedIn={!!user} hasCard={!!card} shown={!!card?.show} weekly={weekly} />{!board && !stuck ? <Waiting rows={5} /> : others.length ? <V c="card overflow-hidden">{others.map((r, i) => line(r, !i))}</V> : <Row c="card min-h-[152px] gap-4 p-5"><Character look={HOSTS[cert].look} mood={stuck ? "offline" : "encouraging"} size={96} /><T c="flex-1">{stuck && !board ? "Nothing saved for this board yet." : weekly ? "Nobody is on this week's board yet. One session is enough to open it." : "This board is still empty. The first learner to join and practice opens it."}</T></Row>}
       <T c="text-sm text-muted">10 XP for a right answer, up to 40 a day. 50 for a level, 100 for a Checkpoint, 40 for a study day. Weeks start on Monday, 00:00 UTC.</T></V>
-    {!member ? <V c="card gap-3 p-5"><H2>Take part</H2><T>You can look around as a guest. An account lets your practice count toward quests, and a handle puts you on the board if you want that.</T><Btn c="btn-primary w-full" to="/signup">Sign up</Btn><Btn c="w-full" to="/login?from=/squad">Log in</Btn></V> : user && <CardForm key={card?.handle ?? "new"} tell={tell} />}
+    {user && <CardForm key={card?.handle ?? "new"} tell={tell} />}
     {card && <V c="card gap-3 p-5"><H2>Study cheers</H2>{cheers.length ? cheers.slice(0, 6).map(c => <Row key={`${c.from}${c.on}`} c="gap-3"><Character look={lookOf(c.avatar)} size={44} /><V c="flex-1"><T c="font-bold">{PHRASES[c.phrase]}</T><T numberOfLines={1} c="text-sm text-muted">From {c.from}</T></V>{fresh.has(`${c.from}${c.on}`) && <Badge tone="s-learn" c="self-center">New</Badge>}</Row>) : <T c="text-sm text-muted">No cheers yet. Send one from the board or your circle, and people can cheer you back.</T>}</V>}
     {card && <Circle rows={circle} cert={cert} line={line} code={card.code} tell={tell} waiting={!circle && !stuck} />}</Page>;
 }
@@ -53,7 +53,7 @@ function QuestCard({ q }: { q: Quest }) {
 const xpOf = (n: number) => `${String(n).replace(/\B(?=(\d{3})+$)/g, ",")} XP`;
 const score = (r: Rank) => `${r.levels_cleared} ${r.levels_cleared === 1 ? "level" : "levels"}, ${r.checkpoints_passed} ${r.checkpoints_passed === 1 ? "Checkpoint" : "Checkpoints"}`;
 function Line({ r, first, open, canCheer, done, onOpen, onSend, extra }: { r: Rank; first: boolean; open: boolean; canCheer: boolean; done: boolean; onOpen: () => void; onSend: (p: Phrase) => void; extra?: ReactNode }) {
-  return <V c={`p-3 ${first ? "" : "border-t border-line"} ${r.is_me ? "bg-tint" : ""}`}><Row c="min-h-[52px] gap-2">{r.place != null && <T accessibilityLabel={`Rank ${r.place}`} c="min-w-6 text-center font-display text-xl font-bold tabular-nums">{r.place}</T>}<Character look={lookOf(r.avatar_config)} size={46} /><V c="flex-1"><T c="font-bold">{r.display_name}{r.is_me && <T c="font-normal"> (you)</T>}</T><T c="text-sm font-bold tabular-nums">{xpOf(r.xp_or_mastery_score)}</T><T c="text-sm text-muted">{score(r)}</T></V>
+  return <V c={`p-3 ${first ? "" : "border-t border-line"} ${r.is_me ? "bg-tint" : ""}`}><Row c="min-h-[52px] gap-2">{r.place != null && <T accessibilityLabel={`Rank ${r.place}`} c="min-w-6 text-center font-display text-xl font-bold tabular-nums">{r.place}</T>}<Character look={rowLook(r)} size={46} /><V c="flex-1"><T c="font-bold">{r.display_name}{r.is_me && <T c="font-normal"> (you)</T>}</T><T c="text-sm font-bold tabular-nums">{xpOf(r.xp_or_mastery_score)}</T><T c="text-sm text-muted">{score(r)}</T></V>
       {canCheer && <Btn accessibilityState={{ expanded: open }} disabled={done} accessibilityLabel={done ? `${r.display_name} cheered today` : `Cheer ${r.display_name}`} onPress={onOpen} c={`btn-small min-w-11 ${open ? "on" : ""}`}><Icon name={done ? "mastered" : "cheer"} c="size-5" /></Btn>}</Row>
     {open && !done && <Reveal kind="fade" c="mt-3 flex-row flex-wrap gap-2">{(Object.keys(PHRASES) as Phrase[]).map(p => <Btn key={p} c="btn-small" onPress={() => onSend(p)}>{PHRASES[p]}</Btn>)}</Reveal>}{extra}</V>;
 }

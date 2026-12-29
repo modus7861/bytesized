@@ -123,13 +123,13 @@ The Supabase project serves both apps. The native app needs only the public URL 
 ## Tables
 | Table | Access | Conflict key for upserts |
 | --- | --- | --- |
-| `certifications`, `scenarios`, `content_meta` | read by everyone (published only) | |
-| `profiles` | own row; only `display_name` is writable | |
+| `certifications`, `scenarios`, `content_meta` | signed-in read (published only) | |
+| `profiles` | own row; `display_name` is writable, the character goes through `save_avatar` | |
 | `user_progress`, `user_checkpoints` | own rows | `user_id,scenario_id` |
 | `user_misconceptions` | own rows | `user_id,cert_code,misconception_tag` |
 | `user_notes` | own rows | `user_id,cert_code` |
 | `user_tracks` | own rows; one campaign per path. Join with `mergeTracks` before every upload | `user_id,cert_code` |
-| `study_packs` | read by everyone (published only) | |
+| `study_packs` | signed-in read (published only) | |
 | `attempt_events` | own rows, sent only with consent; set `platform` to `ios` or `android` | `id` (generate the UUID on the device) |
 | `domain_discussions` | signed-in read; own insert and delete | |
 
@@ -143,8 +143,8 @@ Learners pick a public handle that is never taken from their name or email, and 
 
 | Function | Who | What |
 | --- | --- | --- |
-| `leaderboard(p_cert, p_weekly, p_limit)` | everyone | The board for one certification. Your own row comes back without a `place` while you are off the board |
-| `quest_status()` | everyone | This week's goals and totals |
+| `leaderboard(p_cert, p_weekly, p_limit)` | signed in | The board for one certification. Your own row comes back without a `place` while you are off the board |
+| `quest_status()` | signed in | This week's goals and totals |
 | `my_squad()` | signed in | Your card, cheers from the last two weeks, who you cheered today, pins and finished quests |
 | `save_player_card(p_handle, p_avatar, p_show, p_cheers)` | signed in | `ok`, `format`, `reserved`, `private` or `taken` |
 | `my_circle(p_cert)`, `pin_friend(p_key)`, `unpin_friend(p_handle)`, `reset_invite_code()` | signed in | The study circle, by public handle or private invite code |
@@ -158,7 +158,17 @@ Upload each finished session once to `practice_sessions` with an id made on the 
 3. Send `updated_at` as the time the learner acted. The server drops writes older than its copy.
 4. Clear local learner data when a different account signs in.
 
+## The character
+One character per learner, in `profiles`: `avatar_id` (`shihtzu`), `avatar_accessories` (color, eyewear, gear and an earned frame, `amber.glasses.zaabc`) and `avatar_updated_at`. The profile is the only truth. Every page of both apps draws `useAvatar()`, and nothing else.
+
+- `save_avatar(p_id, p_accessories, p_age_ms)` saves a choice and answers with the one that counts. The app sends how long ago the choice was made, not when, so a wrong clock on a phone changes nothing. An older choice never replaces a newer one. It also updates the leaderboard card.
+- The device keeps a copy to draw from. A choice that is not marked `sent` is the queue: it goes up first, on every launch, sign-in, return to the app and reconnection, and is tried again after a failure.
+- An open app listens to its own row through Realtime, and stops in the background.
+- On a server without `0012_accounts_only_and_avatar.sql` the old copy in `user_metadata` still works, and moves over by itself later.
+
 ## Accounts
+- Nothing opens without an account. Pages for members sit inside `Stack.Protected`, so signing out removes them from the history too. A new page file must be added to `MEMBERS` in `mobile/src/app/_layout.tsx`; `tests/doors.test.ts` fails if it is not.
+- A learner with a saved session keeps studying with no signal, for as long as their lease runs ([access-control.md](access-control.md)).
 - Email links open the app and sign in by themselves. The settings that needs are in [email-and-sign-in.md](email-and-sign-in.md).
 - The session sits in Android Keystore or the iPhone Keychain, and Android backups are switched off. A sign-in from an older version moves over by itself.
 - Both app stores require account deletion inside the app: call the `delete_my_account()` function.

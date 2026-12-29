@@ -1,7 +1,6 @@
 import { useLocalSearchParams, router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Linking } from "react-native";
-import { useAuth } from "@bytesized/shared/app/auth";
 import { intent, planParty, setIntent } from "@bytesized/shared/app/onboarding";
 import { usePath } from "@bytesized/shared/app/prefs";
 import { activate, pauseActive, useStudy } from "@bytesized/shared/app/study";
@@ -27,15 +26,12 @@ import { play } from "~/ui/sound";
 /** Choose what to study. One path is active at a time, so starting another always goes through a clear pause. */
 export default function Paths() { return <Shell />; }
 function Shell() {
-  const params = useLocalSearchParams<{ cert?: string; switch?: string }>(); const path = usePath(); const { member } = useAuth(); const st = useStudy(); const [ask, setAsk] = useState<"switch" | "pause" | "join" | null>(null); const asked = params.cert ?? (path ? null : intent());
+  const params = useLocalSearchParams<{ cert?: string; switch?: string }>(); const path = usePath(); const st = useStudy(); const [ask, setAsk] = useState<"switch" | "pause" | null>(null); const asked = params.cert ?? (path ? null : intent());
   const open = TRACKS.find(t => t.code === asked)?.code ?? null; const shown: Cert = open ?? path ?? "CC"; const t = st.tracks[shown]; const has = (t?.cleared ?? 0) > 0;
-  const locked = platform.accountRequired && !member && !t; // progress already on this device stays usable
-  useEffect(() => { const asks = !!params.switch && !!open && !!path && open !== path; if (asks && locked) setIntent(open); setAsk(!asks ? null : locked ? "join" : "switch"); }, [open]); // eslint-disable-line react-hooks/exhaustive-deps -- asks once, when a path is picked
+  useEffect(() => { const asks = !!params.switch && !!open && !!path && open !== path; setAsk(asks ? "switch" : null); }, [open]); // eslint-disable-line react-hooks/exhaustive-deps -- asks once, when a path is picked
   const begin = () => { if (!path) planParty(); setIntent(null); activate(shown); play("ready"); go("/home", "navigate"); };
-  const start = () => { if (path === shown) return go("/home", "navigate"); if (locked) { play("tap"); setIntent(shown); return setAsk("join"); } if (path) { play("tap"); setAsk("switch"); } else begin(); };
-  const from = `?from=${encodeURIComponent(`/paths?cert=${encodeURIComponent(shown)}`)}`;
-  const dock = ask === "join" ? <V c="gap-3"><H2>Sign up to start {nameOf(shown)}</H2><T>A free account keeps your levels safe and brings them to every device. We will bring you right back to {nameOf(shown)}.</T><Btn c="btn-primary" to={`/signup${from}`}>Sign up</Btn><Grid cols={2} gap={8}><Btn to={`/login${from}`}>Log in</Btn><Btn onPress={() => setAsk(null)}>Keep looking</Btn></Grid></V>
-    : ask && path ? <V c="gap-3"><H2>{ask === "switch" ? `Pause ${nameOf(path)} to ${has ? "resume" : "start"} ${nameOf(shown)}?` : `Pause ${nameOf(path)}?`}</H2>
+  const start = () => { if (path === shown) return go("/home", "navigate"); if (path) { play("tap"); setAsk("switch"); } else begin(); };
+  const dock = ask && path ? <V c="gap-3"><H2>{ask === "switch" ? `Pause ${nameOf(path)} to ${has ? "resume" : "start"} ${nameOf(shown)}?` : `Pause ${nameOf(path)}?`}</H2>
       <T>{nameOf(path)} moves to your paused shelf and keeps its {st.tracks[path]?.cleared ? `${st.tracks[path]!.cleared} cleared levels` : "progress"}. {(st.tracks[path]?.cleared ?? 0) >= 6 ? `It stays safe for ${DECAY.paused.exam} days. After that, a short Retention Exam decides whether you keep every level or go back one Checkpoint.` : "Nothing on it is at risk yet, so take your time."}</T>
       {ask === "switch" && t && health(t).state === "exam" && <Notice tone="due">{nameOf(shown)} has been away long enough to owe its own Retention Exam. You will see it first.</Notice>}
       <Btn c="btn-primary" onPress={() => { if (ask === "switch") begin(); else { pauseActive(); play("page"); setAsk(null); } }}>{ask === "switch" ? "Pause and switch" : "Pause it"}</Btn><Btn onPress={() => setAsk(null)}>Stay on {nameOf(path)}</Btn></V>
