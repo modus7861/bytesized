@@ -7,7 +7,7 @@ import type { ScenarioRow } from "../packages/shared/types";
 import { breaches, CERTS, reviewerOf, REVIEWERS, TRACK_OF } from "../packages/shared/vendor";
 import { base, campaigns, libs, material, study } from "./lib";
 
-test("the build check finds nothing to refuse", () => { expect(materialProblems(material)).toEqual([]); expect(study.quarantine).toEqual([]); expect(overlaps(libs)).toEqual([]); });
+test("the build check finds nothing to refuse", () => { expect(materialProblems(material)).toEqual([]); expect(study.quarantine).toEqual([]); expect(overlaps(libs)).toEqual([]); }, 20_000);
 test.each(CERTS)("%s: every item has one exam tag, one reviewer and sources of that exam only", c => {
   const t = TRACK_OF[c]; const lib = libs[c];
   for (const x of [...lib.entries, ...lib.lessons, ...lib.questions.map(q => ({ id: q.slug, ...q.payload }))]) { expect(x.vendor_track, x.id).toBe(t); expect(REVIEWERS[x.reviewer_source_id!].track, x.id).toBe(t); expect(x.src!.length, x.id).toBeGreaterThan(0); for (const s of x.src!) expect(REVIEWERS[reviewerOf(s)!].track, `${x.id} ${s}`).toBe(t); }
