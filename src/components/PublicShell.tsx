@@ -2,6 +2,7 @@ import { Link, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "@bytesized/shared/app/auth";
 import { usePath } from "@bytesized/shared/app/prefs";
 import { isDoor } from "@bytesized/shared/doors";
+import LogOut from "./LogOut";
 import SoundToggle from "./SoundToggle";
 
 /** The frame around everything before study: sign up, log in, passwords, the welcome and paths. Without an account it leads nowhere else. */
@@ -12,7 +13,7 @@ export default function PublicShell() {
       <Link to={member ? (path ? "/home" : "/paths") : "/login"} className="mr-auto inline-flex min-h-11 min-w-11 items-center gap-2 font-display text-2xl font-bold"><img src="/icon.svg" alt="" width={32} height={32} /><span className="max-[379px]:sr-only">ByteSized</span></Link>
       <SoundToggle />{member && pathname !== "/welcome" && !isDoor(pathname) && <nav aria-label="Main" className="flex items-center gap-1 sm:gap-2">
         <Link to="/paths" className="hidden min-h-11 items-center rounded-xl px-3 font-bold sm:inline-flex">Paths</Link>
-        <Link to="/account" className="inline-flex min-h-11 items-center rounded-xl px-3 font-bold">Account</Link>{path && <Link to="/home" className="btn btn-small btn-primary">Study</Link>}</nav>}</div></header>
+        <Link to="/account" className="inline-flex min-h-11 items-center rounded-xl px-3 font-bold">Account</Link>{path && <Link to="/home" className="btn btn-small btn-primary">Study</Link>}</nav>}{member && !isDoor(pathname) && <LogOut />}</div></header>
     <div id="content" tabIndex={-1} className="flex-1 outline-none"><Outlet /></div>
     <footer className="border-t border-line bg-surface"><div className="frame space-y-2 py-6 text-sm text-muted"><p>ByteSized is an independent study tool. It is not affiliated with or endorsed by ISC2 or CompTIA. Exam names belong to their owners.</p></div></footer></div>;
 }

@@ -11,7 +11,7 @@ const HELD: Record<Exclude<View, "open">, Said> = {
   terminated: { title: "This account has been turned off", text: "An administrator ended access for this account. Nothing on your device was removed. If you think this is a mistake, contact the person who invited you.", icon: "lock", mood: "encouraging", ask: false, login: true },
   expired: { title: "Connect to keep going", text: `ByteSized checks in with your account from time to time, and that is due now. Connect to the internet and it opens by itself. ${SAFE}`, icon: "offline", mood: "offline", ask: true, login: false },
   clock: { title: "Your clock was set back", text: `The time on this device is earlier than when you last studied. Correct the date and time, or connect to the internet. ${SAFE}`, icon: "clock", mood: "skeptical", ask: true, login: false },
-  login: { title: "Log in to keep going", text: `This account was signed out by the server. ${SAFE}`, icon: "lock", mood: "curious", ask: false, login: true },
+  login: { title: "Log in to keep going", text: `This account was logged out by the server. ${SAFE}`, icon: "lock", mood: "curious", ask: false, login: true },
 };
 /** `member` is false after signing out: the lease of the last account still ends, and only signing in gives a new one. */
 export function heldText(a: Access, member = true): Said {
@@ -37,7 +37,7 @@ export const STATE: Record<Status, { label: string; tone: string; icon: IconName
   active: { label: "Active", tone: "s-ok", icon: "mastered", does: "Full access, downloads and sync." },
   paused: { label: "Paused", tone: "s-due", icon: "pause", does: "Everything stops on the next check. Progress stays on the device and syncs when you resume." },
   partial: { label: "Partial", tone: "s-learn", icon: "settings", does: "Opens only what you choose below." },
-  terminated: { label: "Terminated", tone: "s-miss", icon: "lock", does: "Signs the account out everywhere and refuses new sign-ins until you turn it on again. Nothing is deleted." },
+  terminated: { label: "Terminated", tone: "s-miss", icon: "lock", does: "Logs the account out everywhere and refuses new sign-ins until you turn it on again. Nothing is deleted." },
 };
 export const policyText = (p: Policy) => [p.view_only && "View only", p.tracks && `Only ${list(p)}`, p.minutes && `${p.minutes} minutes a day`, p.downloads === false && "No downloads", p.social === false && "No community"].filter(Boolean).join(", ") || "No limits";
 export const LEASES: [number, string][] = [[5, "5 minutes, for testing"], [60, "1 hour"], [1440, "1 day"], [4320, "3 days"], [10080, "7 days"], [20160, "14 days"]];

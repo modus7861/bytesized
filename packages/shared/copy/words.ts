@@ -49,6 +49,8 @@ export function syncLabel(s: { status: string; pending: number }, alone: boolean
   if (s.pending) return [`${s.pending} queued`, "due"];
   return ["Synced", "mastered"];
 }
+/** Whether that takes more room than the bar on top of a small phone has beside the name of the app. */
+export const longSync = (s: { status: string; pending: number }) => s.status === "error" || (s.status === "offline" && s.pending > 0);
 /** Home: the one thing to do next, and what the character says about it. */
 export function hub({ t, h, k, deck, party, offline, stage, titleOf }: { t: Track; h: Health; k: Campaign; deck: number; party: boolean; offline: boolean; stage?: keyof typeof STAGES; titleOf: (ref: string) => string | undefined }) {
   const level = k.levels[Math.min(k.total, t.cleared + 1) - 1]; const done = t.cleared >= k.total;
